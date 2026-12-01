@@ -1,0 +1,131 @@
+date,psa,fire_name,acres,cause,notes,source_id,total_acres
+2021-03-28,NW06,Bull Springs 0041 Od,211,Human,"past year: new fire, 211 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR955S-000041,211
+2021-04-18,NW07,Ponina,1641,Unknown,"past year: new fire, 1,641 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR982S-210132,1641
+2021-04-22,NW09,Rogers Bar,125,Human,"past year: new fire, 125 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANES-200055,125
+2021-04-28,NW10,Delta,208,Human,"past year: new fire, 208 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASPD-000079,208
+2021-05-05,NW07,Meadow,832,Human,"past year: new fire, 832 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORFWF-210148,832
+2021-05-16,NW10,Chapman Creek,400,Undetermined,"past year: new fire, 400 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAKLCN-000111,400
+2021-05-23,NW05,Swakane,270,Human,"past year: new fire, 270 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASES-000131,270
+2021-05-30,NW07,Sycan River,679,Human,"past year: new fire, 679 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORFWF-210179,679
+2021-06-01,NW03,Mehl Creek,110,Human,"past year: new fire, 110 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR731S-000494,110
+2021-06-02,NW06,Milepost 85,170,Undetermined,"past year: new fire, 170 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORCGF-000277,170
+2021-06-04,NW11,Dry Creek,1566,Natural,"past year: new fire, 1,566 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORWWF-000349,1566
+2021-06-04,NW11,Joseph Canyon,7610,Natural,"past year: new fire, 7,610 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORVAD-000347,7610
+2021-06-05,NW06,0281 Rn,500,Undetermined,"past year: new fire, 500 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORNMAN-000281,500
+2021-06-05,NW10,Osborn,109,Human,"past year: new fire, 109 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASPD-001651,109
+2021-06-06,NW10,Babcock,150,Undetermined,"past year: new fire, 150 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASPD-000179,150
+2021-06-13,NW10,Hanson Loop,115,Undetermined,"past year: new fire, 115 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAMCR-000200,115
+2021-06-18,NW05,Vantage Hwy,188,Undetermined,"past year: new fire, 188 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAKTTN-000220,188
+2021-06-18,NW06,S-503 Fire,6680,Human,"past year: new fire, 6,680 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORWSA-000026,6680
+2021-06-19,NW07,Cutoff,1288,Undetermined,"past year: new fire, 1,288 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR981S-210215,1288
+2021-06-21,NW06,Lower Deck,491,Human,"past year: new fire, 491 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORWSA-000028,491
+2021-06-21,NW10,Hair Road,7255,,"past year: new fire, 7,255 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAWWLN-000008,7255
+2021-06-26,NW05,Horlick Road,103,Undetermined,"past year: new fire, 103 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASES-000250,103
+2021-06-27,NW05,Koffman Road,425,Undetermined,"past year: new fire, 425 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASES-000262,425
+2021-06-27,NW06,Finnigan 0408 Rn,1000,Human,"past year: new fire, 1,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORNMAN-000408,1000
+2021-06-27,NW10,Lind,2100,Undetermined,"past year: new fire, 2,100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAWFS-000263,2100
+2021-06-29,NW06,Wrentham Market,7222,Undetermined,"past year: new fire, 7,222 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR954S-000396,7222
+2021-06-29,NW11,Lovlett Corral,110,Human,"past year: new fire, 110 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUMF-021142,110
+2021-06-29,NW11,Middle Bridge,100,Undetermined,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORVAD-050553,100
+2021-06-30,NW06,Bologna,163,Natural,"past year: new fire, 163 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR952S-021165,163
+2021-06-30,NW06,Lewis Rock,368,Natural,"past year: new fire, 368 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR952S-021160,368
+2021-06-30,NW06,Rattlesnake,5480,Human,"past year: new fire, 5,480 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORWSA-000037,5480
+2021-06-30,NW06,Ryegrass 0444 Rs,1102,Natural,"past year: new fire, 1,102 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORPRD-000444,1102
+2021-07-01,NW05,Hells Gate Canyon,192,Human,"past year: new fire, 192 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORCGF-000421,192
+2021-07-01,NW06,Black Mountain 0475 Pr,150,Natural,"past year: new fire, 150 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OROCF-000475,150
+2021-07-01,NW06,Sunset Valley,650,Undetermined,"past year: new fire, 650 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR954S-000422,650
+2021-07-01,NW12,Upton,1182,Natural,"past year: new fire, 1,182 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORBUD-002194,1182
+2021-07-03,NW11,Dixie Creek,541,Natural,"past year: new fire, 541 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR952S-021187,541
+2021-07-04,NW10,Batterman Rd,14100,Human,"past year: new fire, 14,100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAWFS-000297,14100
+2021-07-05,NW04,Jack Fire,24165,Human,"past year: new fire, 24,165 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUPF-000265,24165
+2021-07-05,NW10,Andrus,232,Human,"past year: new fire, 232 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANES-001931,232
+2021-07-06,NW07,Bootleg,413717,Natural,"past year: new fire, 413,717 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORFWF-210321,413717
+2021-07-07,NW11,Dry Gulch,55102,Natural,"past year: new fire, 55,102 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASES-020655,55102
+2021-07-07,NW11,Green Ridge,43733,Natural,"past year: new fire, 43,733 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUMF-000659,43733
+2021-07-07,NW11,Lick Creek,25336,Natural,"past year: new fire, 25,336 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUMF-000658,25336
+2021-07-07,NW11,Miller Flats,100,Human,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORVAD-000128,100
+2021-07-07,NW11,Silcott,8633,Natural,"past year: new fire, 8,633 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAWFS-000678,8633
+2021-07-08,NW08,Cedar Creek,55842,Natural,"past year: new fire, 55,842 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAOWF-000320,55842
+2021-07-08,NW10,Whitehall Road,910,Natural,"past year: new fire, 910 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASPD-000327,910
+2021-07-10,NW05,Burbank,13000,Human,"past year: new fire, 13,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAMCR-000346,13000
+2021-07-11,NW06,Grandview 0558 Od,6032,Human,"past year: new fire, 6,032 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR955S-000558,6032
+2021-07-11,NW08,Delancy,223,Natural,"past year: new fire, 223 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAOWF-000349,223
+2021-07-11,NW08,Varden,1710,Natural,"past year: new fire, 1,710 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAOWF-000347,1710
+2021-07-12,NW03,Bruler,195,Human,"past year: new fire, 195 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORWIF-210239,195
+2021-07-12,NW05,Lyle Hill,135,Undetermined,"past year: new fire, 135 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASES-000354,135
+2021-07-12,NW07,Log,16337,Undetermined,"past year: new fire, 16,337 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORFWF-210329,16337
+2021-07-12,NW08,Chuweah Creek Fire,36752,Natural,"past year: new fire, 36,752 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WACOA-200084,36752
+2021-07-12,NW09,Summit Trail,49554,Natural,"past year: new fire, 49,554 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WACOA-200087,49554
+2021-07-13,NW05,Red Apple,12288,Undetermined,"past year: new fire, 12,288 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASES-000360,12288
+2021-07-13,NW07,Darlene 0572 Ne,686,Human,"past year: new fire, 686 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORPRD-000572,686
+2021-07-15,NW11,Elbow Creek,22960,Undetermined,"past year: new fire, 22,960 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUMF-000745,22960
+2021-07-16,NW08,Cub Creek 2,70168,Human,"past year: new fire, 70,168 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANES-000373,70168
+2021-07-16,NW09,Goddard Road,815,Human,"past year: new fire, 815 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANES-002076,815
+2021-07-21,NW06,0630 Rn,125,Human,"past year: new fire, 125 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORPRD-000630,125
+2021-07-21,NW09,Sherwood,1256,Human,"past year: new fire, 1,256 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASPA-002124,1256
+2021-07-22,NW10,Northrup,247,Human,"past year: new fire, 247 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASPD-002134,247
+2021-07-22,NW10,Steptoe Canyon,2700,Undetermined,"past year: new fire, 2,700 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAWFS-002129,2700
+2021-07-22,NW12,Race Horse,512,Human,"past year: new fire, 512 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORVAD-000165,512
+2021-07-23,NW09,Spruce Canyon,130,Human,"past year: new fire, 130 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANES-002141,130
+2021-07-23,NW10,Nelson Creek,154,Human,"past year: new fire, 154 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANES-002143,154
+2021-07-25,NW10,Hazard Hill,121,Human,"past year: new fire, 121 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANES-002165,121
+2021-07-27,NW03,Gales,29356,Natural,"past year: new fire, 29,356 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORWIF-210279,29356
+2021-07-27,NW04,Chaos,28840,Natural,"past year: new fire, 28,840 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUPF-210346,28840
+2021-07-27,NW04,Kwis,1485,Natural,"past year: new fire, 1,485 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORWIF-210287,1485
+2021-07-29,NW04,Inc 369,152,Natural,"past year: new fire, 152 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUPF-000369,152
+2021-07-29,NW06,0684 Rn,840,Natural,"past year: new fire, 840 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORPRD-000684,840
+2021-07-29,NW06,Deep Creek 0685 Rn,1250,Natural,"past year: new fire, 1,250 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORPRD-000685,1250
+2021-07-30,NW01,Bear Creek,986,Undetermined,"past year: new fire, 986 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANCP-000282,986
+2021-07-30,NW06,Cottonwood Creek,159,Natural,"past year: new fire, 159 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR952S-021279,159
+2021-07-30,NW06,Johnson Ridge 0700 Rn,772,Natural,"past year: new fire, 772 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORPRD-000700,772
+2021-08-01,NW03,Janus,24798,Natural,"past year: new fire, 24,798 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORMHF-000738,24798
+2021-08-01,NW04,Big Hamlin,19377,Natural,"past year: new fire, 19,377 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUPF-000400,19377
+2021-08-01,NW04,Ike Butte,118,Natural,"past year: new fire, 118 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR732S-000212,118
+2021-08-01,NW04,Little Applegate,128,Natural,"past year: new fire, 128 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUPF-000412,128
+2021-08-01,NW04,Mule Creek,1016,Natural,"past year: new fire, 1,016 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUPF-000405,1016
+2021-08-01,NW04,Poole Cr.,2958,Natural,"past year: new fire, 2,958 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORROD-000469,2958
+2021-08-02,NW04,Little Bend Creek,9432,Natural,"past year: new fire, 9,432 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUPF-000490,9432
+2021-08-02,NW04,Near Minky,4864,Natural,"past year: new fire, 4,864 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUPF-000437,4864
+2021-08-02,NW04,Smith,49239,Natural,"past year: new fire, 49,239 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUPF-000425,49239
+2021-08-02,NW04,Wild Cat,215,Natural,"past year: new fire, 215 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUPF-000422,215
+2021-08-03,NW04,Buckhead,7230,Natural,"past year: new fire, 7,230 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORUPF-000457,7230
+2021-08-03,NW05,Moe Canyon,161,Natural,"past year: new fire, 161 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASES-000445,161
+2021-08-03,NW08,Hamilton,950,Natural,"past year: new fire, 950 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WACOA-200105,950
+2021-08-03,NW08,Short,125,Undetermined,"past year: new fire, 125 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASPD-000448,125
+2021-08-03,NW08,Walker Creek,23733,Human,"past year: new fire, 23,733 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANES-002245,23733
+2021-08-03,NW08,Whitmore,58234,Natural,"past year: new fire, 58,234 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WACOA-200106,58234
+2021-08-03,NW11,Cole Canyon,148,Natural,"past year: new fire, 148 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR952S-021307,148
+2021-08-03,NW12,Black Butte,22445,Natural,"past year: new fire, 22,445 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORMAF-021300,22445
+2021-08-04,NW01,Moraine Lake,164,Natural,"past year: new fire, 164 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANCP-000304,164
+2021-08-04,NW01,Pincer Creek,980,Natural,"past year: new fire, 980 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAMSF-000305,980
+2021-08-04,NW05,Nason,1321,Natural,"past year: new fire, 1,321 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAOWF-000456,1321
+2021-08-04,NW05,Schneider Springs,107322,Natural,"past year: new fire, 107,322 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAOWF-000453,107322
+2021-08-04,NW08,Chickadee Creek,5855,Natural,"past year: new fire, 5,855 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANES-002310,5855
+2021-08-04,NW08,Johnson Lake,184,Natural,"past year: new fire, 184 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WACOA-200112,184
+2021-08-04,NW08,Muckamuck,13297,Natural,"past year: new fire, 13,297 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WACOF-002290,13297
+2021-08-04,NW08,Smith Lake,192,Natural,"past year: new fire, 192 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASPD-000465,192
+2021-08-04,NW09,Nine Mine,164,Natural,"past year: new fire, 164 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANES-002313,164
+2021-08-04,NW09,Upper Lime Creek,376,Natural,"past year: new fire, 376 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WACOA-200116,376
+2021-08-04,NW12,Mm 206,694,Natural,"past year: new fire, 694 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORVAD-000194,694
+2021-08-04,NW12,Mud Springs,517,Natural,"past year: new fire, 517 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORVAD-000195,517
+2021-08-05,NW04,Knoll,544,Natural,"past year: new fire, 544 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORWIF-210362,544
+2021-08-05,NW06,Bean Creek 0766 Cs,147,Natural,"past year: new fire, 147 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORDEF-000766,147
+2021-08-05,NW08,Spur,12694,Natural,"past year: new fire, 12,694 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WACOF-002335,12694
+2021-08-05,NW09,Bulldog Mountain,7200,Natural,"past year: new fire, 7,200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WACOF-002348,7200
+2021-08-05,NW09,Mack Mountain,1433,Natural,"past year: new fire, 1,433 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WACOF-002338,1433
+2021-08-05,NW11,Wise,132,Natural,"past year: new fire, 132 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-OR974S-000946,132
+2021-08-06,NW07,Hole In The Ground 0778 Ne,310,Natural,"past year: new fire, 310 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORDEF-000778,310
+2021-08-06,NW11,Spring Creek,131,Natural,"past year: new fire, 131 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORWWF-001000,131
+2021-08-09,NW10,South Canal,150,Undetermined,"past year: new fire, 150 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASPD-000506,150
+2021-08-12,NW07,Patton Meadow,8930,Natural,"past year: new fire, 8,930 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORFWF-210419,8930
+2021-08-12,NW07,Willow Valley,824,Natural,"past year: new fire, 824 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORLAD-210420,824
+2021-08-15,NW08,Twentyfive Mile,22290,Undetermined,"past year: new fire, 22,290 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WAOWF-000521,22290
+2021-08-15,NW09,Ford Corkscrew,15712,Human,"past year: new fire, 15,712 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANES-002446,15712
+2021-08-16,NW10,Pine Meadow,165,Human,"past year: new fire, 165 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANES-002456,165
+2021-08-17,NW12,Twin Peaks,169,Natural,"past year: new fire, 169 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORVAD-000220,169
+2021-08-29,NW05,Rooster Comb,130,Undetermined,"past year: new fire, 130 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASES-000553,130
+2021-08-31,NW10,Beezley,388,Human,"past year: new fire, 388 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WASPD-000558,388
+2021-09-07,NW07,Cougar Peak,91810,Undetermined,"past year: new fire, 91,810 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORFWF-210452,91810
+2021-09-09,NW12,Big Meadow,2643,Natural,"past year: new fire, 2,643 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-ORBUD-002263,2643
+2021-09-21,NW09,Double J,162,Human,"past year: new fire, 162 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WANES-002642,162
+2021-09-26,NW09,The Bone Place,340,Undetermined,"past year: new fire, 340 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2021-WACOA-210151,340

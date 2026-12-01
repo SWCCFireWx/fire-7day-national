@@ -1,0 +1,224 @@
+date,psa,fire_name,acres,cause,notes,source_id,total_acres
+2020-01-08,RM27,Burrows Draw,924,Human,"past year: new fire, 924 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COPSF-000013,924
+2020-01-08,RM28,52nd Street,127,Human,"past year: new fire, 127 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSRLX-000015,127
+2020-01-08,RM28,D165,2700,Human,"past year: new fire, 2,700 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSGWX-000018,2700
+2020-01-21,RM27,K-25 and Rd 17,1800,Human,"past year: new fire, 1,800 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSWHX-000080,1800
+2020-01-23,RM27,Parallel,299,Human,"past year: new fire, 299 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COLSX-000044,299
+2020-01-24,RM27,Cr16Crf,386,Human,"past year: new fire, 386 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COPWX-000046,386
+2020-02-06,RM28,Ks-Ddq-2020-363,300,Human,"past year: new fire, 300 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSFRQ-000090,300
+2020-02-22,RM25,3700 Highway 26-85,750,Human,"past year: new fire, 750 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-155130000G,750
+2020-02-29,RM28,Bill Anderson,500,Human,"past year: new fire, 500 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSSMX-000122,500
+2020-03-02,RM26,Dismal CA,1555,Human,"past year: new fire, 1,555 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-NENES-200097,1555
+2020-03-05,RM28,Hamliton,5500,Human,"past year: new fire, 5,500 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSGWX-000141,5500
+2020-03-06,RM24,Hwy 40,192,Undetermined,"past year: new fire, 192 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDSDS-200103,192
+2020-03-06,RM27,200-141 Field,500,Human,"past year: new fire, 500 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSFIX-000150,500
+2020-03-06,RM27,County,708,Human,"past year: new fire, 708 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSMTX-000138,708
+2020-03-07,RM23,Mowrys Fire,202,Unknown,"past year: new fire, 202 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDRBA-000014,202
+2020-03-07,RM25,4300 Blk Road 82,700,Natural,"past year: new fire, 700 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-155130000L,700
+2020-03-08,RM25,Sand,500,Human,"past year: new fire, 500 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COARF-000060,500
+2020-03-08,RM28,270th Road,900,Human,"past year: new fire, 900 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSGWX-000159,900
+2020-03-10,RM28,South Rooks,350,Human,"past year: new fire, 350 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSROX-000157,350
+2020-03-25,RM28,Ewb,5500,Human,"past year: new fire, 5,500 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSBAX-000192,5500
+2020-04-06,RM24,Oglala,200,Human,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SD-PRA-000021,200
+2020-04-06,RM28,Blackbird,176,Human,"past year: new fire, 176 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSCFX-000224,176
+2020-04-07,RM14,Lion,229,Human,"past year: new fire, 229 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CORBX-000013,229
+2020-04-08,RM04,Cheyenne River,145,Unknown,"past year: new fire, 145 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYMRF-200038,145
+2020-04-08,RM28,Pleasant Valley,800,Human,"past year: new fire, 800 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSRNX-000220,800
+2020-04-11,RM27,Bent Fort,1500,Human,"past year: new fire, 1,500 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COOTX-000233,1500
+2020-04-14,RM28,East Kennedy Creek,920,Human,"past year: new fire, 920 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSCFX-000240,920
+2020-04-15,RM28,Munch,174,Human,"past year: new fire, 174 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSCFX-000241,174
+2020-04-17,RM16,Mrx #11,150,Human,"past year: new fire, 150 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COMRX-000032,150
+2020-04-18,RM28,Eureka,200,Human,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSMCR-000244,200
+2020-04-30,RM11,Wyman,455,Human,"past year: new fire, 455 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CORTX-000020,455
+2020-04-30,RM27,McClave Bridge,250,Human,"past year: new fire, 250 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COBNX-000294,250
+2020-05-16,RM27,74.5,2174,Natural,"past year: new fire, 2,174 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COFCQ-000393,2174
+2020-05-18,RM27,Villegreen Fire,1731,Human,"past year: new fire, 1,731 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COLSX-000419,1731
+2020-05-20,RM27,Cherry Canyon,11828,Natural,"past year: new fire, 11,828 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COLSX-000431,11828
+2020-05-22,RM27,466,114,Natural,"past year: new fire, 114 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COLSX-000466,114
+2020-05-29,RM23,Grand River Cornstalks,138,Human,"past year: new fire, 138 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-NDSRA-NDSRA00024,138
+2020-06-04,RM27,Bent Canyon,1800,Natural,"past year: new fire, 1,800 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COFCQ-000608,1800
+2020-06-05,RM04,43 Fire,100,Natural,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-2750500008,100
+2020-06-05,RM14,Hunter,731,Natural,"past year: new fire, 731 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COGRD-000104,731
+2020-06-05,RM14,Little Bookcliff,169,Natural,"past year: new fire, 169 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COGRD-000108,169
+2020-06-05,RM14,Sieber,1094,Natural,"past year: new fire, 1,094 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COGRD-000106,1094
+2020-06-05,RM27,Barela Fire,2521,Natural,"past year: new fire, 2,521 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COLSX-000617,2521
+2020-06-05,RM27,Wilson Crossing,144,Natural,"past year: new fire, 144 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CORGD-000612,144
+2020-06-07,RM25,Sawmill,800,Unknown,"past year: new fire, 800 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCPS-200118,800
+2020-06-07,RM27,Deer Canyon,3872,Natural,"past year: new fire, 3,872 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COLSX-000665,3872
+2020-06-12,RM25,Ia 215,325,Human,"past year: new fire, 325 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COWEX-000215,325
+2020-06-13,RM02,Lost Creek,541,Human,"past year: new fire, 541 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYSHF-000154,541
+2020-06-14,RM04,Flat Top,374,Natural,"past year: new fire, 374 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCOX-200144,374
+2020-06-14,RM04,Flat top Fire,150,Human,"past year: new fire, 150 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-275050000C,150
+2020-06-14,RM04,Reno,11635,Natural,"past year: new fire, 11,635 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYJOX-200143,11635
+2020-06-14,RM04,Reno,11653,Natural,"past year: new fire, 11,653 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-195030000H,11653
+2020-06-14,RM19,East Canyon,2905,Natural,"past year: new fire, 2,905 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COSJD-000416,2905
+2020-06-14,RM27,51,523,Human,"past year: new fire, 523 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSSWX-000779,523
+2020-06-15,RM20,Sand Creek,107,Natural,"past year: new fire, 107 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COSJF-000436,107
+2020-06-15,RM27,County Rd T,1199,Human,"past year: new fire, 1,199 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COKWX-000778,1199
+2020-06-16,RM19,Sixshooter,220,Natural,"past year: new fire, 220 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COSUA-000448,220
+2020-06-16,RM24,Wilson Road,1577,Human,"past year: new fire, 1,577 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDPRA-000062,1577
+2020-06-16,RM27,Hwy 50 Cnty Rd 19/20,200,Human,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COBNX-000783,200
+2020-06-16,RM27,Jesus Mesa,169,Natural,"past year: new fire, 169 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COLSX-000780,169
+2020-06-17,RM04,Edwards,603,Human,"past year: new fire, 603 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYMRF-200156,603
+2020-06-17,RM04,Edwards Fire,603,Human,"past year: new fire, 603 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-054030010T,603
+2020-06-17,RM27,Prowers,1472,Human,"past year: new fire, 1,472 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COPWX-000816,1472
+2020-06-17,RM28,N Training Area 90,340,Human,"past year: new fire, 340 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSFRQ-000815,340
+2020-06-18,RM28,Avery,400,Human,"past year: new fire, 400 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSRNX-000853,400
+2020-06-20,RM22,Beiber,175,Natural,"past year: new fire, 175 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COLSX-000836,175
+2020-06-25,RM27,Bar Nothing,127,Natural,"past year: new fire, 127 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COPUX-000926,127
+2020-06-27,RM02,Trapper Creek,105,Natural,"past year: new fire, 105 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWBD-000205,105
+2020-06-27,RM08,1167 17 Mile Road,142,Unknown,"past year: new fire, 142 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWRA-000199,142
+2020-06-27,RM25,NTA Fire,200,Human,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-3120100023,200
+2020-06-28,RM19,Spring,106,Natural,"past year: new fire, 106 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COSJD-000542,106
+2020-06-28,RM19,Yellow Jacket,395,Natural,"past year: new fire, 395 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COSJD-000535,395
+2020-06-28,RM20,Goose Creek,171,Natural,"past year: new fire, 171 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CORGF-000960,171
+2020-06-29,RM12,Chatridge 2,500,Human,"past year: new fire, 500 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CODGX-000977,500
+2020-06-30,RM25,County Rd 49,750,Unknown,"past year: new fire, 750 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COPLX-000316,750
+2020-07-01,RM24,Medicine Creek,137,Human,"past year: new fire, 137 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDSDS-200293,137
+2020-07-01,RM25,Bali Neil,617,Unknown,"past year: new fire, 617 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COPLX-000323,617
+2020-07-02,RM08,20/26,100,Human,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-2550400043,100
+2020-07-02,RM08,Highway 20-26 MM39,414,Undetermined,"past year: new fire, 414 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-25317005QH,414
+2020-07-02,RM08,Mm 36,408,Human,"past year: new fire, 408 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYNAX-200233,408
+2020-07-02,RM27,Picture Canyon,517,Natural,"past year: new fire, 517 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COPSF-001044,517
+2020-07-03,RM04,Sage Creek,155,Human,"past year: new fire, 155 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCOX-200236,155
+2020-07-03,RM04,smith1,155,Human,"past year: new fire, 155 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-095090003Q,155
+2020-07-05,RM04,Rolling Hills,138,Natural,"past year: new fire, 138 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCOX-200260,138
+2020-07-05,RM04,Sharp Fire,140,Natural,"past year: new fire, 140 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-275050000K,140
+2020-07-05,RM08,Forest Oil,158,Natural,"past year: new fire, 158 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYNAX-200265,158
+2020-07-05,RM08,Forest Oil Fire,158,Natural,"past year: new fire, 158 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-25317005VT,158
+2020-07-05,RM08,Gas Hills,200,Natural,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYNAX-200263,200
+2020-07-05,RM09,Powerline,132,Natural,"past year: new fire, 132 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-0950900040,132
+2020-07-07,RM04,Dealt,252,Human,"past year: new fire, 252 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCPS-200287,252
+2020-07-07,RM04,Delta Fire,252,Undetermined,"past year: new fire, 252 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-0950900042,252
+2020-07-07,RM11,Streeter,1639,Human,"past year: new fire, 1,639 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COMFX-000143,1639
+2020-07-07,RM25,Ia 387,395,Unknown,"past year: new fire, 395 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COMGX-000387,395
+2020-07-07,RM25,Murphy,300,Undetermined,"past year: new fire, 300 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-NENES-200344,300
+2020-07-08,RM09,Clemons,287,Unknown,"past year: new fire, 287 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYALX-200292,287
+2020-07-08,RM09,Clemons,290,Unknown,"past year: new fire, 290 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-015050001E,290
+2020-07-08,RM18,Ymca,303,Natural,"past year: new fire, 303 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CORGD-001206,303
+2020-07-08,RM25,County Road 85,716,Natural,"past year: new fire, 716 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COLOX-000393,716
+2020-07-10,RM04,Antelope Creek,592,Unknown,"past year: new fire, 592 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCOX-200307,592
+2020-07-11,RM04,Eckland,482,Unknown,"past year: new fire, 482 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYJOX-200309,482
+2020-07-11,RM04,Ecklund,482,Human,"past year: new fire, 482 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-1950300013,482
+2020-07-11,RM09,Cabin,221,Human,"past year: new fire, 221 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYALX-200311,221
+2020-07-13,RM08,Kenny Creek,174,Natural,"past year: new fire, 174 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCAX-200322,174
+2020-07-13,RM14,Fawn Creek,3226,Natural,"past year: new fire, 3,226 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COWRD-000166,3226
+2020-07-13,RM14,Stewart,212,Natural,"past year: new fire, 212 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COWRD-000165,212
+2020-07-13,RM25,Wildhorse Fire,428,Natural,"past year: new fire, 428 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COARF-000425,428
+2020-07-14,RM02,Neiber,17559,Unknown,"past year: new fire, 17,559 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWBD-000321,17559
+2020-07-14,RM02,Nieber,17454,Unknown,"past year: new fire, 17,454 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-175130001A,17454
+2020-07-14,RM14,Wolf,274,Natural,"past year: new fire, 274 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COWRD-000186,274
+2020-07-15,RM14,Grassy,868,Natural,"past year: new fire, 868 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COWRD-000189,868
+2020-07-16,RM04,25,1960,Human,"past year: new fire, 1,960 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYJOX-200355,1960
+2020-07-16,RM04,25 Fire,1960,Human,"past year: new fire, 1,960 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-1950300015,1960
+2020-07-17,RM27,Murphy Trail Head,135,Natural,"past year: new fire, 135 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COPSF-001412,135
+2020-07-17,RM27,Murphy Trailhead,135,Natural,"past year: new fire, 135 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COPSF-COPSF01412,135
+2020-07-19,RM07,161,278,Unknown,"past year: new fire, 278 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYRAD-200369,278
+2020-07-19,RM25,Sunday Fire,2000,Unknown,"past year: new fire, 2,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COWEX-000465,2000
+2020-07-20,RM25,Wind Farm,160,Human,"past year: new fire, 160 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-214110010S,160
+2020-07-21,RM04,Iberlin 4 Mile,223,Human,"past year: new fire, 223 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYJOX-200388,223
+2020-07-22,RM04,Moore,297,Natural,"past year: new fire, 297 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCMX-200405,297
+2020-07-22,RM04,Pine Ridge,472,Natural,"past year: new fire, 472 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCAD-200406,472
+2020-07-22,RM04,Pine Ridge,472,Natural,"past year: new fire, 472 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-095090004D,472
+2020-07-22,RM25,Calhoun,400,Unknown,"past year: new fire, 400 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COADX-000483,400
+2020-07-23,RM04,Double Cross,1118,Natural,"past year: new fire, 1,118 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYJOX-200408,1118
+2020-07-24,RM23,Wild Bill,209,Human,"past year: new fire, 209 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDCRA-000049,209
+2020-07-28,RM04,Buffalo Creek,326,Natural,"past year: new fire, 326 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYSHX-200432,326
+2020-07-28,RM04,Dugout Draw,150,Natural,"past year: new fire, 150 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCMX-200435,150
+2020-07-31,RM02,Beaver Creek,432,Human,"past year: new fire, 432 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYBHX-000397,432
+2020-07-31,RM10,Pots,235,Natural,"past year: new fire, 235 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COMFX-000237,235
+2020-07-31,RM14,Pine Gulch,139007,Natural,"past year: new fire, 139,007 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COGRD-000307,139007
+2020-08-02,RM25,2020-1121 South Fork Fire,200,Human,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-2141100131,200
+2020-08-03,RM04,Forbes,173,Natural,"past year: new fire, 173 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-195030001G,173
+2020-08-03,RM04,Frost Draw,116,Natural,"past year: new fire, 116 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCMX-200484,116
+2020-08-03,RM07,Richard Mtn,7632,Unknown,"past year: new fire, 7,632 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCPS-200480,7632
+2020-08-03,RM08,Poison Spider,186,Natural,"past year: new fire, 186 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-2531700759,186
+2020-08-03,RM08,Poison Spider 2,186,Natural,"past year: new fire, 186 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCAD-200488,186
+2020-08-04,RM04,Ray Draw,104,Human,"past year: new fire, 104 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYJOX-200496,104
+2020-08-04,RM04,Ray Draw,104,Human,"past year: new fire, 104 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-195030001I,104
+2020-08-05,RM02,Murphy dome,1000,Natural,"past year: new fire, 1,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-175130001G,1000
+2020-08-05,RM24,11 North,370,Human,"past year: new fire, 370 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-NENBF-200467,370
+2020-08-05,RM25,County Road F,100,Natural,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COMGX-000560,100
+2020-08-06,RM24,#6,1367,Human,"past year: new fire, 1,367 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDPRA-000204,1367
+2020-08-07,RM08,Bradley,1786,Unknown,"past year: new fire, 1,786 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYRAD-200527,1786
+2020-08-07,RM08,Bradley Peak,150,Natural,"past year: new fire, 150 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-074370006B,150
+2020-08-07,RM09,Brandel,168,Natural,"past year: new fire, 168 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYALX-200524,168
+2020-08-08,RM02,Hidden Dome,100,Human,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWBD-000462,100
+2020-08-08,RM04,Yellow,181,Natural,"past year: new fire, 181 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYJOX-200541,181
+2020-08-08,RM04,Yellow,181,Natural,"past year: new fire, 181 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-195030001M,181
+2020-08-09,RM23,Two Fork,156,Human,"past year: new fire, 156 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDCRA-000055,156
+2020-08-09,RM24,High Bull,506,Natural,"past year: new fire, 506 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDPRA-000208,506
+2020-08-10,RM15,Grizzly Creek,32431,Unknown,"past year: new fire, 32,431 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COWRF-000348,32431
+2020-08-11,RM04,Lake Creek,770,Natural,"past year: new fire, 770 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYMRF-200564,770
+2020-08-11,RM08,White Tank,106,Unknown,"past year: new fire, 106 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCAX-200560,106
+2020-08-12,RM07,Painter,605,Unknown,"past year: new fire, 605 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYKRD-200572,605
+2020-08-13,RM08,Middle Fork,2112,Unknown,"past year: new fire, 2,112 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYNAX-200577,2112
+2020-08-13,RM08,Mile post 39,2120,Unknown,"past year: new fire, 2,120 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-25317007IH,2120
+2020-08-13,RM11,Cameron Peak,208913,Human,"past year: new fire, 208,913 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COARF-000636,208913
+2020-08-14,RM04,Sullivan Draw,131,Natural,"past year: new fire, 131 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYJOX-200583,131
+2020-08-14,RM04,Tin CA,620,Human,"past year: new fire, 620 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDSDS-200527,620
+2020-08-14,RM15,Williams Fork,14833,Human,"past year: new fire, 14,833 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COARF-000641,14833
+2020-08-15,RM23,Mossman,157,Human,"past year: new fire, 157 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDCRA-000059,157
+2020-08-17,RM04,Pine Tree Junction,149,Human,"past year: new fire, 149 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCMX-200600,149
+2020-08-17,RM04,Waddle Creek,25590,Unknown,"past year: new fire, 25,590 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYSHX-200603,25590
+2020-08-19,RM25,Deter-Winters,2000,Unknown,"past year: new fire, 2,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COADX-000681,2000
+2020-08-19,RM25,Shamrock,4200,Unknown,"past year: new fire, 4,200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COADX-000682,4200
+2020-08-19,RM25,Sheep Mountain,490,Human,"past year: new fire, 490 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYPLX-200615,490
+2020-08-20,RM25,2020-1220,177,Human,"past year: new fire, 177 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-2141100164,177
+2020-08-21,RM02,OK-A-Beh road,112,Human,"past year: new fire, 112 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-MTCRA-200796,112
+2020-08-22,RM12,Lewstone,165,Natural,"past year: new fire, 165 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COLRX-000687,165
+2020-08-22,RM27,East Fork,1682,Natural,"past year: new fire, 1,682 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COLSX-001779,1682
+2020-08-23,RM18,Thorpe,159,Human,"past year: new fire, 159 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COPSF-001787,159
+2020-08-23,RM23,Bent Rim,3380,Natural,"past year: new fire, 3,380 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDCRA-000067,3380
+2020-08-23,RM23,Lucky Strike CA,561,Natural,"past year: new fire, 561 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDSDS-200556,561
+2020-08-23,RM23,Sapa,186,Natural,"past year: new fire, 186 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDCRA-000068,186
+2020-08-23,RM23,Waste',364,Natural,"past year: new fire, 364 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDCRA-000070,364
+2020-08-23,RM24,Devils Creek,166,Natural,"past year: new fire, 166 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDPRA-000230,166
+2020-08-23,RM24,Fitzgerald CA,2500,Natural,"past year: new fire, 2,500 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDSDS-200555,2500
+2020-08-24,RM07,Point Of Rocks,254,Natural,"past year: new fire, 254 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYSWX-200643,254
+2020-08-24,RM07,Point of Rocks,253,Natural,"past year: new fire, 253 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-376350008K,253
+2020-08-25,RM25,Chalk Bluff,450,Human,"past year: new fire, 450 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-214110017A,450
+2020-08-27,RM04,Top Of The World,414,Natural,"past year: new fire, 414 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCOX-200660,414
+2020-08-27,RM24,Sfr,235,Natural,"past year: new fire, 235 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDPRA-000238,235
+2020-08-27,RM25,Hubbards Gap,3850,Unknown,"past year: new fire, 3,850 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-NENES-200566,3850
+2020-08-28,RM04,Leiter Fire,500,Natural,"past year: new fire, 500 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-3352500022,500
+2020-08-28,RM24,Aristocrat,391,Natural,"past year: new fire, 391 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-NENBF-200577,391
+2020-08-30,RM24,Triple,442,Human,"past year: new fire, 442 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDPRA-200592,442
+2020-09-01,RM24,Rumford CA,110,Human,"past year: new fire, 110 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDSDS-200600,110
+2020-09-01,RM25,2020-1316,125,Human,"past year: new fire, 125 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-2141100194,125
+2020-09-02,RM04,Horse Creek Butte,3360,Human,"past year: new fire, 3,360 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCMX-200704,3360
+2020-09-02,RM04,Horse Creek Butte Fire,3358,Natural,"past year: new fire, 3,358 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-05403001JI,3358
+2020-09-02,RM04,Staging,100,Natural,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-333230002I,100
+2020-09-05,RM08,Rr 316,14201,Unknown,"past year: new fire, 14,201 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYCAX-200710,14201
+2020-09-05,RM23,Lyman CA,161,Human,"past year: new fire, 161 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDSDS-200611,161
+2020-09-06,RM11,Middle Fork,20517,Natural,"past year: new fire, 20,517 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYMRF-000353,20517
+2020-09-14,RM24,Singing Horse 2,2289,Human,"past year: new fire, 2,289 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDPRA-200636,2289
+2020-09-17,RM11,Mullen,176878,Unknown,"past year: new fire, 176,878 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYMRF-200752,176878
+2020-09-25,RM08,Cave Gulch,124,Unknown,"past year: new fire, 124 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYNAX-200773,124
+2020-09-25,RM08,Cave Gulch Fire,125,Human,"past year: new fire, 125 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-253170096I,125
+2020-09-25,RM15,4 Eagle,121,Human,"past year: new fire, 121 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COEAX-000474,121
+2020-09-26,RM25,Mullen Fire,100,Unknown,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-155090000E,100
+2020-09-29,RM23,Big White School,220,Unknown,"past year: new fire, 220 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDRBA-000184,220
+2020-09-29,RM24,Gibbons,697,Human,"past year: new fire, 697 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDPRA-000264,697
+2020-09-29,RM24,Gibbons,697,Human,"past year: new fire, 697 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDPRA-200683,697
+2020-09-30,RM04,Plainview CA,608,Human,"past year: new fire, 608 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDSDS-200698,608
+2020-10-01,RM23,Puzzle,149,Human,"past year: new fire, 149 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDRBA-000191,149
+2020-10-06,RM12,Mullen Fire,100,Human,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWYS-155090000F,100
+2020-10-08,RM04,4W,495,Human,"past year: new fire, 495 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYWEX-200788,495
+2020-10-08,RM24,Maldonado,100,Human,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDPRA-000277,100
+2020-10-11,RM18,Wildhorse,679,Human,"past year: new fire, 679 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COEPX-002208,679
+2020-10-11,RM24,Haynes CA,317,Undetermined,"past year: new fire, 317 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-NENES-200706,317
+2020-10-14,RM11,East Troublesome,193812,Human,"past year: new fire, 193,812 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-WYMRF-000408,193812
+2020-10-14,RM23,Hot Wheels,148,Human,"past year: new fire, 148 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDCCA-000058,148
+2020-10-15,RM23,Little Bear,343,Human,"past year: new fire, 343 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDCRA-000087,343
+2020-10-17,RM12,Calwood,10106,Unknown,"past year: new fire, 10,106 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COBLX-001036,10106
+2020-10-18,RM13,Lefthand,460,Unknown,"past year: new fire, 460 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COARF-001048,460
+2020-10-19,RM20,Ice,598,Unknown,"past year: new fire, 598 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COSJF-001214,598
+2020-11-03,RM27,Seyfert,600,Human,"past year: new fire, 600 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSMEX-002325,600
+2020-11-03,RM28,170 Mp 311,800,Human,"past year: new fire, 800 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSGEX-002327,800
+2020-11-04,RM17,Poison Springs,105,Human,"past year: new fire, 105 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-COGMF-000282,105
+2020-11-06,RM26,Campbell,218,Human,"past year: new fire, 218 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-NEWIA-000015,218
+2020-11-07,RM28,Prairie Dog,2100,Human,"past year: new fire, 2,100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSNTX-002348,2100
+2020-11-14,RM28,Wheat State,4945,Human,"past year: new fire, 4,945 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSHVX-002363,4945
+2020-11-18,RM28,Bourbonais Creek,3000,Human,"past year: new fire, 3,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-KSSNX-002380,3000
+2020-11-19,RM23,Kyerstad,985,Human,"past year: new fire, 985 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-SDPRA-000297,985

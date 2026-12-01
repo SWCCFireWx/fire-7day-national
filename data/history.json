@@ -16,7 +16,15 @@
    "starts": []
   },
   "EA": {
-   "fires": [],
+   "fires": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
    "forecasts": [
     2020,
     2021,
@@ -26,12 +34,28 @@
     2025,
     2026
    ],
-   "lightning_auto": false,
+   "lightning_auto": true,
    "observed": [],
-   "starts": []
+   "starts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
   },
   "GB": {
-   "fires": [],
+   "fires": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
    "forecasts": [
     2020,
     2021,
@@ -41,12 +65,28 @@
     2025,
     2026
    ],
-   "lightning_auto": false,
+   "lightning_auto": true,
    "observed": [],
-   "starts": []
+   "starts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
   },
   "NC": {
-   "fires": [],
+   "fires": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
    "forecasts": [
     2020,
     2021,
@@ -56,12 +96,28 @@
     2025,
     2026
    ],
-   "lightning_auto": false,
+   "lightning_auto": true,
    "observed": [],
-   "starts": []
+   "starts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
   },
   "NR": {
-   "fires": [],
+   "fires": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
    "forecasts": [
     2020,
     2021,
@@ -71,12 +127,28 @@
     2025,
     2026
    ],
-   "lightning_auto": false,
+   "lightning_auto": true,
    "observed": [],
-   "starts": []
+   "starts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
   },
   "NW": {
-   "fires": [],
+   "fires": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
    "forecasts": [
     2020,
     2021,
@@ -86,12 +158,28 @@
     2025,
     2026
    ],
-   "lightning_auto": false,
+   "lightning_auto": true,
    "observed": [],
-   "starts": []
+   "starts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
   },
   "RM": {
-   "fires": [],
+   "fires": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
    "forecasts": [
     2020,
     2021,
@@ -101,12 +189,28 @@
     2025,
     2026
    ],
-   "lightning_auto": false,
+   "lightning_auto": true,
    "observed": [],
-   "starts": []
+   "starts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
   },
   "SA": {
-   "fires": [],
+   "fires": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
    "forecasts": [
     2020,
     2021,
@@ -116,12 +220,28 @@
     2025,
     2026
    ],
-   "lightning_auto": false,
+   "lightning_auto": true,
    "observed": [],
-   "starts": []
+   "starts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
   },
   "SC": {
-   "fires": [],
+   "fires": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
    "forecasts": [
     2020,
     2021,
@@ -131,12 +251,28 @@
     2025,
     2026
    ],
-   "lightning_auto": false,
+   "lightning_auto": true,
    "observed": [],
-   "starts": []
+   "starts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
   },
   "SW": {
-   "fires": [],
+   "fires": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
    "forecasts": [
     2020,
     2021,
@@ -146,13 +282,77 @@
     2025,
     2026
    ],
-   "lightning_auto": false,
+   "lightning_auto": true,
    "observed": [],
-   "starts": []
+   "starts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
   }
  },
  "note": "Past years. Updated by the Backfill past years workflow.",
- "updated_utc": "2026-12-01T17:00:00Z",
+ "starts_done": [
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "updated_utc": "2026-12-01T17:06:25Z",
+ "weather": {
+  "EA": {
+   "before": "2026-10-24",
+   "days": 2454,
+   "done": 0
+  },
+  "GB": {
+   "before": "2026-10-24",
+   "days": 2340,
+   "done": 0
+  },
+  "NC": {
+   "before": "2026-10-24",
+   "days": 2463,
+   "done": 0
+  },
+  "NR": {
+   "before": "2026-10-24",
+   "days": 2421,
+   "done": 0
+  },
+  "NW": {
+   "before": "2026-10-24",
+   "days": 2444,
+   "done": 0
+  },
+  "RM": {
+   "before": "2026-10-24",
+   "days": 2272,
+   "done": 0
+  },
+  "SA": {
+   "before": "2026-10-24",
+   "days": 2407,
+   "done": 0
+  },
+  "SC": {
+   "before": "2026-10-24",
+   "days": 2463,
+   "done": 0
+  },
+  "SW": {
+   "before": "2026-10-24",
+   "days": 2446,
+   "done": 0
+  }
+ },
  "years": [
   2020,
   2021,

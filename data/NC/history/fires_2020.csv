@@ -1,0 +1,89 @@
+date,psa,fire_name,acres,cause,notes,source_id,total_acres
+2020-02-17,NC08,Antelope,102,Human,"past year: new fire, 102 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CATNF-000141,102
+2020-02-25,NC02,Baseball,211,Human,"past year: new fire, 211 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMNF-000144,211
+2020-05-22,NC02,Spanish,112,Natural,"past year: new fire, 112 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CALNU-007483,112
+2020-06-12,NC05,Grant,5042,Unknown,"past year: new fire, 5,042 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAAEU-016543,5042
+2020-06-23,NC08,R-2 Trumbull,563,Natural,"past year: new fire, 563 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANOD-003281,563
+2020-06-23,NC08,R-3 Skeddadle,210,Natural,"past year: new fire, 210 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANOD-003282,210
+2020-06-23,NC08,S-1 Wall,588,Natural,"past year: new fire, 588 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANOD-003288,588
+2020-06-24,NC08,R-6 Mixie Flat,215,Natural,"past year: new fire, 215 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANOD-003304,215
+2020-06-28,NC03B,Pass,2192,Unknown,"past year: new fire, 2,192 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMMU-013431,2192
+2020-07-04,NC03A,Park,343,Unknown,"past year: new fire, 343 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASCU-004669,343
+2020-07-05,NC03A,Crews,5513,Unknown,"past year: new fire, 5,513 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASCU-004686,5513
+2020-07-18,NC04,Badger,557,Unknown,"past year: new fire, 557 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASKU-005356,557
+2020-07-18,NC07,Hog,9564,Unknown,"past year: new fire, 9,564 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CALMU-003874,9564
+2020-07-19,NC05,Platina,340,Unknown,"past year: new fire, 340 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASHU-007049,340
+2020-07-20,NC04,Mp 21,100,Human,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAHIA-000046,100
+2020-07-20,NC06,Gold,22634,Undetermined,"past year: new fire, 22,634 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CALMU-003917,22634
+2020-07-21,NC06,Allen,1035,Natural,"past year: new fire, 1,035 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMDF-000470,1035
+2020-07-21,NC06,Canyon,275,Natural,"past year: new fire, 275 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMDF-000469,275
+2020-07-21,NC08,R-3 Little Fredoyner,187,Natural,"past year: new fire, 187 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANOD-003966,187
+2020-07-22,NC06,Caldwell,80859,Natural,"past year: new fire, 80,859 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CABNP-000479,80859
+2020-07-23,NC06,Dalton,1367,Natural,"past year: new fire, 1,367 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMDF-000498,1367
+2020-07-26,NC08,R-6 Tunnison,171,Natural,"past year: new fire, 171 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANOD-004098,171
+2020-07-27,NC04,Red,142386,Undetermined,"past year: new fire, 142,386 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASRF-000643,142386
+2020-07-27,NC04,Salmon,811,Natural,"past year: new fire, 811 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASHF-001108,811
+2020-07-27,NC08,S-4 Sheldon,1802,Natural,"past year: new fire, 1,802 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANOD-004137,1802
+2020-07-28,NC06,Gillem,1000,Natural,"past year: new fire, 1,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMDF-000557,1000
+2020-07-29,NC05,Clay,730,Unknown,"past year: new fire, 730 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAAEU-022430,730
+2020-08-01,NC07,Stump,684,Undetermined,"past year: new fire, 684 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CALNF-004290,684
+2020-08-06,NC04,Gilman,310,Human,"past year: new fire, 310 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASHF-001170,310
+2020-08-08,NC04,Jones Point,137,Human,"past year: new fire, 137 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAHIA-000068,137
+2020-08-10,NC08,R-1 Mapes,290,Natural,"past year: new fire, 290 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANOD-004515,290
+2020-08-13,NC05,Meiss,512,Unknown,"past year: new fire, 512 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAAEU-024350,512
+2020-08-14,NC08,Loyalton,47029,Natural,"past year: new fire, 47,029 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CATNF-001600,47029
+2020-08-16,NC02,Corbin,6061,Natural,"past year: new fire, 6,061 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMNF-001198,6061
+2020-08-16,NC02,Doe,589368,Natural,"past year: new fire, 589,368 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMNF-000730,589368
+2020-08-16,NC02,Kneecap,781,Natural,"past year: new fire, 781 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMNF-000747,781
+2020-08-16,NC02,Pine Kop,1222,Natural,"past year: new fire, 1,222 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMNF-000749,1222
+2020-08-16,NC02,Tatham,14457,Unknown,"past year: new fire, 14,457 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMNF-000734,14457
+2020-08-16,NC03A,3-13 Waddell,500,Unknown,"past year: new fire, 500 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CACZU-005219,500
+2020-08-16,NC03A,4-4,1000,Unknown,"past year: new fire, 1,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASCU-005736,1000
+2020-08-16,NC03A,Czu Aug Lightning,86509,Unknown,"past year: new fire, 86,509 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CACZU-005205,86509
+2020-08-16,NC03B,4-1,1000,Unknown,"past year: new fire, 1,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASCU-005741,1000
+2020-08-16,NC03B,5-1,5000,Unknown,"past year: new fire, 5,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASCU-005744,5000
+2020-08-16,NC03B,Scu Lightning Complex,396624,Unknown,"past year: new fire, 396,624 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASCU-005740,396624
+2020-08-16,NC05,Elk,727,Unknown,"past year: new fire, 727 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CATGU-008702,727
+2020-08-17,NC02,15-10,5000,Natural,"past year: new fire, 5,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CALNU-013377,5000
+2020-08-17,NC02,15-14,712,Natural,"past year: new fire, 712 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CALNU-013434,712
+2020-08-17,NC02,15-4,2659,Natural,"past year: new fire, 2,659 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CALNU-013362,2659
+2020-08-17,NC02,Gamble,811,Natural,"past year: new fire, 811 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CALNU-013354,811
+2020-08-17,NC02,Hennessey,305651,Natural,"past year: new fire, 305,651 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CALNU-013337,305651
+2020-08-17,NC02,Hopkins,328363,Natural,"past year: new fire, 328,363 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMNF-000757,328363
+2020-08-17,NC02,Lnu Lightning Complex,363220,Unknown,"past year: new fire, 363,220 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CALNU-013407,363220
+2020-08-17,NC02,Wallbridge,55209,Natural,"past year: new fire, 55,209 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CALNU-013392,55209
+2020-08-17,NC04,Spring,230,Natural,"past year: new fire, 230 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASHF-001270,230
+2020-08-17,NC05,2-24,285,Natural,"past year: new fire, 285 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CABTU-009709,285
+2020-08-17,NC05,5-4 Potters,927,Unknown,"past year: new fire, 927 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CABTU-009702,927
+2020-08-17,NC05,Btu Lightning 2020,261,Unknown,"past year: new fire, 261 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CABTU-009692,261
+2020-08-17,NC07,1-2,140,Unknown,"past year: new fire, 140 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CABTU-009717,140
+2020-08-17,NC07,1-7,167,Unknown,"past year: new fire, 167 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CABTU-009748,167
+2020-08-17,NC07,Bear,12154,Natural,"past year: new fire, 12,154 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAPNF-001316,12154
+2020-08-17,NC07,Claremont,318776,Natural,"past year: new fire, 318,776 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAPNF-001302,318776
+2020-08-17,NC07,Jones,705,Unknown,"past year: new fire, 705 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANEU-019231,705
+2020-08-17,NC07,Sheep,29570,Natural,"past year: new fire, 29,570 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAPNF-001299,29570
+2020-08-17,NC08,R-5 Snowstorm,471,Natural,"past year: new fire, 471 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANOD-004682,471
+2020-08-17,NC08,W-4 Termo,267,Natural,"past year: new fire, 267 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANOD-004700,267
+2020-08-18,NC02,Creek,820,Unknown,"past year: new fire, 820 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMEU-009786,820
+2020-08-18,NC02,Markham,295,Natural,"past year: new fire, 295 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMNF-001197,295
+2020-08-18,NC02,Markley,173,Natural,"past year: new fire, 173 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CALNU-013490,173
+2020-08-18,NC02,Woodward,4929,Natural,"past year: new fire, 4,929 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CARNP-012009,4929
+2020-08-18,NC05,Elkhorn,51577,Unknown,"past year: new fire, 51,577 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CATGU-008864,51577
+2020-08-18,NC05,Shf Elkhorn,51577,Natural,"past year: new fire, 51,577 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASHF-001358,51577
+2020-08-18,NC08,W-5 Cold Springs,84817,Natural,"past year: new fire, 84,817 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANOD-004727,84817
+2020-08-19,NC02,Glade,26197,Unknown,"past year: new fire, 26,197 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMNF-000780,26197
+2020-08-19,NC02,Hull,12284,Natural,"past year: new fire, 12,284 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMNF-000776,12284
+2020-08-19,NC02,Willow Basin,1220,Unknown,"past year: new fire, 1,220 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMNF-000804,1220
+2020-08-24,NC07,1-12,1011,Unknown,"past year: new fire, 1,011 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CABTU-010058,1011
+2020-08-24,NC08,R-8 Pinecone,567,Natural,"past year: new fire, 567 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANOD-004854,567
+2020-09-01,NC04,Hobo,413,Human,"past year: new fire, 413 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASHF-001376,413
+2020-09-07,NC02,Oak,1100,Unknown,"past year: new fire, 1,100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMEU-010700,1100
+2020-09-08,NC04,Slater,157270,Undetermined,"past year: new fire, 157,270 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAKNF-007035,157270
+2020-09-08,NC07,Fork,1673,Unknown,"past year: new fire, 1,673 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAENF-027219,1673
+2020-09-09,NC04,Devil,8857,Unknown,"past year: new fire, 8,857 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAKNF-007084,8857
+2020-09-09,NC07,Willow,1311,Unknown,"past year: new fire, 1,311 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CANEU-021423,1311
+2020-09-10,NC02,August Complex West Zone,140944,Unknown,"past year: new fire, 140,944 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAMEU-010843,140944
+2020-09-14,NC04,Fox,2188,Human,"past year: new fire, 2,188 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAKNF-007241,2188
+2020-09-27,NC02,Glass,67484,Human,"past year: new fire, 67,484 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CALNU-015947,67484
+2020-09-27,NC04,Zogg,56338,Human,"past year: new fire, 56,338 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CASHU-009978,56338
+2020-11-17,NC08,Gulch,275,Unknown,"past year: new fire, 275 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2020-CAPNF-002116,275

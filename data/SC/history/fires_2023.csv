@@ -1,0 +1,52 @@
+date,psa,fire_name,acres,cause,notes,source_id,total_acres
+2023-04-26,SC09,Nob,227,Human,"past year: new fire, 227 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CABDF-006515,227
+2023-04-29,SC05,Dorado,200,Undetermined,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAFKU-008318,200
+2023-05-15,SC06,Arrow,121,Undetermined,"past year: new fire, 121 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CASLU-007482,121
+2023-05-15,SC12,66,127,Undetermined,"past year: new fire, 127 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CARRU-070760,127
+2023-05-22,SC08,Ramona,338,Undetermined,"past year: new fire, 338 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CARRU-074508,338
+2023-05-30,SC05,Airport,110,Undetermined,"past year: new fire, 110 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAFKU-010513,110
+2023-06-01,SC04,Orange,108,Undetermined,"past year: new fire, 108 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAFKU-010650,108
+2023-06-03,SC04,Valley 2,117,Undetermined,"past year: new fire, 117 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CATUU-000260,117
+2023-06-10,SC14,Geology,1088,Human,"past year: new fire, 1,088 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAJTP-008414,1088
+2023-06-15,SC02,Bone,1163,Natural,"past year: new fire, 1,163 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CASTF-000896,1163
+2023-06-16,SC05,Ohio,250,Undetermined,"past year: new fire, 250 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAFKU-011770,250
+2023-06-18,SC04,Rocky,141,Undetermined,"past year: new fire, 141 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CATUU-000310,141
+2023-06-18,SC05,Slough,640,Undetermined,"past year: new fire, 640 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAFKU-011910,640
+2023-06-21,SC05,Derrick,150,Undetermined,"past year: new fire, 150 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAFKU-012184,150
+2023-07-07,SC09,District,1044,Undetermined,"past year: new fire, 1,044 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAKRN-031430,1044
+2023-07-10,SC05,S Santa Fe Grade  / Hwy 152  W,110,Undetermined,"past year: new fire, 110 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAMMU-015156,110
+2023-07-12,SC05,Fairfax,600,Undetermined,"past year: new fire, 600 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAFKU-013958,600
+2023-07-14,SC03,Granite,178,Undetermined,"past year: new fire, 178 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CACND-001220,178
+2023-07-14,SC08,Highland,105,Undetermined,"past year: new fire, 105 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CARRU-102435,105
+2023-07-14,SC08,Rabbit,8355,Undetermined,"past year: new fire, 8,355 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CARRU-102458,8355
+2023-07-15,SC08,Gavilan,335,Undetermined,"past year: new fire, 335 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CARRU-103039,335
+2023-07-17,SC05,City,110,Undetermined,"past year: new fire, 110 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAFKU-014381,110
+2023-07-19,SC01,Cowtrack,323,Natural,"past year: new fire, 323 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAINF-001075,323
+2023-07-19,SC06,Idria,296,Undetermined,"past year: new fire, 296 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CABEU-004234,296
+2023-07-19,SC08,Oak,178,Undetermined,"past year: new fire, 178 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CARRU-105312,178
+2023-07-25,SC09,Agua,421,Undetermined,"past year: new fire, 421 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAANF-232390,421
+2023-07-27,SC11,Bonny,2323,Undetermined,"past year: new fire, 2,323 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CARRU-109851,2323
+2023-07-28,SC14,York,93078,Undetermined,"past year: new fire, 93,078 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAMNP-010701,93078
+2023-08-01,SC04,East,1540,Undetermined,"past year: new fire, 1,540 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAKRN-035760,1540
+2023-08-05,SC11,Bonny Baer,1149,Undetermined,"past year: new fire, 1,149 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CACDD-011019,1149
+2023-08-05,SC15,Noname,1120,Undetermined,"past year: new fire, 1,120 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CACDD-011021,1120
+2023-08-06,SC05,Almond,5229,Undetermined,"past year: new fire, 5,229 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAKRN-036511,5229
+2023-08-09,SC08,Rock,531,Undetermined,"past year: new fire, 531 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CARRU-116806,531
+2023-08-10,SC04,Hawk,441,Undetermined,"past year: new fire, 441 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CATUU-000581,441
+2023-08-10,SC04,Robin,130,Undetermined,"past year: new fire, 130 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CATUU-000589,130
+2023-08-10,SC05,Manning,110,Undetermined,"past year: new fire, 110 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAFKU-016301,110
+2023-08-11,SC06,Rinconada,100,Undetermined,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CALPF-002238,100
+2023-08-15,SC03,Redwood,2248,Natural,"past year: new fire, 2,248 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAKNP-000061,2248
+2023-08-15,SC06,Bitter,695,Undetermined,"past year: new fire, 695 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CASLU-012683,695
+2023-08-17,SC08,Coyote,466,Undetermined,"past year: new fire, 466 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CASDU-018943,466
+2023-08-19,SC06,Plant,5464,Undetermined,"past year: new fire, 5,464 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CASBC-011307,5464
+2023-09-09,SC02,Quarry,9130,Natural,"past year: new fire, 9,130 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CASTF-001921,9130
+2023-09-09,SC02,Waterhouse,837,Natural,"past year: new fire, 837 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CASTF-001923,837
+2023-09-09,SC04,2-3,120,Undetermined,"past year: new fire, 120 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CATCU-012005,120
+2023-09-11,SC02,Peak,781,Natural,"past year: new fire, 781 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CASTF-001971,781
+2023-09-30,SC03,Rabbit,2850,Natural,"past year: new fire, 2,850 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CASQF-002146,2850
+2023-10-12,SC06,Avenales,260,Undetermined,"past year: new fire, 260 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CALPF-002880,260
+2023-10-14,SC02,King,124,Human,"past year: new fire, 124 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CASNF-001561,124
+2023-10-30,SC07,Lizzie,124,Undetermined,"past year: new fire, 124 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CASLU-016999,124
+2023-10-30,SC11,Highland,2487,Undetermined,"past year: new fire, 2,487 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CARRU-160976,2487
+2023-12-09,SC08,South,2715,Undetermined,"past year: new fire, 2,715 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-CAVNC-105733,2715

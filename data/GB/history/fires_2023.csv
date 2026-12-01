@@ -1,0 +1,56 @@
+date,psa,fire_name,acres,cause,notes,source_id,total_acres
+2023-04-23,GB29,Red Bridge,465,Human,"past year: new fire, 465 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-UTUOA-100006,465
+2023-05-21,GB06,Grindstone,3145,Human,"past year: new fire, 3,145 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDTFD-000064,3145
+2023-05-30,GB03,Orchard,380,Human,"past year: new fire, 380 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000256,380
+2023-05-31,GB35,Crater Hill,164,Natural,"past year: new fire, 164 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-UTZIP-000138,164
+2023-06-07,GB03,Otr 1,269,Human,"past year: new fire, 269 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDIDNG-000297,269
+2023-06-18,GB35,Sky Ranch,110,Human,"past year: new fire, 110 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-UTSWS-000194,110
+2023-06-19,GB35,Dixie Springs,614,Human,"past year: new fire, 614 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-UTSWS-000197,614
+2023-06-21,GB03,Black,562,Undetermined,"past year: new fire, 562 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000382,562
+2023-06-21,GB03,Freeze,233,Undetermined,"past year: new fire, 233 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000384,233
+2023-06-21,GB03,Ham,125,Undetermined,"past year: new fire, 125 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000381,125
+2023-06-21,GB06,King Hill,323,Human,"past year: new fire, 323 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDELX-000101,323
+2023-06-25,GB03,Mm85 Hwy51,223,Natural,"past year: new fire, 223 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDSWS-000406,223
+2023-07-05,GB11,Lucky,157,Human,"past year: new fire, 157 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-NVHTF-030386,157
+2023-07-10,GB03,Southtom,1130,Undetermined,"past year: new fire, 1,130 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000493,1130
+2023-07-10,GB31,I70 Mm217,1802,Human,"past year: new fire, 1,802 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-UTCYD-023176,1802
+2023-07-12,GB03,Southcoy,438,Human,"past year: new fire, 438 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000508,438
+2023-07-13,GB03,Westbonn,701,Undetermined,"past year: new fire, 701 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000519,701
+2023-07-17,GB17,Snowstorm,228,Undetermined,"past year: new fire, 228 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-NVEKD-010113,228
+2023-07-18,GB04,Goldrun,800,Human,"past year: new fire, 800 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDSWS-000552,800
+2023-07-18,GB35,Clay,139,Natural,"past year: new fire, 139 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AZASD-000293,139
+2023-07-19,GB02,Hayden,24706,Undetermined,"past year: new fire, 24,706 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDSCF-023084,24706
+2023-07-20,GB03,Otr 82,220,Human,"past year: new fire, 220 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDIDNG-000875,220
+2023-07-21,GB03,Otr 89,200,Human,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDIDNG-000882,200
+2023-07-21,GB25,Rocky,1300,Natural,"past year: new fire, 1,300 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-UTWDD-200344,1300
+2023-07-22,GB03,Rrmm 427,110,Human,"past year: new fire, 110 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDSWS-000572,110
+2023-07-24,GB01,Elkhorn,26048,Undetermined,"past year: new fire, 26,048 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDPAF-002673,26048
+2023-07-24,GB03,Dutch,197,Undetermined,"past year: new fire, 197 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000591,197
+2023-07-27,GB25,Bettridge,577,Natural,"past year: new fire, 577 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-UTWDD-200403,577
+2023-07-28,GB03,Mm66 I84,993,Undetermined,"past year: new fire, 993 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000615,993
+2023-07-29,GB35,Plateau,238,Natural,"past year: new fire, 238 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-UTCPD-000391,238
+2023-08-03,GB03,Montour,114,Natural,"past year: new fire, 114 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000670,114
+2023-08-04,GB28,Thompson Ridge,7253,Natural,"past year: new fire, 7,253 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-UTFIF-230252,7253
+2023-08-10,GB09,Midnight,457,Natural,"past year: new fire, 457 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDCTF-000088,457
+2023-08-11,GB02,Chilcoot,685,Natural,"past year: new fire, 685 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDSCF-023140,685
+2023-08-15,GB35,Hidden,418,Natural,"past year: new fire, 418 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AZASD-000501,418
+2023-08-16,GB01,East,3313,Natural,"past year: new fire, 3,313 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOF-000740,3313
+2023-08-16,GB31,Light House Canyon,2037,Natural,"past year: new fire, 2,037 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-UTGRD-023296,2037
+2023-08-16,GB31,Range,148,Natural,"past year: new fire, 148 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-UTSES-023293,148
+2023-08-18,GB03,Ant,6470,Natural,"past year: new fire, 6,470 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000755,6470
+2023-08-18,GB03,Nobee,200,Natural,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDSWS-000754,200
+2023-08-18,GB03,Spillway,100,Natural,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000756,100
+2023-08-19,GB03,Gotch,109,Natural,"past year: new fire, 109 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000765,109
+2023-08-19,GB03,Riley,1448,Natural,"past year: new fire, 1,448 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000759,1448
+2023-08-20,GB07,Black Mountain,1218,Natural,"past year: new fire, 1,218 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDSTF-000212,1218
+2023-08-21,GB03,Leo,173,Human,"past year: new fire, 173 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000780,173
+2023-08-26,GB06,Canal,138,Natural,"past year: new fire, 138 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDTFD-000223,138
+2023-08-26,GB09,Big Creek,2980,Natural,"past year: new fire, 2,980 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDCTF-000099,2980
+2023-08-28,GB08,North Fork,114,Human,"past year: new fire, 114 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDIFD-000102,114
+2023-08-29,GB06,Telegraph,1380,Human,"past year: new fire, 1,380 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDTFD-000230,1380
+2023-09-02,GB06,White Arrow,161,Human,"past year: new fire, 161 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDTFD-000233,161
+2023-09-09,GB06,Wedge,7369,Human,"past year: new fire, 7,369 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDTFD-000245,7369
+2023-09-14,GB28,Steep Creek,332,Natural,"past year: new fire, 332 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-UTFIF-230370,332
+2023-09-19,GB30,Box,2089,Natural,"past year: new fire, 2,089 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-UTMLF-023427,2089
+2023-09-20,GB03,Bonneville,148,Undetermined,"past year: new fire, 148 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-IDBOD-000973,148
+2023-09-22,GB24,Huntsman,469,Human,"past year: new fire, 469 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-NVLCL-501281,469
