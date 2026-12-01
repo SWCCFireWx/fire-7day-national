@@ -1,0 +1,165 @@
+{
+ "gaccs": {
+  "AK": {
+   "fires": [],
+   "forecasts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "lightning_auto": false,
+   "observed": [],
+   "starts": []
+  },
+  "EA": {
+   "fires": [],
+   "forecasts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "lightning_auto": false,
+   "observed": [],
+   "starts": []
+  },
+  "GB": {
+   "fires": [],
+   "forecasts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "lightning_auto": false,
+   "observed": [],
+   "starts": []
+  },
+  "NC": {
+   "fires": [],
+   "forecasts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "lightning_auto": false,
+   "observed": [],
+   "starts": []
+  },
+  "NR": {
+   "fires": [],
+   "forecasts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "lightning_auto": false,
+   "observed": [],
+   "starts": []
+  },
+  "NW": {
+   "fires": [],
+   "forecasts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "lightning_auto": false,
+   "observed": [],
+   "starts": []
+  },
+  "RM": {
+   "fires": [],
+   "forecasts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "lightning_auto": false,
+   "observed": [],
+   "starts": []
+  },
+  "SA": {
+   "fires": [],
+   "forecasts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "lightning_auto": false,
+   "observed": [],
+   "starts": []
+  },
+  "SC": {
+   "fires": [],
+   "forecasts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "lightning_auto": false,
+   "observed": [],
+   "starts": []
+  },
+  "SW": {
+   "fires": [],
+   "forecasts": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "lightning_auto": false,
+   "observed": [],
+   "starts": []
+  }
+ },
+ "note": "Past years. Updated by the Backfill past years workflow.",
+ "updated_utc": "2026-12-01T17:00:00Z",
+ "years": [
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ]
+}
