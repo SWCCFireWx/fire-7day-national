@@ -1,0 +1,64 @@
+name: Unpack uploaded batches
+
+# Moves the contents of any uploaded "batch..." folder (index.html, scripts/, data/) into place
+# at the top of the repository, then removes the batch folder. Runs by itself whenever a batch
+# folder is uploaded, or by hand from the Actions tab.
+
+on:
+  push:
+    paths:
+      - "batch*/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unpack
+  cancel-in-progress: false
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Move batch contents into place
+        run: |
+          shopt -s nullglob dotglob
+          moved=0
+          for b in batch*/; do
+            echo "Unpacking $b"
+            # a batch folder may hold its files directly or one more folder level down
+            src="$b"
+            if [ ! -e "$b/data" ] && [ ! -e "$b/index.html" ] && [ ! -e "$b/scripts" ]; then
+              for inner in "$b"*/; do src="$inner"; done
+            fi
+            for item in "$src"*; do
+              name=$(basename "$item")
+              if [ -d "$item" ]; then
+                mkdir -p "$name"
+                cp -R "$item"/. "$name"/
+              else
+                cp "$item" "$name"
+              fi
+              echo "  $name"
+            done
+            git rm -r -q "$b"
+            moved=1
+          done
+          if [ "$moved" = 0 ]; then echo "No batch folders found."; fi
+
+      - name: Save
+        run: |
+          git config user.name  "forecast-archiver"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to save."; exit 0; fi
+          git commit -q -m "Unpack uploaded batch"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q && git push -q && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
