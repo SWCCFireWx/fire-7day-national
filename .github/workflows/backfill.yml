@@ -1,0 +1,56 @@
+name: Backfill past years
+
+# Fills in observed weather (RAWS, ASOS/AWOS, ERC, BI) and fire starts for the past forecasts in
+# data/<GACC>/history/. Each run works about 45 minutes and saves; the next hourly run continues.
+# When everything is filled in, runs finish in under a minute. Progress: data/history.json.
+# It never touches the nightly files, so it can run alongside the nightly archive.
+
+on:
+  schedule:
+    - cron: "40 * * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Minutes to work before saving"
+        default: "45"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fill in past years
+        run: python scripts/backfill_history.py --minutes "${{ inputs.minutes || '45' }}"
+
+      - name: Save
+        if: always()
+        run: |
+          git config user.name  "forecast-archiver"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/history.json data/*/history/
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+            exit 0
+          fi
+          git commit -q -m "Backfill past years $(date -u +%FT%H:%MZ)"
+          git reset -q --hard HEAD          # drop anything else the run touched (station lists etc.)
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q && git push -q && exit 0
+            sleep $((i * 15))
+          done
+          echo "Couldn't push after 5 tries"; exit 1
