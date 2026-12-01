@@ -150,6 +150,15 @@
   .gbar button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .gbar button.on small { color: var(--bg); opacity: .75; }
   .gbar button:hover:not(.on) { border-color: var(--muted); }
+  .ybar { max-width: 1180px; margin: 8px auto 0; padding: 0 16px; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .ybar[hidden] { display: none; }
+  .ybar .ylab { font: 600 12px "IBM Plex Sans", sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-right: 4px; }
+  .ybar button { font: 500 12.5px "IBM Plex Mono", ui-monospace, monospace; background: transparent; color: var(--ink); border: 1px solid var(--line);
+                 border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+  .ybar button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ybar button:hover:not(.on):not(:disabled) { border-color: var(--muted); }
+  .ybar button:disabled { opacity: .45; cursor: not-allowed; }
+  .ybar .yhint { font-size: 12px; color: var(--muted); margin-left: 6px; }
   .mapwrap { position: relative; max-width: 820px; }
   .mapwrap.nat { max-width: 1100px; }
   .mapwrap.nat g.psa path { stroke-width: .6; }
@@ -382,6 +391,7 @@
 </script>
 <div class="internal" role="note"><b>Internal use only.</b> This page is a working tool for Predictive Services and GACC staff. Please don't share the link, screenshots or data outside the group.</div>
 <div class="gbar" id="gaccBar" role="tablist" aria-label="Choose a GACC"></div>
+<div class="ybar" id="yearBar" aria-label="Choose years" hidden></div>
 <nav>
   <button data-tab="forecast" class="on">Archive</button>
   <button data-tab="evolution">Evolution</button>
@@ -687,6 +697,7 @@
   <div class="card">
     <h2>What this page is</h2>
     <p>Every night at about 3 am Mountain time a GitHub Action saves the previous day's national 7-Day Significant Fire Potential (all PSAs, all seven days), split by GACC into <code>data/&lt;GACC&gt;/forecasts.csv</code>. It then checks each GACC's previous day against <b>that GACC's own trigger criteria</b> and saves the result to <code>data/&lt;GACC&gt;/observed.csv</code>.</p>
+    <p><b>Past years (2020 on).</b> Forecasts issued before the nightly archive started come from the NPSG archive and are kept in <code>data/&lt;GACC&gt;/history/</code>, one file per year. Use the <b>Years</b> bar at the top to pick a year, or <b>All years</b> for one GACC; every tab then works on that period, including Evolution. Where a GACC published more than once in a day, the last forecast of the day is kept. For those past days a separate GitHub Action (<i>Backfill past years</i>) checks the observed weather the same way as the nightly run: hourly RAWS and ASOS/AWOS, and daily max ERC and BI from FEMS, against each GACC's current criteria. It also adds new fire starts from NIFC by discovery day, with Lightning confirmed automatically where a PSA had more than the set number of lightning starts. Only the daily results are kept for past years, so they aren't re-checked if criteria change later. Fire days for past years are <b>new large fires on their discovery day</b> (100+ acres final size); day-by-day growth can't be rebuilt for past years because NIFC keeps only each fire's latest size. Alaska's past forecasts are viewable, but its weather can't be checked because the current product has no Alaska PSA boundaries.</p>
     <p>Use the bar at the top to pick a GACC, or <b>National</b> to see every GACC together. Each GACC has its own High Risk trigger types (letter, name, color) and thresholds, shown on the Criteria tab. To request a change to a GACC's triggers or criteria, email Krista King at krista.king@usda.gov. Lightning, Recreation and other by-hand trigger days can be confirmed by anyone on the <b>Confirm triggers</b> tab. Triggers are either checked automatically from RAWS, or confirmed by hand (like Lightning).</p>
 
     <h3>Forecast categories</h3>
@@ -827,10 +838,52 @@ async function getCSV(path) {
 const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const fmtDay = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const todayMT = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Denver" });
+const todayMT = (() => {             // cached for a minute: formatting with a time zone is slow when called per row
+  let v = "", t = 0;
+  return () => { const n = Date.now(); if (n - t > 60000) { v = new Date().toLocaleDateString("en-CA", { timeZone: "America/Denver" }); t = n; } return v; };
+})();
 const $ = id => document.getElementById(id);
 
 let FC = [], FIRES = [], OBS = [], CONF = [], CFG = null, CFGS = {}, IDX = { gaccs: [] }, GACC = "", ISSUES = [], PSAS = [];
+// past years (data/<GACC>/history/, listed in data/history.json) load one year at a time, or all at once for one GACC
+let HIST = null, YEAR = "";
+const thisYear = () => +todayMT().slice(0, 4);
+const yearList = () => [...new Set([...(HIST?.years || []), thisYear()])].sort((a, b) => b - a);
+const STR = new Map(), intern = v => { let x = STR.get(v); if (x === undefined) { STR.set(v, v); x = v; } return x; };
+const VALIDS = new Map();
+function parseHistFC(text) {
+  // issue_date,lead_day,psa,dryness_code,trigger -> the same fields the nightly forecasts.csv rows have
+  const out = [], lines = text.split("\n");
+  for (let i = 1; i < lines.length; i++) {
+    const L = lines[i].trim(); if (!L) continue;
+    const p = L.split(","), iss = intern(p[0]), lead = intern(p[1]), t = intern((p[4] || "").toUpperCase());
+    let vs = VALIDS.get(iss); if (!vs) { vs = [0, 1, 2, 3, 4, 5, 6].map(n => intern(addDays(iss, n))); VALIDS.set(iss, vs); }
+    out.push({ issue_date: iss, lead_day: lead, valid_date: vs[+lead - 1], psa: intern(p[2]), dryness_code: intern(p[3]), trigger: t,
+               high_risk: t ? (t === "L" ? "IGNITION" : "CRITICAL") : "", symbol: "" });
+  }
+  return out;
+}
+async function getText(path) {
+  try { const r = await fetch(path + "?v=" + (HIST?.updated_utc || Date.now())); return r.ok ? await r.text() : ""; }
+  catch { return ""; }
+}
+function renderYearBar() {
+  const ys = yearList(), bar = $("yearBar");
+  if (ys.length < 2) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const nat = GACC === "ALL";
+  bar.innerHTML = `<span class="ylab">Years</span>` +
+    ys.map(y => `<button type="button" data-y="${y}" class="${String(YEAR) === String(y) ? "on" : ""}" aria-pressed="${String(YEAR) === String(y)}">${y}</button>`).join("") +
+    `<button type="button" data-y="ALL" class="${YEAR === "ALL" ? "on" : ""}" aria-pressed="${YEAR === "ALL"}" ${nat ? "disabled" : ""}>All years</button>` +
+    `<span class="yhint">${nat ? "Pick one GACC to load every year at once." : YEAR === "ALL" ? "Every year is loaded; this can take a moment." : ""}</span>`;
+  bar.querySelectorAll("button[data-y]").forEach(b => b.onclick = () => {
+    if (b.disabled || b.dataset.y === String(YEAR)) return;
+    if (dirty() && !confirm("You have unsaved criteria changes. Switch years and discard them?")) return;
+    YEAR = b.dataset.y;
+    try { localStorage.setItem("year", YEAR); } catch {}
+    loadGacc(GACC);
+  });
+}
 const NATIONAL = () => GACC === "ALL";
 const byIssue = new Map(), byPsaValidLead = new Map(), fireSet = new Map(), obsMap = new Map();
 
@@ -2966,14 +3019,28 @@ async function loadGacc(g) {
   GACC = g;
   try { localStorage.setItem("gacc", g); } catch {}
   if (location.hash.slice(1) !== g) history.replaceState(null, "", "#" + g);
-  renderGaccBar();
-  $("status").textContent = "Loading…";
+  if (!YEAR || (YEAR === "ALL" && g === "ALL") || (YEAR !== "ALL" && !yearList().includes(+YEAR))) YEAR = String(thisYear());
+  renderGaccBar(); renderYearBar();
+  $("status").textContent = YEAR === "ALL" ? "Loading every year… (this can take a moment)" : `Loading ${YEAR}…`;
   const codes = g === "ALL" ? IDX.gaccs.map(x => x.code) : [g];
+  const yrs = YEAR === "ALL" ? yearList() : [+YEAR], inY = d => yrs.includes(+String(d || "").slice(0, 4));
   const per = await Promise.all(codes.map(async c => {
-    const [fc, fi, ob, cf, st, rv, cfg] = await Promise.all([getCSV(`data/${c}/forecasts.csv`), getCSV(`data/${c}/fires.csv`),
+    const H = HIST?.gaccs?.[c] || {}, hy = k => (H[k] || []).filter(y => yrs.includes(y));
+    const hist = k => Promise.all(hy(k).map(y => getCSV(`data/${c}/history/${k}_${y}.csv`))).then(a => a.flat());
+    const [fc, fi, ob, cf, st, rv, cfg, hfc, hfi, hob, hst, hau] = await Promise.all([getCSV(`data/${c}/forecasts.csv`), getCSV(`data/${c}/fires.csv`),
       getCSV(`data/${c}/observed.csv`), getCSV(`data/${c}/confirmed.csv`), getCSV(`data/${c}/starts.csv`), getCSV(`data/${c}/review_notes.csv`),
-      fetch(`config/gaccs/${c}.json?v=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null)]);
-    return { c, fc, fi, ob, cf, st, rv, cfg };
+      fetch(`config/gaccs/${c}.json?v=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
+      Promise.all(hy("forecasts").map(y => getText(`data/${c}/history/forecasts_${y}.csv`).then(parseHistFC))).then(a => a.flat()),
+      hist("fires"), hist("observed"), hist("starts"), H.lightning_auto ? getCSV(`data/${c}/history/lightning_auto.csv`) : []]);
+    // nightly files hold the most recent days; history files the years before. Keep only the years asked for.
+    const ex = new Set(cf.filter(x => /^exclude/i.test(x.notes || "")).map(x => `${x.date}|${(x.psa || "").toUpperCase()}|${(x.trigger || "").toUpperCase()}`));
+    const liveFc = fc.filter(r => inY(r.issue_date)), liveIss = new Set(liveFc.map(r => r.issue_date));
+    return { c, cfg,
+      fc: liveFc.concat(hfc.filter(r => !liveIss.has(r.issue_date))),
+      fi: fi.filter(r => inY(r.date)).concat(hfi), ob: ob.filter(r => inY(r.date)).concat(hob),
+      cf: cf.filter(r => inY(r.date)).concat(hau.filter(r => inY(r.date) && !ex.has(`${r.date}|${r.psa.toUpperCase()}|${(r.trigger || "").toUpperCase()}`))),
+      st: st.filter(r => inY(r.date)).concat(hst), rv: rv.filter(r => inY(r.date)),
+      wx: HIST?.weather?.[c] || null };
   }));
   FC = per.flatMap(x => x.fc); FIRES = per.flatMap(x => x.fi).filter(f => f.date && f.psa && !/exclude/i.test(f.notes || ""));
   OBS = per.flatMap(x => x.ob); setStarts(per.flatMap(x => x.st)); setNotes(per.flatMap(x => x.rv)); CONF = per.flatMap(x => x.cf).filter(x => x.date && x.psa && x.trigger && !/^exclude/i.test(x.notes || ""));
@@ -3017,10 +3084,13 @@ async function loadGacc(g) {
   $("pageTitle").innerHTML = `${esc(name)} 7-Day Significant Fire Potential &mdash; Verification`;
   document.title = `${g === "ALL" ? "National" : g} 7-Day Verification`;
   const obsDates = [...new Set(OBS.map(o => o.date))].sort();
+  const wx = per.map(x => x.wx).filter(Boolean), wxLeft = wx.reduce((a, w) => a + Math.max(0, (w.days || 0) - (w.done || 0)), 0);
+  const before = wx.map(w => w.before).filter(Boolean).sort()[0] || "", backfilling = wxLeft > 0 && ISSUES.length && ISSUES[0] < before;
   $("status").textContent = !ISSUES.length
-    ? "No forecasts archived yet. The first one will appear after the nightly GitHub Action runs."
-    : `${ISSUES.length} forecast${ISSUES.length > 1 ? "s" : ""} archived (${ISSUES[0]} to ${ISSUES[ISSUES.length - 1]}) · ${g === "ALL" ? codes.length + " GACCs · " : ""}${PSAS.length} PSAs · ` +
-      `${obsDates.length} days of observed weather checked · ${CONF.length} hand-checked days confirmed · ${FIRES.length} fire-growth days recorded`;
+    ? (YEAR !== "ALL" && +YEAR !== thisYear() ? `No forecasts saved for ${YEAR}.` : "No forecasts archived yet. The first one will appear after the nightly GitHub Action runs.")
+    : `${YEAR === "ALL" ? "All years" : YEAR}: ${ISSUES.length} forecast${ISSUES.length > 1 ? "s" : ""} (${ISSUES[0]} to ${ISSUES[ISSUES.length - 1]}) · ${g === "ALL" ? codes.length + " GACCs · " : ""}${PSAS.length} PSAs · ` +
+      `${obsDates.length} days of observed weather checked · ${CONF.length} confirmed trigger days · ${FIRES.length} fire days recorded` +
+      (backfilling ? ` · past-year weather is still being filled in (${Math.round(100 * (1 - wxLeft / Math.max(1, wx.reduce((a, w) => a + (w.days || 0), 0))))}% done)` : "");
 
   initEditor();
   initExport();
@@ -3039,8 +3109,11 @@ async function loadGacc(g) {
 }
 
 (async () => {
-  IDX = await fetch("config/gaccs.json?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null) || { gaccs: [] };
-  IDX.gaccs ||= [];
+  [IDX, HIST] = await Promise.all([fetch("config/gaccs.json?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch("data/history.json?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)]);
+  IDX ||= { gaccs: [] }; IDX.gaccs ||= [];
+  for (const c of Object.keys(HIST?.gaccs || {})) if (!IDX.gaccs.some(x => x.code === c) && HIST.gaccs[c].forecasts?.length) IDX.gaccs.push({ code: c, name: gName(c), psas: [] });
+  try { YEAR = localStorage.getItem("year") || ""; } catch {}
   let g = location.hash.slice(1).toUpperCase();
   if (!g) try { g = localStorage.getItem("gacc") || ""; } catch {}
   if (g !== "ALL" && !IDX.gaccs.some(x => x.code === g)) g = "ALL";

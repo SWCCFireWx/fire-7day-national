@@ -163,6 +163,16 @@ def save_confirmed(g, sub, letters):
     for r in rows:   # an automatic Lightning day that's removed stays on file as "exclude" so it isn't added back
         if key(r) in gone and (r.get("notes") or "").startswith("auto:"):
             keep[key(r)] = {**r, "notes": "exclude (removed on the website); was " + r["notes"][5:].strip()}
+    # automatic Lightning days from the past-years backfill live in history/lightning_auto.csv;
+    # removing one records an "exclude" row here so the website stops showing it
+    hpath = os.path.join(gaccs.gacc_dir(g), "history", "lightning_auto.csv")
+    if os.path.exists(hpath):
+        with open(hpath, newline="") as fh:
+            hist = {key(r): r for r in csv.DictReader(fh) if r.get("date")}
+        have = {key(r) for r in rows}
+        for k in gone:
+            if k in hist and k not in have:
+                keep[k] = {**hist[k], "notes": "exclude (removed on the website); was " + (hist[k].get("notes") or "")[5:].strip()}
     for r in add:
         keep[key(r)] = r
     if add or rem:
