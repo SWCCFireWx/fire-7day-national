@@ -275,7 +275,7 @@
   .kdot { width: 22px; height: 0; border-top: 2px dotted var(--ink); opacity: .8; align-self: center; }
   .kdash { width: 22px; height: 0; border-top: 2px dashed var(--accent); align-self: center; }
   .chartgrid.probgrid { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); }
-  @media (max-width: 1280px) { .chartgrid.probgrid { grid-template-columns: minmax(0, 720px); } }
+  @media (max-width: 1440px) { .chartgrid.probgrid { grid-template-columns: minmax(0, 720px); } }
   .chartwrap .tband { fill: var(--ink); fill-opacity: .08; stroke: var(--ink); stroke-opacity: .45; stroke-dasharray: 4 3; }
   .ktband { width: 18px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); border: 1px dashed color-mix(in srgb, var(--ink) 50%, transparent); }
   .chartwrap .ax.tgt { font-size: 10.5px; }
@@ -545,6 +545,7 @@
       </select></div>
     <div class="ctl"><label for="scLead">Forecast</label>
       <select id="scLead">
+        <option value="0" selected>Latest forecast for each day</option>
         <option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option>
         <option value="4">Day 4</option><option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option>
       </select></div>
@@ -737,7 +738,7 @@
   <div class="card">
     <h2>What this page is</h2>
     <p>Every night at about 3 am Mountain time a GitHub Action saves the previous day's national 7-Day Significant Fire Potential (all PSAs, all seven days), split by GACC into <code>data/&lt;GACC&gt;/forecasts.csv</code>. It then checks each GACC's previous day against <b>that GACC's own trigger criteria</b> and saves the result to <code>data/&lt;GACC&gt;/observed.csv</code>.</p>
-    <p><b>Past years (2023 on).</b> Earlier years aren't included because PSA boundaries changed before 2023. Forecasts issued before the nightly archive started come from the NPSG archive and are kept in <code>data/&lt;GACC&gt;/history/</code>, one file per year. Use the <b>Years</b> bar at the top to pick a year, or <b>All years</b> for one GACC; every tab then works on that period, including Evolution. Where a GACC published more than once in a day, the last forecast of the day is kept. For those past days a separate GitHub Action (<i>Backfill past years</i>) checks the observed weather the same way as the nightly run: hourly RAWS and ASOS/AWOS, and daily max ERC and BI from FEMS, against each GACC's current criteria. It also adds new fire starts from NIFC by discovery day, with Lightning confirmed automatically where a PSA had more than the set number of lightning starts. Only the daily results are kept for past years, so they aren't re-checked if criteria change later. Fire days for past years are <b>new large fires on their discovery day</b> (100+ acres final size); day-by-day growth can't be rebuilt for past years because NIFC keeps only each fire's latest size. Alaska's past forecasts are viewable, but its weather can't be checked because the current product has no Alaska PSA boundaries.</p>
+    <p><b>Past years (2023 on).</b> Earlier years aren't included because PSA boundaries changed before 2023. Forecasts issued before the nightly archive started come from the NPSG archive and are kept in <code>data/&lt;GACC&gt;/history/</code>, one file per year. Use the <b>Years</b> bar at the top to pick a year, or <b>All years</b> for one GACC; every tab then works on that period, including Evolution. Where a GACC published more than once in a day, the last forecast of the day is kept. For those past days a separate GitHub Action (<i>Backfill past years</i>) checks the observed weather the same way as the nightly run: hourly RAWS and ASOS/AWOS, and daily max ERC and BI from FEMS, against each GACC's current criteria. It also adds new fire starts from NIFC by discovery day, with Lightning confirmed automatically where a PSA had more than the set number of lightning starts. Only the daily results are kept for past years, so they aren't re-checked if criteria change later. Fire days for past years are <b>new large fires on their discovery day</b> (100+ acres final size) from NIFC, <b>plus every day with 100+ acres of growth reported on the SIT-209</b> (from <code>data/sit209/</code>, for the years loaded there). NIFC keeps only each fire's latest size, so without the 209 a fire that grew for a week would count only once. Growth reported across a gap of more than one day (a weekend without reports, say) isn't counted, since it can't be placed on one day. Verification uses the <b>latest forecast for each day</b> by default: on days a GACC didn't issue (most weekends and some off-season days), the most recent earlier forecast (up to 3 days old) covers that day. Alaska's past forecasts are viewable, but its weather can't be checked because the current product has no Alaska PSA boundaries.</p>
     <p>Use the bar at the top to pick a GACC, or <b>National</b> to see every GACC together. Each GACC has its own High Risk trigger types (letter, name, color) and thresholds, shown on the Criteria tab. To request a change to a GACC's triggers or criteria, email Krista King at krista.king@usda.gov. Lightning, Recreation and other by-hand trigger days can be confirmed by anyone on the <b>Confirm triggers</b> tab. Triggers are either checked automatically from RAWS, or confirmed by hand (like Lightning).</p>
 
     <h3>Forecast categories</h3>
@@ -884,6 +885,7 @@ const todayMT = (() => {             // cached for a minute: formatting with a t
 })();
 const $ = id => document.getElementById(id);
 
+let FIREG = new Set();   // GACCs with fire records (Alaska has none: no PSA boundaries to place fires in)
 let FC = [], FIRES = [], OBS = [], CONF = [], CFG = null, CFGS = {}, IDX = { gaccs: [] }, GACC = "", ISSUES = [], PSAS = [];
 // past years (data/<GACC>/history/, listed in data/history.json) load one year at a time, or all at once for one GACC
 let HIST = null, YEAR = "";
@@ -1076,6 +1078,21 @@ function renderScoreTabs() {
     chips.map(([v, l]) => `<button type="button" class="${SC_PSA === v ? "on" : ""}" data-p="${v}" title="${esc(v.startsWith("G:") ? gName(v.slice(2)) : v)}">${l}</button>`).join("");
   $("scTabs").querySelectorAll("button").forEach(b => b.onclick = () => { SC_PSA = b.dataset.p; renderScore(); });
 }
+// "Latest forecast for each day": GACCs don't issue every day (most skip weekends and some off-season days), so a
+// day with no issuance is covered by the most recent earlier forecast (Day 2 or 3 of Friday's, say). Copies are lead_day 0.
+const LEADNM = l => l ? `Day ${l}` : "latest";
+function latestOf(rows) {
+  // only up to 4 days after an issuance (Friday to a Monday holiday), and not past a GACC's last loaded issuance,
+  // since a newer forecast outside the loaded years would cover those days
+  const last = {};
+  for (const r of FC) { const g = gaccOf(r.psa); if (!last[g] || r.issue_date > last[g]) last[g] = r.issue_date; }
+  const best = new Map();
+  for (const r of rows) {
+    if (!(+r.lead_day >= 1 && +r.lead_day <= 4) || r.valid_date > last[gaccOf(r.psa)]) continue;
+    const k = r.psa + "|" + r.valid_date, b = best.get(k); if (!b || +r.lead_day < +b.lead_day) best.set(k, r);
+  }
+  return [...best.values()].map(r => ({ ...r, lead_day: "0", from_lead: r.lead_day }));
+}
 function renderScore() {
   renderScoreTabs();
   const psaSel = SC_PSA;
@@ -1093,7 +1110,8 @@ function renderScore() {
   const yes = r => trigOf(r) ? true : (def === "hrvd" && r.dryness_code === "3");
 
   const scoredAll = FC.filter(r => r.valid_date < today && r.valid_date >= from && r.valid_date <= to && r.dryness_code !== "0"
-    && (obsDef === "fire" || wxChecked.has(r.psa + "|" + r.valid_date)));
+    && (obsDef === "wx" || FIREG.has(gaccOf(r.psa))) && (obsDef === "fire" || wxChecked.has(r.psa + "|" + r.valid_date)));
+  if (lead === 0) scoredAll.push(...latestOf(scoredAll));
   const isG = psaSel.startsWith("G:"), selG = isG ? psaSel.slice(2) : "";
   const scored = !psaSel ? scoredAll : scoredAll.filter(r => isG ? gaccOf(r.psa) === selG : r.psa === psaSel);
   const onePsa = psaSel && !isG, scopeName = !psaSel ? (NATIONAL() ? "All GACCs" : "All PSAs") : isG ? gName(selG) : psaSel;
@@ -1106,10 +1124,11 @@ function renderScore() {
   const evShort = { fire: "Fire", wx: "High Risk weather", either: "Fire or HR weather" }[obsDef];
 
   // ---- tallies
-  const L = {}; for (let l = 1; l <= 7; l++) L[l] = { a: 0, b: 0, c: 0, d: 0 };
+  const L = {}; for (let l = 0; l <= 7; l++) L[l] = { a: 0, b: 0, c: 0, d: 0 };
   const cat = {}; CAT_ORDER.concat(["WB"]).forEach(k => cat[k] = { n: 0, f: 0 });
   for (const r of scored) {
-    const k = r.psa + "|" + r.valid_date, o = isEvent(k) || (trigOf(r) === "L" && LSURGE.has(k)), f = yes(r), s = L[+r.lead_day];
+    const k = r.psa + "|" + r.valid_date, ev = isEvent(k), o = ev || (trigOf(r) === "L" && LSURGE.has(k)), f = yes(r), s = L[+r.lead_day];
+    if (o && !ev) s.lx = (s.lx || 0) + 1;
     if (f && o) s.a++; else if (f) s.b++; else if (o) s.c++; else s.d++;
     if (+r.lead_day === lead) { const c = cat[keyOf(r)]; if (c) { c.n++; if (o) c.f++; } }
   }
@@ -1122,14 +1141,14 @@ function renderScore() {
   const yesLabel = def === "hr" ? "High Risk" : "High Risk or Moderate Risk";
 
   // ---- 1. plain-language summary
-  if (!days.length) { out.innerHTML = `<div class="card"><div class="empty">No Day ${lead} forecasts have reached their valid date yet in this range. Try Day 1.</div></div>`; return; }
+  if (!days.length) { out.innerHTML = `<div class="card"><div class="empty">No ${LEADNM(lead)} forecasts have reached their valid date yet in this range. Try Day 1.</div></div>`; return; }
   const scope = onePsa
     ? `<b>${days.length}</b> day${days.length === 1 ? "" : "s"} checked for <b>${psaSel}</b>`
     : `${isG ? `<b>${esc(gName(selG))}</b>: ` : ""}<b>${days.length}</b> day${days.length === 1 ? "" : "s"} checked &times; <b>${nPsa}</b> PSAs = <b>${S.a + S.b + S.c + S.d}</b> PSA forecasts`;
   let h = `<div class="card"><p class="summary">
-    ${scope} (${fmtDay(days[0])}${days.length > 1 ? " to " + fmtDay(days[days.length - 1]) : ""}, Day ${lead} forecast).<br>
+    ${scope} (${fmtDay(days[0])}${days.length > 1 ? " to " + fmtDay(days[days.length - 1]) : ""}, ${lead ? `Day ${lead} forecast` : "latest forecast for each day"}).<br>
     ${yesLabel} was forecast on <b>${yesN}</b> ${yesN === 1 ? u1 : U}; <b>${S.a}</b> had ${evWord}${yesN ? ` (<b>${pct(S.a / yesN)}</b> verified)` : ""}.
-    ${evWord[0].toUpperCase() + evWord.slice(1)} occurred on <b>${evN}</b> ${evN === 1 ? u1 : U}${evN ? `; <b>${S.a}</b> of those were forecast (<b>${pct(X.pod)}</b> caught)` : ""}.
+    ${evWord[0].toUpperCase() + evWord.slice(1)} occurred on <b>${evN}</b> ${evN === 1 ? u1 : U}${evN ? `; <b>${S.a}</b> of those were forecast (<b>${pct(X.pod)}</b> caught)` : ""}${S.lx ? ` (counting ${S.lx} high lightning day${S.lx === 1 ? "" : "s"} under a Lightning forecast, which verify Lightning too)` : ""}.
   </p></div>`;
 
   // ---- 2. bar chart + table by issued category
@@ -1151,7 +1170,7 @@ function renderScore() {
   const W = 640, H = 300, padL = 44, padR = 10, padT = 28, padB = 68, ph = H - padT - padB;
   const y = f => padT + ph - Math.min(f, yTop) / yTop * ph;
   const slot = (W - padL - padR) / keys.length, bw = Math.min(64, slot * 0.56);
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Day ${lead}: probability of ${esc(evWord)} for each forecast level, with target ranges">`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${LEADNM(lead)}: probability of ${esc(evWord)} for each forecast level, with target ranges">`;
   for (let f = 0; f <= yTop + 1e-9; f += yStep) svg += `<line class="${f ? "grid" : "base"}" x1="${padL}" x2="${W - padR}" y1="${y(f)}" y2="${y(f)}"/><text class="ax" x="${padL - 8}" y="${y(f) + 4}" text-anchor="end">${Math.round(f * 100)}%</text>`;
   svg += `<text class="ax" x="0" y="${padT - 14}">Probability of ${obsDef === "fire" ? "significant fire" : "the event"}</text>`;
   keys.forEach((k, i) => {
@@ -1179,7 +1198,7 @@ function renderScore() {
   tbl += `<tr class="total"><td>All categories</td><td>${tn}</td><td>${tf}</td><td>${pctD(tf / tn)}</td><td></td></tr></table>`;
 
   h += `<div class="card"><h2>Probability of ${esc(evWord)} for each forecast level</h2>
-    <p class="note">${esc(scopeName)}, Day ${lead} forecasts. Each bar is the <b>probability</b> that ${esc(evWord)} happened in a PSA on a day forecast at that level
+    <p class="note">${esc(scopeName)}, ${lead ? `Day ${lead} forecasts` : "the latest forecast for each day (Day 1, or Day 2 or 3 of the last issuance on days a GACC didn&rsquo;t issue, such as weekends)"}. Each bar is the <b>probability</b> that ${esc(evWord)} happened in a PSA on a day forecast at that level
       (PSA-days with ${esc(evWord)} &divide; PSA-days forecast at that level). The shaded box is the target range:
       Little or No Risk under 1%, Low 1–5%, Moderate 5–10%, orange High Risk (Wind, Burn Environment, Recreation) 10–20%, and red High Risk (Lightning) over 20%.
       Above the box means events happened more often than that level implies (under-forecasting); below means less often (over-forecasting).
@@ -1192,7 +1211,7 @@ function renderScore() {
   const lowLabel = def === "hr" ? "Little or No, Low or Moderate Risk" : "Little or No or Low Risk", noN = S.c + S.d;
   const pofd = S.b / (S.b + S.d), pss = X.pod - pofd;
   const nn = x => x.toLocaleString("en-US"), ev = esc(evWord), times = isFinite(X.bias) ? (X.bias >= 10 ? Math.round(X.bias) : X.bias.toFixed(1)) + "×" : "–";
-  h += `<div class="card"><h2>How the Day ${lead} forecast did</h2>
+  h += `<div class="card"><h2>How the ${LEADNM(lead)} forecast did</h2>
     <div class="stats verdict" style="margin-top:12px">
       <div class="stat"><span class="vk">${yesLabel} forecasts that verified</span><b>${pct(S.a / yesN)}</b>
         <small>Of ${nn(yesN)} ${yesLabel} forecasts, ${nn(S.a)} were followed by ${ev}. Low means over-forecasting.</small></div>
@@ -1221,7 +1240,7 @@ function renderScore() {
       if (f && o) p.a++; else if (f) p.b++; else if (o) p.c++; else p.d++;
     }
     const keysP = Object.keys(per).sort((a, b) => byG ? (IDX.gaccs.findIndex(g => g.code === a) - IDX.gaccs.findIndex(g => g.code === b)) : a.localeCompare(b));
-    h += `<div class="card"><h2>${byG ? "By GACC" : "By PSA"} (Day ${lead})</h2><p class="note">Click a row to open its verification.${byG ? " Each GACC is verified against its own criteria." : ""}</p>
+    h += `<div class="card"><h2>${byG ? "By GACC" : "By PSA"} (${LEADNM(lead)})</h2><p class="note">Click a row to open its verification.${byG ? " Each GACC is verified against its own criteria." : ""}</p>
       <div class="scroll" style="margin-top:10px"><table class="num"><tr><th>${byG ? "GACC" : "PSA"}</th>${byG ? "<th>PSAs</th><th>PSA forecasts</th>" : "<th>Days checked</th>"}<th>Yes forecasts</th><th>Hits</th><th>Misses</th><th>False alarms</th><th>Events caught</th><th>False alarm ratio</th><th>Skill (CSI)</th><th>Bias</th></tr>` +
       keysP.map(k => { const q = per[k], x = m(q);
         return `<tr class="click" data-open="${byG ? "G:" + k : k}"><td>${byG ? `${k} <span class="note">${esc(gName(k))}</span>` : k}</td>${byG ? `<td>${q.psas.size}</td><td>${q.n}</td>` : `<td>${q.days.size}</td>`}<td>${q.a + q.b}</td><td>${q.a}</td><td>${q.c}</td><td>${q.b}</td><td>${pct(x.pod)}</td><td>${pct(x.far)}</td><td>${num(x.csi)}</td><td>${num(x.bias)}</td></tr>`; }).join("") +
@@ -1885,7 +1904,7 @@ function exportData(o) {
   const inR = d => d >= o.from && d <= o.to;
   const inP = p => o.psas.has(String(p).toUpperCase());
   const scored = FC.filter(r => inP(r.psa) && inR(r.valid_date) && r.valid_date < today && r.dryness_code !== "0"
-    && (o.obsDef === "fire" || wxChecked.has(r.psa + "|" + r.valid_date)));
+    && (o.obsDef === "wx" || FIREG.has(gaccOf(r.psa))) && (o.obsDef === "fire" || wxChecked.has(r.psa + "|" + r.valid_date)));
 
   const L = {}; for (let l = 1; l <= 7; l++) L[l] = { a: 0, b: 0, c: 0, d: 0 };
   const cat = {}; catKeys(true).forEach(k => cat[k] = { n: 0, f: 0 });
@@ -2299,7 +2318,7 @@ function lightningCard(scored, lead, psaSel, isG, selG, onePsa, from, to, fireOb
   svg += `</svg>`;
   LT_TIP = d => { const i = dates.indexOf(d), t = day(d), lf = Lf.get(d) || [], sg = Sg.get(d) || [];
     return `<b>${fmtDay(d)}</b><br>New lightning starts: <b>${t.l}</b> (of ${t.n} new starts)<br>${win}-day running total: <b>${run[i]}</b>${onePsa ? ` (a high lightning day needs ${needs[i]})` : ""}<br>${win}-day running average: <b>${(run[i] / win).toFixed(1)}</b> a day` +
-      (lf.length ? `<br>Lightning forecast (Day ${lead}): ${lf.length > 6 ? lf.length + " PSAs" : lf.join(", ")}` : "") +
+      (lf.length ? `<br>Lightning forecast (${LEADNM(lead)}): ${lf.length > 6 ? lf.length + " PSAs" : lf.join(", ")}` : "") +
       (sg.length ? `<br>High lightning day: ${sg.length > 6 ? sg.length + " PSAs" : sg.join(", ")}` : ""); };
   // how Lightning forecasts lined up
   let n = 0, bySurge = 0, byFire = 0, either = 0;
@@ -2312,7 +2331,7 @@ function lightningCard(scored, lead, psaSel, isG, selG, onePsa, from, to, fireOb
     <p class="note">${onePsa ? psaSel : isG ? esc(gName(selG)) : NATIONAL() ? "All GACCs" : "All PSAs"}. Bars are new lightning-caused starts each day (NIFC); the line is the ${win}-day running total (that day plus the ${win - 1} before it). A Lightning day is judged on the ${win} days starting on the forecast day, so a high-lightning-day mark sits ${win - 1} days before the line peaks for it.
 The dotted curve is the ${win}-day running average (the running total divided by ${win}).
       ${onePsa ? `The dashed line is what this PSA needs for a <b>high lightning day</b>: a ${win}-day total at its ${q}th percentile (the top ${100 - q}% of its lightning days) and at least ${lrule(g0).min}, set once per fire season from the seasons before it${usedTxt ? ` (${usedTxt})` : ""}; its average ${win}-day total on lightning days is ${avg.toFixed(1)}.` : "A high lightning day is when a PSA's " + win + "-day total of new lightning starts is in the top " + (100 - q) + "% of its own lightning days and at least " + lrule(g0).min + ". Open one PSA to see the number it needs."}
-      Below the chart: days with a Day ${lead} Lightning forecast, and high lightning days.</p>
+      Below the chart: days with a ${LEADNM(lead)} Lightning forecast, and high lightning days.</p>
     <div class="keyrow" style="margin-top:8px"><span><i class="kev" style="background:var(--s1);opacity:.8"></i>Daily lightning starts</span><span><i class="kgline"></i>${win}-day running total</span>
 <span><i class="kdot"></i>${win}-day running average</span>
       ${onePsa ? `<span><i class="kdash"></i>Needed for a high lightning day (${q}th percentile)</span>` : ""}
@@ -2320,7 +2339,7 @@ The dotted curve is the ${win}-day running average (the running total divided by
     <div class="scroll" style="margin-top:8px"><div class="chartwrap calwrap" id="ltChart" style="width:max-content">${svg}<div class="tip" id="ltTip"></div></div></div>
     ${lightningMap(from, to, lead, Lf)}
     <div class="scroll" style="margin-top:12px"><table class="num">
-      <tr><th>Lightning (Day ${lead})</th><th>${onePsa ? "Days" : "PSA forecasts"}</th><th>Share</th></tr>
+      <tr><th>Lightning (${LEADNM(lead)})</th><th>${onePsa ? "Days" : "PSA forecasts"}</th><th>Share</th></tr>
       <tr><td>Lightning forecasts</td><td>${n}</td><td></td></tr>
       <tr><td>&hellip; that were high lightning days</td><td>${bySurge}</td><td>${P(bySurge / n)}</td></tr>
       <tr><td>&hellip; followed by significant fire growth</td><td>${byFire}</td><td>${P(byFire / n)}</td></tr>
@@ -2353,7 +2372,7 @@ function lightningMap(from, to, lead, Lf) {
     const o = per[sh.psa], b = o ? bin(o.l) : -1;
     svg += `<g class="psa" tabindex="0" data-psa="${sh.psa}"><path d="${sh.d}" fill="${b < 0 ? "transparent" : SEQ[b]}" fill-rule="evenodd" class="${o ? "" : "nodata"}"/></g>`;
     LTMAP_TIP[sh.psa] = o ? `<b>${sh.psa}</b><br>New lightning starts: <b>${o.l}</b> on ${o.days} day${o.days === 1 ? "" : "s"}<br>High lightning days: <b>${o.surge}</b>` +
-      (o.lf ? `<br>Day ${lead} Lightning forecasts: ${o.lf}, on high lightning days: ${o.lfv}` : "") : `<b>${sh.psa}</b><br>No starts counted`;
+      (o.lf ? `<br>${lead ? "Day " + lead : "Latest"} Lightning forecasts: ${o.lf}, on high lightning days: ${o.lfv}` : "") : `<b>${sh.psa}</b><br>No starts counted`;
   }
   svg += `<g aria-hidden="true" opacity=".9">${TL.labels}</g>`;
   for (const sh of M.shapes) {
@@ -2565,7 +2584,7 @@ function reviewCard(list, lead) {
   // list: forecasts on this Day that were a Miss or False alarm (r._out set)
   const rows = list.slice().sort((a, b) => b.valid_date.localeCompare(a.valid_date) || a.psa.localeCompare(b.psa));
   const noted = rows.filter(r => noteOf(r.psa + "|" + r.valid_date)).length;
-  let h = `<div class="card" id="rvCard"><h2>Misses and false alarms to review <span class="note" style="font-weight:400">(Day ${lead}, ${rows.length}${rows.length ? `, ${noted} with a note` : ""})</span></h2>
+  let h = `<div class="card" id="rvCard"><h2>Misses and false alarms to review <span class="note" style="font-weight:400">(${LEADNM(lead)}, ${rows.length}${rows.length ? `, ${noted} with a note` : ""})</span></h2>
     <p class="note">Add a short reason to any miss or false alarm (for example &ldquo;wind shift arrived early&rdquo; or &ldquo;storms were wet&rdquo;). Notes are kept with the day and show up in the monthly summary and exports. ${canNote() ? "Anyone can add them; saving needs a free GitHub account." : "Pick a GACC in the bar at the top to add notes."}</p>`;
   if (!rows.length) return h + `<p class="note">None in this range.</p></div>`;
   h += `<div class="scroll"><table class="list rvtable"><tr><th>Date</th><th>PSA</th><th>Outcome</th><th>Forecast</th><th>Observed</th><th style="text-align:left">Review note</th></tr>`;
@@ -3287,6 +3306,24 @@ function renderGaccBar() {
   });
 }
 
+// 209 days with at least the GACC's minimum acres of growth reported for a single day (span_days 1; growth over a
+// multi-day gap in reports can't be placed on one day). Skips a day already counted for the same fire and PSA.
+function add209(c, cfg, fires, s209) {
+  const minA = +(cfg && cfg.fire_min_acres) || 100, have = new Set(fires.map(f => `${f.date}|${(f.psa || "").toUpperCase()}`));
+  const add = [];
+  for (const rows of Object.values(s209)) for (const r of rows) {
+    if (r.gacc !== c || !r.psa || (r.type || "WF") !== "WF" || r.span_days !== "1" || !(+r.growth_acres >= minA)) continue;
+    const k = `${r.date}|${r.psa.toUpperCase()}`;
+    if (have.has(k)) continue;
+    have.add(k);
+    const name = (r.name || "").replace(/\b([A-Z])([A-Z]+)\b/g, (m, a, b) => a + b.toLowerCase());
+    add.push({ date: r.date, psa: r.psa.toUpperCase(), fire_name: name, acres: String(Math.round(+r.growth_acres)), cause: r.cause || "",
+      source_id: "SIT-209 " + (r.incident || ""), total_acres: String(Math.round(+r.acres || 0)),
+      notes: `SIT-209: ${Math.round(+r.growth_acres).toLocaleString("en-US")} ac of growth reported for this day` });
+  }
+  return fires.concat(add);
+}
+
 async function loadGacc(g) {
   stopPlay();
   GACC = g;
@@ -3297,6 +3334,9 @@ async function loadGacc(g) {
   $("status").textContent = YEAR === "ALL" ? "Loading every year… (this can take a moment)" : `Loading ${YEAR}…`;
   const codes = g === "ALL" ? IDX.gaccs.map(x => x.code) : [g];
   const yrs = YEAR === "ALL" ? yearList() : [+YEAR], inY = d => yrs.includes(+String(d || "").slice(0, 4));
+  // SIT-209 daily growth (data/sit209/fire_days_<Y>.csv, all GACCs in one file per year): past years only know each
+  // fire's discovery day from NIFC, so 209-reported days with 100+ acres of growth in one day are added as fire days
+  const s209 = Object.fromEntries(await Promise.all(yrs.filter(y => y < thisYear() + 1).map(async y => [y, await getCSV(`data/sit209/fire_days_${y}.csv`)])));
   const per = await Promise.all(codes.map(async c => {
     const H = HIST?.gaccs?.[c] || {}, hy = k => (H[k] || []).filter(y => yrs.includes(y));
     const hist = k => Promise.all(hy(k).map(y => getCSV(`data/${c}/history/${k}_${y}.csv`))).then(a => a.flat());
@@ -3311,11 +3351,12 @@ async function loadGacc(g) {
     const liveFc = fc.filter(r => inY(r.issue_date)), liveIss = new Set(liveFc.map(r => r.issue_date));
     return { c, cfg,
       fc: liveFc.concat(hfc.filter(r => !liveIss.has(r.issue_date))),
-      fi: fi.filter(r => inY(r.date)).concat(hfi), ob: ob.filter(r => inY(r.date)).concat(hob),
+      fi: add209(c, cfg, fi.filter(r => inY(r.date)).concat(hfi), s209), ob: ob.filter(r => inY(r.date)).concat(hob),
       cf: cf.filter(r => inY(r.date)).concat(hau.filter(r => inY(r.date) && !ex.has(`${r.date}|${r.psa.toUpperCase()}|${(r.trigger || "").toUpperCase()}`))),
       st: st.filter(r => inY(r.date)).concat(hst), rv: rv.filter(r => inY(r.date)),
-      wx: HIST?.weather?.[c] || null, lb, ex };
+      wx: HIST?.weather?.[c] || null, lb, ex, hasFire: (H.fires || []).length > 0 || st.length > 0 };
   }));
+  FIREG = new Set(per.filter(x => x.hasFire).map(x => x.c));
   FC = per.flatMap(x => x.fc); FIRES = per.flatMap(x => x.fi).filter(f => f.date && f.psa && !/exclude/i.test(f.notes || ""));
   OBS = per.flatMap(x => x.ob); setStarts(per.flatMap(x => x.st)); setNotes(per.flatMap(x => x.rv)); CONF = per.flatMap(x => x.cf).filter(x => x.date && x.psa && x.trigger && !/^exclude/i.test(x.notes || ""));
   CFGS = Object.fromEntries(per.filter(x => x.cfg).map(x => [x.c, x.cfg]));
