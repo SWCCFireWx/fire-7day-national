@@ -10,6 +10,11 @@ on:
     - cron: "5 9 * * *"
     - cron: "5 10 * * *"
     - cron: "5 12 * * *"
+    # Evening check at 6:05 pm Mountain: saves today's forecast and replaces any earlier save if a GACC
+    # issued again during the day. (00:05 UTC = 6:05 pm MDT, 01:05 UTC = 6:05 pm MST; the other one skips.)
+    # The 3 am run still replaces it with whatever was issued last that day.
+    - cron: "5 0 * * *"
+    - cron: "5 1 * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -46,12 +51,18 @@ jobs:
         continue-on-error: true
         run: |
           ARGS=""
+          if [ "${{ github.event.schedule }}" = "5 0 * * *" ] || [ "${{ github.event.schedule }}" = "5 1 * * *" ]; then
+            echo "EVENING=1" >> "$GITHUB_ENV"
+            python scripts/archive_forecast.py --evening
+            exit $?
+          fi
           if [ "${{ github.event_name }}" = "schedule" ]; then ARGS="--not-before-hour 3"; fi
           if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
           python scripts/archive_forecast.py $ARGS
 
       - name: Check observed weather against each GACC's criteria
         id: weather
+        if: env.EVENING != '1'
         continue-on-error: true
         run: |
           if [ "${{ inputs.rescore }}" = "true" ]; then
@@ -62,6 +73,7 @@ jobs:
 
       - name: Update significant fires from NIFC (WFIGS)
         id: fires
+        if: env.EVENING != '1'
         continue-on-error: true
         run: python scripts/update_fires.py
 
@@ -73,7 +85,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nothing new to commit."
           else
-            git commit -m "Archive $(TZ=America/Denver date +%F)"
+            git commit -m "Archive $(TZ=America/Denver date +%F)$([ "$EVENING" = 1 ] && echo ' (6 pm check)')"
             git pull --rebase --quiet
             git push
           fi
