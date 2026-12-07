@@ -1,0 +1,453 @@
+#!/usr/bin/env python3
+"""
+Backfill past years (2020 up to the start of the nightly archive) for every GACC.
+
+The past forecasts themselves come from the NPSG archive export and are saved once in
+data/<GACC>/history/forecasts_<YEAR>.csv (issue_date, lead_day, psa, dryness_code, trigger).
+This script fills in what was observed on those days, the same way the nightly run does:
+
+  1. New fire starts (NIFC WFIGS, by discovery day) -> history/starts_<YEAR>.csv
+     * Lightning confirmed automatically where a PSA had more than lightning_auto_starts
+       lightning starts that day                     -> history/lightning_auto.csv
+     * New large fires (final size >= fire_min_acres) on their discovery day -> history/fires_<YEAR>.csv
+       (day-by-day growth of older fires can't be rebuilt: NIFC keeps only each fire's latest size)
+  2. Weather: hourly RAWS (FEMS), ASOS/AWOS (Iowa Environmental Mesonet) and daily max ERC / BI
+     (FEMS), a week at a time, checked against each GACC's current criteria
+                                                     -> history/observed_<YEAR>.csv
+     Only the daily results are kept (no hourly files), so past years are not re-checked when the
+     criteria change later.
+
+Newest weeks go first. Each run works for --minutes and then stops, so the hourly GitHub Action
+picks up where the last run left off. When everything is done each run finishes in seconds.
+Progress is in data/history.json.
+
+Usage: python scripts/backfill_history.py [--minutes 45] [--gacc SW] [--skip-starts] [--skip-weather]
+"""
+
+import argparse
+import csv
+import io
+import json
+import os
+import sys
+import time
+import urllib.parse
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gaccs  # noqa: E402
+import update_fires as uf  # noqa: E402
+import verify_weather as vw  # noqa: E402
+
+FIRST_YEAR = 2020
+INDEX = os.path.join(vw.DATA, "history.json")
+AUTO_COLS = ["date", "psa", "trigger", "notes"]
+FC_COLS = ["issue_date", "lead_day", "psa", "dryness_code", "trigger"]
+WEEK = 7
+NIFC_HISTORY_LAYERS = ["WFIGS_Incident_Locations", "WFIGS_Incident_Locations_YearToDate"]
+
+
+def hdir(g):
+    p = os.path.join(gaccs.gacc_dir(g), "history")
+    os.makedirs(p, exist_ok=True)
+    return p
+
+
+def years_of(g, kind):
+    d = os.path.join(gaccs.gacc_dir(g), "history")
+    if not os.path.isdir(d):
+        return []
+    return sorted(int(f[len(kind) + 1:-4]) for f in os.listdir(d) if f.startswith(kind + "_") and f.endswith(".csv"))
+
+
+def load_index():
+    try:
+        with open(INDEX) as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_index(idx, codes):
+    idx["gaccs"] = {g: {k: years_of(g, k) for k in ("forecasts", "observed", "starts", "fires")} |
+                    {"lightning_auto": os.path.exists(os.path.join(gaccs.gacc_dir(g), "history", "lightning_auto.csv"))}
+                    for g in codes if os.path.isdir(os.path.join(gaccs.gacc_dir(g), "history"))}
+    idx["years"] = sorted({y for v in idx["gaccs"].values() for y in v["forecasts"]})
+    idx["updated_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with open(INDEX, "w") as fh:
+        json.dump(idx, fh, indent=1, sort_keys=True)
+
+
+def first_date(path, col="date"):
+    ds = [r[col] for r in vw.read_csv(path) if r.get(col)]
+    return min(ds) if ds else None
+
+
+def history_codes():
+    return sorted(g for g in os.listdir(vw.DATA) if os.path.isdir(os.path.join(vw.DATA, g, "history")))
+
+
+# ------------------------------------------------------------------ 1. fire starts, auto Lightning, new large fires
+def nifc_month(start, end):
+    """Wildfires discovered from start (inclusive) to end (exclusive), from the all-years WFIGS layer."""
+    if vw.MOCK_DIR:
+        return uf.mock(f"wfigs_hist_{start:%Y-%m}.json", "wfigs.json")
+    for layer in NIFC_HISTORY_LAYERS:
+        if layer.endswith("YearToDate") and start.year != date.today().year:
+            continue                                   # that layer only holds the current year
+        rng = f"FireDiscoveryDateTime >= TIMESTAMP '{start} 00:00:00' AND FireDiscoveryDateTime < TIMESTAMP '{end} 00:00:00'"
+        for where in [rng + " AND IncidentTypeCategory = 'WF'", rng,
+                      f"FireDiscoveryDateTime >= DATE '{start}' AND FireDiscoveryDateTime < DATE '{end}'"]:
+            feats = uf.query(layer, where)
+            if feats is not None:
+                return feats
+    return None
+
+
+def backfill_starts(psas, idx, codes, only=None):
+    """Whole calendar years at a time, up to the first day the nightly run counted."""
+    locate = vw.make_locator(psas)
+    live = [first_date(os.path.join(gaccs.gacc_dir(g), "starts.csv")) for g in codes]
+    live_from = min([d for d in live if d] or [date.today().isoformat()])
+    done = set(idx.get("starts_done") or [])
+    for y in range(FIRST_YEAR, int(live_from[:4]) + 1):
+        if y in done:
+            continue
+        stop = min(date(y + 1, 1, 1), date.fromisoformat(live_from))
+        feats, m = [], date(y, 1, 1)
+        while m < stop:
+            nm = date(m.year + (m.month == 12), m.month % 12 + 1, 1)
+            got = nifc_month(m, min(nm, stop))
+            if got is None:
+                print(f"Fire starts {y}: NIFC didn't answer for {m:%B}; will try again next run")
+                return
+            feats += got
+            m = nm
+        if not feats:
+            print(f"Fire starts {y}: NIFC returned no wildfires for the whole year; will try again next run")
+            return
+        starts, fires = uf.start_list(feats, locate), uf.incidents(feats, locate)
+        print(f"Fire starts {y}: {len(feats)} wildfire records, {len(starts)} located in a PSA")
+        for g in codes:
+            if only and g != only:
+                continue
+            cfg = gaccs.load_config(g)
+            tz = ZoneInfo(cfg.get("timezone", "America/Denver"))
+            g_psas = sorted(p for p in psas if gaccs.gacc_of(p) == g)
+            days, d = [], date(y, 1, 1)
+            while d < stop:
+                days.append(d.isoformat())
+                d += timedelta(days=1)
+            if not days or not g_psas:
+                continue
+            counts = {(dd, p): {"date": dd, "psa": p, "starts": 0, "lightning": 0, "human": 0, "other": 0} for dd in days for p in g_psas}
+            for psa, ms, grp in starts:
+                dd = datetime.fromtimestamp(ms / 1000, tz=timezone.utc).astimezone(tz).date().isoformat()
+                if (dd, psa) in counts:
+                    counts[(dd, psa)]["starts"] += 1
+                    counts[(dd, psa)][grp] += 1
+            vw.write_csv(os.path.join(hdir(g), f"starts_{y}.csv"), sorted(counts.values(), key=lambda r: (r["date"], r["psa"])), uf.START_COLS)
+
+            # Lightning confirmed automatically (same rule as the nightly run)
+            has_l = any(t.get("letter") == "L" for st in (cfg.get("criteria_sets") or {}).values() if isinstance(st, dict)
+                        for t in st.get("triggers", []))
+            limit = cfg.get("lightning_auto_starts", uf.AUTO_L_DEFAULT)
+            ap = os.path.join(hdir(g), "lightning_auto.csv")
+            auto = [r for r in vw.read_csv(ap) if not r["date"].startswith(str(y))]
+            if has_l and limit not in (None, "", False):
+                auto += [{"date": c["date"], "psa": c["psa"], "trigger": "L",
+                          "notes": f"auto: {c['lightning']} lightning starts that day (NIFC); {c['starts']} starts in all"}
+                         for c in counts.values() if c["lightning"] > float(limit)]
+            vw.write_csv(ap, sorted(auto, key=lambda r: (r["date"], r["psa"])), AUTO_COLS)
+
+            # new large fires on their discovery day
+            min_ac = float(cfg.get("fire_min_acres", uf.DEFAULT_MIN) or uf.DEFAULT_MIN)
+            rows = []
+            for f in fires.values():
+                if gaccs.gacc_of(f["psa"]) != g or f["acres"] < min_ac:
+                    continue
+                dd = datetime.fromtimestamp(f["disc_ms"] / 1000, tz=timezone.utc).astimezone(tz).date()
+                if dd.year == y and dd < stop:
+                    rows.append({"date": dd.isoformat(), "psa": f["psa"], "fire_name": f["name"], "acres": int(round(f["acres"])),
+                                 "cause": f["cause"], "source_id": f["sid"], "total_acres": int(round(f["acres"])),
+                                 "notes": f"past year: new fire, {int(round(f['acres'])):,} ac final size, counted on its discovery day "
+                                          "(day-by-day growth isn't available for past years)"})
+            vw.write_csv(os.path.join(hdir(g), f"fires_{y}.csv"), sorted(rows, key=lambda r: (r["date"], r["psa"], r["fire_name"])), uf.COLS)
+            n_auto = sum(1 for r in auto if r["date"].startswith(str(y)))
+            print(f"  {g} {y}: {sum(c['starts'] for c in counts.values())} starts, {n_auto} auto Lightning days, {len(rows)} new large fires")
+        done.add(y)
+        idx["starts_done"] = sorted(done)
+        save_index(idx, codes)
+
+
+# ------------------------------------------------------------------ 2. weather, a week at a time
+def utc_range(d0, d1, tz):
+    s = datetime(d0.year, d0.month, d0.day, tzinfo=tz).astimezone(timezone.utc)
+    e = datetime(d1.year, d1.month, d1.day, tzinfo=tz).astimezone(timezone.utc) + timedelta(days=1)
+    return s, e
+
+
+def raws_week(d0, d1, tz, ids):
+    """{day: {station: [[hour, temp, rh, wind, gust], ...]}} from FEMS hourly observations."""
+    s, e = utc_range(d0, d1, tz)
+    e = e - timedelta(seconds=1)
+
+    def chunk(c):
+        return vw.paged(lambda p: f'''query {{ weatherObs(attribute: "temperature",
+            startDateTimeRange: "{s:%Y-%m-%dT%H:%M:%SZ}", endDateTimeRange: "{e:%Y-%m-%dT%H:%M:%SZ}",
+            stationIds: "{c}", timeZone: "UTC", page: {p}, per_page: 5000) {{
+            _metadata {{ page page_count total_count }}
+            data {{ station_id observation_time temperature relative_humidity wind_speed peak_gust_speed }} }} }}''', "weatherObs")
+
+    chunks = [",".join(str(x) for x in ids[i:i + 60]) for i in range(0, len(ids), 60)]
+    out = defaultdict(lambda: defaultdict(list))
+    with ThreadPoolExecutor(4) as ex:
+        for rows in ex.map(chunk, chunks):
+            for o in rows:
+                try:
+                    t = datetime.fromisoformat(str(o.get("observation_time")).replace("Z", "+00:00")).astimezone(tz)
+                except ValueError:
+                    continue
+                out[t.date().isoformat()][str(o.get("station_id"))].append(
+                    [t.hour, vw.num(o.get("temperature")), vw.num(o.get("relative_humidity")),
+                     vw.num(o.get("wind_speed")), vw.num(o.get("peak_gust_speed"))])
+    return {k: dict(v) for k, v in out.items()}
+
+
+def asos_week(d0, d1, tz, ids):
+    """{day: {"ASOS-XXX": [[hour, max temp, min rh, max wind, max gust], ...]}} from IEM, winds in mph."""
+    s, e = utc_range(d0, d1, tz)
+    sids = [i[5:] for i in ids]
+
+    def chunk(part):
+        q = [("station", x) for x in part] + [("data", k) for k in ("tmpf", "relh", "sknt", "gust")] + [
+            ("year1", s.year), ("month1", s.month), ("day1", s.day), ("hour1", s.hour), ("minute1", 0),
+            ("year2", e.year), ("month2", e.month), ("day2", e.day), ("hour2", e.hour), ("minute2", 0),
+            ("tz", "Etc/UTC"), ("format", "onlycomma"), ("latlon", "no"), ("elev", "no"), ("missing", "empty"),
+            ("trace", "empty"), ("direct", "no"), ("report_type", 3), ("report_type", 4)]
+        return vw.iem_get(f"{vw.IEM}/cgi-bin/request/asos.py?" + urllib.parse.urlencode(q))
+
+    per = defaultdict(lambda: defaultdict(dict))
+    for text in map(chunk, [sids[i:i + 100] for i in range(0, len(sids), 100)]):   # one at a time: IEM limits requests per IP
+        for row in csv.DictReader(io.StringIO(text)):
+            try:
+                t = datetime.strptime(row["valid"], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).astimezone(tz)
+            except (KeyError, ValueError):
+                continue
+            tmp, rh = vw.num(row.get("tmpf")), vw.num(row.get("relh"))
+            ws, g = vw.num(row.get("sknt")), vw.num(row.get("gust"))
+            ws = None if ws is None else round(ws * vw.KT_TO_MPH, 1)
+            g = None if g is None else round(g * vw.KT_TO_MPH, 1)
+            h = per[t.date().isoformat()]["ASOS-" + row.get("station", "")].setdefault(t.hour, [t.hour, None, None, None, None])
+            for i, v, f in ((1, tmp, max), (2, rh, min), (3, ws, max), (4, g, max)):
+                if v is not None:
+                    h[i] = v if h[i] is None else f(h[i], v)
+    return {d: {k: [v[x] for x in sorted(v)] for k, v in st.items()} for d, st in per.items()}
+
+
+def nfdr_week(d0, d1, ids, fuel_model):
+    """({day: {station: erc}}, {day: {station: bi}}): daily max ERC and BI from FEMS."""
+    a, b = d0.isoformat(), d1.isoformat()
+
+    def rows_for(mode, c):
+        if mode == "minmax":
+            v = {"startDate": a, "endDate": b, "stationIds": c, "fuelModels": fuel_model, "hasHistoricData": "ALL", "perPage": 5000}
+            rows = vw.paged(lambda p: vw.NFDR_MINMAX, "nfdrMinMax", v)
+            return [(r.get("station_id"), str(r.get("summary_date") or "")[:10], r.get("energy_release_component_max"),
+                     r.get("burning_index_max")) for r in rows if vw._observed(r)]
+        v = {"fuelModels": fuel_model, "startDateRange": a, "endDateRange": b, "stationIds": c,
+             "hasHistoricData": "ALL", "dateTimeFormat": "LocalStationTime", "perPage": 5000}
+        rows = vw.paged(lambda p: vw.NFDR_HOURLY, "nfdrsObs", v)
+        return [(r.get("station_id"), str(r.get("observation_time_lst") or "")[:10], r.get("energy_release_component"),
+                 r.get("burning_index")) for r in rows if vw._observed(r)]
+
+    def chunk(c):
+        if vw._nfdr["mode"]:
+            return rows_for(vw._nfdr["mode"], c)
+        last = None
+        for mode in ("minmax", "hourly"):
+            try:
+                r = rows_for(mode, c)
+                vw._nfdr["mode"] = mode
+                return r
+            except Exception as e:
+                last = e
+        raise last
+
+    erc, bi = defaultdict(dict), defaultdict(dict)
+    chunks = [",".join(str(x) for x in ids[i:i + 60]) for i in range(0, len(ids), 60)]
+    with ThreadPoolExecutor(4) as ex:
+        for rows in ex.map(chunk, chunks):
+            for sid, day, e_, b_ in rows:
+                if not (a <= day <= b):
+                    continue
+                sid = str(sid)
+                v = vw.num(e_)
+                if v is not None and 0 <= v < 200:
+                    erc[day][sid] = max(erc[day].get(sid, v), v)
+                w = vw.num(b_)
+                if w is not None and 0 <= w < 500:
+                    bi[day][sid] = max(bi[day].get(sid, w), w)
+    return erc, bi
+
+
+def forecast_days(g, before):
+    """Every valid date of the past forecasts for this GACC, earlier than `before`."""
+    days = set()
+    for y in years_of(g, "forecasts"):
+        with open(os.path.join(gaccs.gacc_dir(g), "history", f"forecasts_{y}.csv"), newline="") as fh:
+            r = csv.reader(fh)
+            next(r, None)
+            issues = {(row[0], row[1]) for row in r if row}
+        for iss, lead in issues:
+            v = (date.fromisoformat(iss) + timedelta(days=int(lead) - 1)).isoformat()
+            if v < before:
+                days.add(v)
+    return days
+
+
+class ObsFiles:
+    """history/observed_<YEAR>.csv for one GACC, kept in memory and written after each week."""
+
+    def __init__(self, g):
+        self.g, self.rows = g, defaultdict(dict)        # year -> date -> [rows]
+        for y in years_of(g, "observed"):
+            for r in vw.read_csv(os.path.join(gaccs.gacc_dir(g), "history", f"observed_{y}.csv")):
+                self.rows[y].setdefault(r["date"], []).append(r)
+
+    def done(self):
+        return {d for v in self.rows.values() for d in v}
+
+    def put(self, day, rows):
+        self.rows[int(day[:4])][day] = rows
+
+    def write(self, years):
+        for y in years:
+            out = [r for d in sorted(self.rows[y]) for r in sorted(self.rows[y][d], key=lambda x: x["psa"])]
+            vw.write_csv(os.path.join(hdir(self.g), f"observed_{y}.csv"), out, vw.OUT_COLS)
+
+
+def backfill_weather(psas, idx, codes, deadline, only=None):
+    stations = [{**s, "type": "RAWS"} for s in vw.load_raws(psas)]
+    try:
+        stations += vw.load_asos(psas)
+    except Exception as e:
+        print(f"ASOS/AWOS station list unavailable: {e}")
+    plan, files, prog = {}, {}, idx.setdefault("weather", {})
+    for g in codes:
+        if only and g != only:
+            continue
+        g_psas = [p for p in psas if gaccs.gacc_of(p) == g]
+        if not g_psas:
+            continue                                   # no PSA boundaries (e.g. Alaska): nothing to check stations against
+        live_from = first_date(os.path.join(gaccs.gacc_dir(g), "observed.csv")) or date.today().isoformat()
+        want = forecast_days(g, live_from)
+        files[g] = ObsFiles(g)
+        todo = sorted(want - files[g].done(), reverse=True)
+        prog[g] = {"days": len(want), "done": len(want) - len(todo), "before": live_from}
+        if todo:
+            plan[g] = todo
+    left = sum(len(v) for v in plan.values())
+    print(f"Weather: {left} GACC-days still to check" + ("" if left else " (all done)"))
+    if not left:
+        return
+    # newest week first, every GACC in turn, so recent years fill in first everywhere
+    weeks = sorted({date.fromisoformat(d) - timedelta(days=date.fromisoformat(d).weekday()) for v in plan.values() for d in v}, reverse=True)
+    fails = 0
+    for wk in weeks:
+        for g, todo in plan.items():
+            if time.time() > deadline:
+                print("Time's up for this run; the next run continues from here.")
+                return
+            days = [d for d in todo if wk <= date.fromisoformat(d) < wk + timedelta(days=WEEK)]
+            if not days:
+                continue
+            cfg = gaccs.load_config(g)
+            tz = ZoneInfo(cfg.get("timezone", "America/Denver"))
+            g_st = [s for s in stations if s.get("gacc") == g]
+            ids = [s["station_id"] for s in g_st if s.get("type") != "ASOS"]
+            asos_ids = [s["station_id"] for s in g_st if s.get("type") == "ASOS"] if cfg.get("use_asos", True) else []
+            d0, d1 = date.fromisoformat(min(days)), date.fromisoformat(max(days))
+            t0 = time.time()
+            try:
+                with ThreadPoolExecutor(2) as ex:
+                    f_asos = ex.submit(asos_week, d0, d1, tz, asos_ids) if asos_ids else None
+                    try:
+                        raws = raws_week(d0, d1, tz, ids)
+                        erc, bi = nfdr_week(d0, d1, ids, cfg.get("erc_fuel_model", "Y"))
+                    except Exception as e:
+                        if d0 == d1:
+                            raise
+                        # FEMS may not like a week at once: fall back to one day at a time, like the nightly run
+                        print(f"{g} {d0}..{d1}: week request failed ({str(e)[:160]}); trying day by day")
+                        raws, erc, bi = {}, defaultdict(dict), defaultdict(dict)
+                        for ds in days:
+                            dd = date.fromisoformat(ds)
+                            raws.update(raws_week(dd, dd, tz, ids))
+                            e1, b1 = nfdr_week(dd, dd, ids, cfg.get("erc_fuel_model", "Y"))
+                            erc.update(e1); bi.update(b1)
+                    try:
+                        asos, asos_ok = (f_asos.result(), True) if f_asos else ({}, True)
+                    except Exception as e:           # ASOS/AWOS is extra: go on with RAWS, ERC and BI and note it
+                        print(f"{g} {d0}..{d1}: ASOS/AWOS unavailable ({str(e)[:160]})")
+                        asos, asos_ok = {}, False
+            except Exception as e:
+                fails += 1
+                print(f"{g} {d0}..{d1}: {str(e)[:300]} (will try again next run)")
+                if fails >= 6:
+                    print("Too many failures in a row; stopping this run.")
+                    return
+                continue
+            fails = 0
+            if not raws and not asos:
+                print(f"{g} {d0}..{d1}: no weather data returned; will try again next run")
+                continue
+            for ds in days:
+                saved = {"raws": raws.get(ds, {}), "asos": asos.get(ds, {}), "erc": erc.get(ds, {}), "bi": bi.get(ds, {}),
+                         "missing": [k for k, v in (("raws", raws.get(ds)), ("erc", erc.get(ds))) if not v] + ([] if asos_ok else ["asos"])}
+                rows, _ = vw.evaluate(g, cfg, date.fromisoformat(ds), saved, g_st, psas)
+                for r in rows:
+                    r["checked_at_utc"] = r["checked_at_utc"] + " (backfill)"
+                files[g].put(ds, rows)
+                todo.remove(ds)
+            files[g].write({int(d[:4]) for d in days})
+            prog[g]["done"] += len(days)
+            met = sum(1 for ds in days for r in files[g].rows[int(ds[:4])][ds] if r["observed"])
+            print(f"{g} {d0}..{d1}: {len(days)} days checked in {time.time() - t0:.0f}s; {met} PSA-days met a trigger")
+        save_index(idx, codes)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--minutes", type=float, default=45, help="stop starting new weeks after this many minutes")
+    ap.add_argument("--gacc", help="only this GACC")
+    ap.add_argument("--skip-starts", action="store_true")
+    ap.add_argument("--skip-weather", action="store_true")
+    args = ap.parse_args()
+    deadline = time.time() + args.minutes * 60
+    only = args.gacc.upper() if args.gacc else None
+    psas = vw.load_psas()
+    codes = history_codes()
+    if not codes:
+        print("No past forecasts found (data/<GACC>/history/forecasts_<YEAR>.csv); nothing to backfill.")
+        return 0
+    idx = load_index()
+    if not args.skip_starts:
+        try:
+            backfill_starts(psas, idx, codes, only)
+        except Exception as e:
+            print(f"Fire starts not backfilled this run: {e}")
+    if not args.skip_weather:
+        backfill_weather(psas, idx, codes, deadline, only)
+    save_index(idx, codes)
+    w = idx.get("weather") or {}
+    tot, done = sum(v["days"] for v in w.values()), sum(v["done"] for v in w.values())
+    print(f"Progress: weather {done:,} of {tot:,} GACC-days ({100 * done / max(tot, 1):.0f}%); fire starts done for {idx.get('starts_done') or 'no years yet'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
