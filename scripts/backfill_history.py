@@ -204,6 +204,53 @@ def backfill_starts(psas, idx, codes, only=None):
         save_index(idx, codes)
 
 
+# ------------------------------------------------------------------ lightning-start baseline per PSA
+PCTS = (70, 75, 80, 85, 90, 95)
+BASE_COLS = ["psa", "avg_window_total", "lightning_days", "window_days", "first_date", "last_date"] + [f"p{q}" for q in PCTS]
+
+
+def percentile(vals, q):
+    v = sorted(vals)
+    k = max(0, min(len(v) - 1, int(round(q / 100 * len(v) + 0.5)) - 1))     # nearest rank
+    return v[k]
+
+
+def lightning_baseline(codes):
+    """Each PSA's average number of new lightning starts over a running window (the day plus the next days),
+    taken over 'lightning days' (windows with at least one lightning start), plus percentiles of those totals.
+    The website marks a Lightning day verified when that window's total reaches the GACC's chosen percentile
+    (80th by default: the top 20% of the PSA's lightning days).
+    Writes data/<GACC>/history/lightning_baseline.csv from every past year plus the nightly counts."""
+    for g in codes:
+        cfg = gaccs.load_config(g)
+        win = int(cfg.get("lightning_window_days") or 3)
+        h = os.path.join(gaccs.gacc_dir(g), "history")
+        files = [os.path.join(h, f) for f in sorted(os.listdir(h)) if f.startswith("starts_")] if os.path.isdir(h) else []
+        files.append(os.path.join(gaccs.gacc_dir(g), "starts.csv"))
+        per = defaultdict(dict)
+        for f in files:
+            for r in vw.read_csv(f):
+                try:
+                    per[r["psa"]][r["date"]] = int(float(r.get("lightning") or 0))
+                except ValueError:
+                    pass
+        rows = []
+        for psa, days in sorted(per.items()):
+            tots = []
+            for ds in days:
+                d0 = date.fromisoformat(ds)
+                t = sum(days.get((d0 + timedelta(days=i)).isoformat(), 0) for i in range(win))
+                if t > 0:
+                    tots.append(t)
+            if days:
+                rows.append({"psa": psa, "avg_window_total": round(sum(tots) / len(tots), 2) if tots else 0,
+                             "lightning_days": len(tots), "window_days": win, "first_date": min(days), "last_date": max(days),
+                             **{f"p{q}": (percentile(tots, q) if tots else "") for q in PCTS}})
+        if rows:
+            os.makedirs(h, exist_ok=True)
+            vw.write_csv(os.path.join(h, "lightning_baseline.csv"), rows, BASE_COLS)
+
+
 # ------------------------------------------------------------------ 2. weather, a week at a time
 def utc_range(d0, d1, tz):
     s = datetime(d0.year, d0.month, d0.day, tzinfo=tz).astimezone(timezone.utc)
@@ -463,6 +510,10 @@ def main():
             backfill_starts(psas, idx, codes, only)
         except Exception as e:
             print(f"Fire starts not backfilled this run: {e}")
+    try:
+        lightning_baseline(codes)
+    except Exception as e:
+        print(f"Lightning baseline not updated: {e}")
     if not args.skip_weather:
         backfill_weather(psas, idx, codes, deadline, only)
     save_index(idx, codes)

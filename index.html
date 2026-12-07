@@ -642,10 +642,12 @@
   <div class="sub-card" id="ltCard">
     <h2>Lightning (Ignition Trigger) threshold</h2>
     <div id="ltNeeded" class="needed"></div>
-    <p class="note">A Lightning day is confirmed automatically when a PSA has <b>more than</b> this many lightning-caused new starts in one day (NIFC).
-      The 7-Day product description says this threshold &ldquo;is determined locally through a statistical analysis,&rdquo; so each GACC should enter its own number here.</p>
+    <p class="note">A Lightning day is confirmed automatically when a PSA's <b>running total of new lightning starts</b> (NIFC) over the window (the day plus the next days, so holdover fires count)
+      reaches the chosen <b>percentile of that PSA's own lightning days</b> (windows with any lightning start, 2023 on). The 80th percentile means the top 20% of lightning days for that PSA.
+      The 7-Day product description says the ignition threshold &ldquo;over a set period of time is determined locally through a statistical analysis,&rdquo; so each GACC should set its own values here.</p>
     <div class="row" style="margin-top:10px">
-      <div class="ctl"><label for="ltStarts">More than</label><span><input id="ltStarts" type="number" min="1" max="200" step="1" style="width:80px"> <span class="note">lightning starts in a PSA in one day</span></span></div>
+      <div class="ctl"><label for="ltPct">Reaches the PSA's</label><select id="ltPct"><option value="70">70th percentile (top 30%)</option><option value="75">75th percentile (top 25%)</option><option value="80">80th percentile (top 20%)</option><option value="85">85th percentile (top 15%)</option><option value="90">90th percentile (top 10%)</option><option value="95">95th percentile (top 5%)</option></select></div>
+      <div class="ctl"><label for="ltWin">Window</label><span><input id="ltWin" type="number" min="1" max="7" step="1" style="width:64px"> <span class="note">days</span></span></div>
       <div class="ctl"><label for="ltSource">Where this number comes from</label><select id="ltSource"><option value="default">Placeholder (not yet set by this GACC)</option><option value="local">This GACC's local statistical analysis</option></select></div>
       <div class="ctl" style="flex:1;min-width:220px"><label for="ltNote">Source or notes (optional)</label><input id="ltNote" type="text" maxlength="200" placeholder="e.g. 95th percentile of daily lightning starts, 2015–2025"></div>
     </div>
@@ -768,7 +770,7 @@
     <p>The first tab is a one-page summary of the month you pick: how often High Risk days had significant fire growth (the product's goal is about 20% or better), fire growth and new starts, triggers observed, verification by forecast day and by PSA, the largest growth days, and the misses and false alarms that have review notes. Use <b>Print / save as PDF</b> to keep or send a copy.</p>
 
     <h3>Lightning confirmed automatically</h3>
-    <p>Each night, any PSA with <b>more than the GACC's lightning threshold</b> of lightning-caused new starts on a day (from NIFC) gets Lightning (L) confirmed for that day automatically, saved to <code>data/&lt;GACC&gt;/confirmed.csv</code> with a note starting &ldquo;auto:&rdquo;. If one is wrong, remove it like any confirmed day; it won't be added back. The number is set per GACC on the <b>Criteria</b> tab. The 7-Day product description says it should come from each GACC's own statistical analysis; until a GACC enters its number, 5 is a placeholder and the Criteria tab says so.</p>
+    <p>Each night, any PSA whose <b>3-day total of new lightning starts</b> reaches the GACC's chosen percentile of that PSA's own lightning days (80th by default, the top 20%) (from NIFC) gets Lightning (L) confirmed for that day automatically, saved to <code>data/&lt;GACC&gt;/confirmed.csv</code> with a note starting &ldquo;auto:&rdquo;. If one is wrong, remove it like any confirmed day; it won't be added back. The number is set per GACC on the <b>Criteria</b> tab. The 7-Day product description says it should come from each GACC's own statistical analysis; until a GACC enters its number, 5 is a placeholder and the Criteria tab says so.</p>
 
     <h3>Review notes</h3>
     <p>On the <b>Verification</b> tab, anyone can add a short reason (up to 150 characters) to a miss or false alarm and save it the same way as confirmed days. Notes show in the monthly summary and in exports.</p>
@@ -1103,7 +1105,7 @@ function renderScore() {
   const L = {}; for (let l = 1; l <= 7; l++) L[l] = { a: 0, b: 0, c: 0, d: 0 };
   const cat = {}; CAT_ORDER.concat(["WB"]).forEach(k => cat[k] = { n: 0, f: 0 });
   for (const r of scored) {
-    const k = r.psa + "|" + r.valid_date, o = isEvent(k), f = yes(r), s = L[+r.lead_day];
+    const k = r.psa + "|" + r.valid_date, o = isEvent(k) || (trigOf(r) === "L" && LSURGE.has(k)), f = yes(r), s = L[+r.lead_day];
     if (f && o) s.a++; else if (f) s.b++; else if (o) s.c++; else s.d++;
     if (+r.lead_day === lead) { const c = cat[keyOf(r)]; if (c) { c.n++; if (o) c.f++; } }
   }
@@ -1176,7 +1178,8 @@ function renderScore() {
     <p class="note">${esc(scopeName)}, Day ${lead} forecasts. Each bar is the <b>probability</b> that ${esc(evWord)} happened in a PSA on a day forecast at that level
       (PSA-days with ${esc(evWord)} &divide; PSA-days forecast at that level). The shaded box is the target range:
       Little or No Risk under 1%, Low 1–5%, Moderate 5–10%, orange High Risk (Wind, Burn Environment, Recreation) 10–20%, and red High Risk (Lightning) over 20%.
-      Above the box means events happened more often than that level implies (under-forecasting); below means less often (over-forecasting).</p>
+      Above the box means events happened more often than that level implies (under-forecasting); below means less often (over-forecasting).
+      <b>Lightning</b> also verifies when the PSA had a surge of new lightning starts (the ${lrule(GACC === "ALL" ? "" : GACC).win}-day total in the top ${100 - lrule(GACC === "ALL" ? "" : GACC).q}% of that PSA's lightning days), since many new starts can stretch initial attack even without large growth.</p>
     <div class="keyrow" style="margin-top:8px"><span><i class="ktband"></i>Target range</span></div>
     <div class="chartgrid probgrid"><div class="chartwrap" id="scChart">${svg}<div class="tip" id="scTip"></div></div>
     <div class="scroll">${tbl}</div></div></div>`;
@@ -1288,7 +1291,8 @@ function trigTable(set, showSet) {
   return `<table class="list"><tr><th>Trigger</th><th>Definition</th><th>How it's verified</th></tr>` +
     (set.triggers || []).map(t => `<tr><td style="white-space:nowrap"><i class="sw" style="background:${t.color === "red" ? "var(--red)" : "var(--orange)"};${t.color === "red" ? "color:#fff;" : ""}margin-right:6px">${esc(t.letter)}</i>${esc(t.name)}</td>
       <td style="min-width:220px">${esc(t.description || "–")}</td>
-      <td>${t.method === "manual" ? "<b>By hand:</b> observed days are entered on the Confirm triggers tab" : "<b>Automatically:</b> " + esc(trigDesc(t))}</td></tr>`).join("") +
+      <td>${t.letter === "L" ? `<b>Automatically from lightning starts:</b> the PSA's ${lrule(GACC).win}-day total of new lightning starts reaches its ${lrule(GACC).q}th percentile of lightning days; days can also be added or removed on the Confirm triggers tab`
+        : t.method === "manual" ? "<b>By hand:</b> observed days are entered on the Confirm triggers tab" : "<b>Automatically:</b> " + esc(trigDesc(t))}</td></tr>`).join("") +
     `</table><p class="note" style="margin-top:6px">Automatic triggers count when at least ${sn.default ?? 2} stations in a PSA meet every condition (${sn.small_psa_needed ?? 1} in PSAs with ${sn.small_psa_station_count ?? 3} or fewer stations).</p>`;
 }
 function renderNationalCriteria() {
@@ -1320,14 +1324,15 @@ const editable = c => ({
   typical_peak_max_f: Object.fromEntries(Object.entries(c.typical_peak_max_f || {}).filter(([k]) => !k.startsWith("_"))),
   typical_max: clone(c.typical_max || { base_f_at_1000ft: 98, drop_per_1000ft: 3.5 }),
   erc_fuel_model: c.erc_fuel_model || "Y",
-  lightning_auto_starts: c.lightning_auto_starts ?? 5,
+  lightning_percentile: +(c.lightning_percentile ?? 80),
+  lightning_window_days: c.lightning_window_days ?? 3,
   lightning_threshold_source: c.lightning_threshold_source || "default",
   lightning_threshold_note: c.lightning_threshold_note || "",
   editors: [...(c.editors || [])],
 });
 function renderLt() {
   const local = EDIT && EDIT.lightning_threshold_source === "local";
-  $("ltNeeded").innerHTML = local ? "" : `<b>Needed:</b> ${esc(gName(GACC))}'s local lightning threshold. Until it's entered, ${EDIT ? EDIT.lightning_auto_starts : 5} starts is only a placeholder. Enter the number from your GACC's statistical analysis and set the source to &ldquo;local statistical analysis.&rdquo;`;
+  $("ltNeeded").innerHTML = local ? "" : `<b>Needed:</b> ${esc(gName(GACC))}'s local lightning threshold. Until it's entered, the ${EDIT ? EDIT.lightning_percentile : 80}th percentile over ${EDIT ? EDIT.lightning_window_days : 3} days is only a placeholder. Enter the values from your GACC's statistical analysis and set the source to &ldquo;local statistical analysis.&rdquo;`;
   $("ltNeeded").hidden = local;
 }
 function activeSet(sched, d) { let n = sched[0]?.set; for (const e of sched) if (e.from <= d) n = e.set; return n; }
@@ -1360,7 +1365,8 @@ function initEditor() {
   $("tmBase").oninput = () => { EDIT.typical_max.base_f_at_1000ft = $("tmBase").value === "" ? "" : +$("tmBase").value; renderSaveBar(); };
   $("tmDrop").oninput = () => { EDIT.typical_max.drop_per_1000ft = $("tmDrop").value === "" ? "" : +$("tmDrop").value; renderSaveBar(); };
   $("ercFm").oninput = () => { EDIT.erc_fuel_model = $("ercFm").value; renderSaveBar(); };
-  $("ltStarts").oninput = () => { EDIT.lightning_auto_starts = $("ltStarts").value === "" ? "" : +$("ltStarts").value; renderLt(); renderSaveBar(); };
+  $("ltPct").oninput = () => { EDIT.lightning_percentile = +$("ltPct").value; renderLt(); renderSaveBar(); };
+  $("ltWin").oninput = () => { EDIT.lightning_window_days = $("ltWin").value === "" ? "" : +$("ltWin").value; renderLt(); renderSaveBar(); };
   $("ltSource").oninput = () => { EDIT.lightning_threshold_source = $("ltSource").value; renderLt(); renderSaveBar(); };
   $("ltNote").oninput = () => { EDIT.lightning_threshold_note = $("ltNote").value; renderSaveBar(); };
   $("edAdd").onclick = () => {
@@ -1444,8 +1450,8 @@ function renderEditor() {
     ${at ? `<div class="scroll" style="margin-top:8px">${trigTable(JSON.parse(ORIG).criteria_sets[act] || at)}</div>` : ""}
     <h3 style="margin-top:14px">Lightning (Ignition Trigger) threshold</h3>
     ${CFG.lightning_threshold_source === "local"
-      ? `<p>Lightning is confirmed automatically when a PSA has <b>more than ${esc(String(CFG.lightning_auto_starts ?? 5))}</b> lightning-caused new starts in a day, from ${esc(CFG.name || GACC)}'s local statistical analysis${CFG.lightning_threshold_note ? ` (${esc(CFG.lightning_threshold_note)})` : ""}.</p>`
-      : `<div class="needed"><b>Needed:</b> ${esc(CFG.name || GACC)}'s local lightning threshold. The 7-Day product description says the number of ignitions that makes an Ignition Trigger day &ldquo;is determined locally through a statistical analysis.&rdquo; Until the GACC provides it, Lightning is confirmed automatically at <b>more than ${esc(String(CFG.lightning_auto_starts ?? 5))}</b> lightning starts in a PSA in a day, which is only a placeholder. Send the number to the site owner, who enters it under Site owner tools &rarr; More settings.</div>`}`;
+      ? `<p>Lightning is confirmed automatically when a PSA's <b>${esc(String(CFG.lightning_window_days ?? 3))}-day total</b> of new lightning starts reaches its <b>${esc(String(CFG.lightning_percentile ?? 80))}th percentile</b> of lightning days (the top ${100 - (CFG.lightning_percentile ?? 80)}%), from ${esc(CFG.name || GACC)}'s local statistical analysis${CFG.lightning_threshold_note ? ` (${esc(CFG.lightning_threshold_note)})` : ""}.</p>`
+      : `<div class="needed"><b>Needed:</b> ${esc(CFG.name || GACC)}'s local lightning threshold. The 7-Day product description says the number of ignitions over a set period of time that makes an Ignition Trigger day &ldquo;is determined locally through a statistical analysis.&rdquo; Until the GACC provides it, Lightning is confirmed automatically when a PSA's <b>${esc(String(CFG.lightning_window_days ?? 3))}-day total</b> of new lightning starts reaches its <b>${esc(String(CFG.lightning_percentile ?? 80))}th percentile</b> of lightning days (the top ${100 - (CFG.lightning_percentile ?? 80)}%), which is only a placeholder. Send the values to the site owner, who enters them under Site owner tools &rarr; More settings.</div>`}`;
   $("crSched").innerHTML = `
     <h2>Criteria set in use</h2>
     <h3>Switch to a different set</h3>
@@ -1532,7 +1538,7 @@ function renderEditor() {
 
   // ---- typical max + fuel model + per-PSA overrides
   $("tmBase").value = EDIT.typical_max.base_f_at_1000ft; $("tmDrop").value = EDIT.typical_max.drop_per_1000ft; $("ercFm").value = EDIT.erc_fuel_model;
-  $("ltStarts").value = EDIT.lightning_auto_starts; $("ltSource").value = EDIT.lightning_threshold_source; $("ltNote").value = EDIT.lightning_threshold_note; renderLt();
+  $("ltPct").value = String(EDIT.lightning_percentile); $("ltWin").value = EDIT.lightning_window_days; $("ltSource").value = EDIT.lightning_threshold_source; $("ltNote").value = EDIT.lightning_threshold_note; renderLt();
   const psaList = [...new Set([...PSAS, ...Object.keys(EDIT.typical_peak_max_f)])].sort();
   $("crTpm").innerHTML = psaList.length ? psaList.map(p => `<label>${p}<span><input type="number" step="1" placeholder="auto" value="${EDIT.typical_peak_max_f[p] ?? ""}" data-tpm="${p}"> °F</span></label>`).join("")
     : `<p class="note">PSAs appear here after the first forecast is archived.</p>`;
@@ -1570,7 +1576,8 @@ function validateEdit() {
   for (const [p, v] of Object.entries(EDIT.typical_peak_max_f)) if (!inR(v, 40, 130)) return `Typical max for ${p} must be 40–130 °F.`;
   if (!inR(EDIT.typical_max.base_f_at_1000ft, 60, 130)) return "Typical max at 1,000 ft must be 60–130 °F.";
   if (!inR(EDIT.typical_max.drop_per_1000ft, 0, 8)) return "Typical max drop must be 0–8 °F per 1,000 ft.";
-  if (!inR(EDIT.lightning_auto_starts, 1, 200)) return "The lightning starts threshold must be a whole number from 1 to 200.";
+  if (![70, 75, 80, 85, 90, 95].includes(EDIT.lightning_percentile)) return "Pick a lightning percentile from the list.";
+  if (!inR(EDIT.lightning_window_days, 1, 7) || !Number.isInteger(EDIT.lightning_window_days)) return "The lightning window must be 1 to 7 days.";
   if (!EDIT.schedule.length) return "The history needs at least one entry.";
   return "";
 }
@@ -1603,8 +1610,8 @@ function requestSummary() {
   if (JSON.stringify(o.typical_max) !== JSON.stringify(EDIT.typical_max)) lines.push(`Typical max: ${EDIT.typical_max.base_f_at_1000ft}°F at 1,000 ft, dropping ${EDIT.typical_max.drop_per_1000ft}°F per 1,000 ft`);
   if (JSON.stringify(o.typical_peak_max_f) !== JSON.stringify(EDIT.typical_peak_max_f)) lines.push("Typical max by PSA: " + (Object.entries(EDIT.typical_peak_max_f).map(([k, v]) => `${k} ${v}°F`).join(", ") || "none"));
   if (o.erc_fuel_model !== EDIT.erc_fuel_model) lines.push(`ERC fuel model: ${EDIT.erc_fuel_model}`);
-  if (o.lightning_auto_starts !== EDIT.lightning_auto_starts || o.lightning_threshold_source !== EDIT.lightning_threshold_source || o.lightning_threshold_note !== EDIT.lightning_threshold_note)
-    lines.push(`Lightning threshold: more than ${EDIT.lightning_auto_starts} lightning starts in a PSA in a day (${EDIT.lightning_threshold_source === "local" ? "local statistical analysis" : "placeholder"}${EDIT.lightning_threshold_note ? "; " + EDIT.lightning_threshold_note : ""})`);
+  if (o.lightning_percentile !== EDIT.lightning_percentile || o.lightning_window_days !== EDIT.lightning_window_days || o.lightning_threshold_source !== EDIT.lightning_threshold_source || o.lightning_threshold_note !== EDIT.lightning_threshold_note)
+    lines.push(`Lightning threshold: ${EDIT.lightning_window_days}-day total of new lightning starts reaches the PSA's ${EDIT.lightning_percentile}th percentile (${EDIT.lightning_threshold_source === "local" ? "local statistical analysis" : "placeholder"}${EDIT.lightning_threshold_note ? "; " + EDIT.lightning_threshold_note : ""})`);
   LG_ADD.forEach(x => lines.push(`Observed ${x.trigger} on ${x.date} in ${x.psa}${x.notes ? " — observed conditions: " + x.notes : ""}`));
   LG_DEL.forEach(x => lines.push(`Remove confirmed ${x.trigger} on ${x.date} in ${x.psa}`));
   return lines;
@@ -2231,6 +2238,33 @@ function setStarts(rows) {
   startsMap = new Map(STARTS.map(r => [r.psa.toUpperCase() + "|" + r.date, { n: +r.starts || 0, l: +r.lightning || 0, h: +r.human || 0, o: +r.other || 0 }]));
 }
 const startsOf = (psa, d) => startsMap.get(psa + "|" + d) || null;     // null = that day wasn't counted
+// Lightning (Ignition Trigger) days: the running total of new lightning starts in a PSA over a window (the day plus the
+// next days, so holdover fires count) is at least the GACC's set percentage above that PSA's average for lightning days.
+let LBASE = new Map(), LSURGE = new Map();
+const lrule = g => { const c = CFGS[g] || {}; return { win: +c.lightning_window_days || 3, q: +c.lightning_percentile || 80 }; };
+const nearestRank = (v, q) => { const s = v.slice().sort((a, b) => a - b); return s.length ? s[Math.max(0, Math.min(s.length - 1, Math.round(q / 100 * s.length + 0.5) - 1))] : 0; };
+function lightningDays() {
+  LSURGE = new Map();
+  const out = [], byPsa = new Map();
+  for (const r of STARTS) { const p = r.psa.toUpperCase(); if (!byPsa.has(p)) byPsa.set(p, []); byPsa.get(p).push(r.date); }
+  for (const [p, dates] of byPsa) {
+    const { win, q } = lrule(gaccOf(p)), b = LBASE.get(p);
+    const tot = d => { let t = 0; for (let i = 0; i < win; i++) { const s = startsOf(p, addDays(d, i)); if (s) t += s.l; } return t; };
+    // the PSA's own percentile of lightning-day totals, from every year on record (or from the loaded days if missing)
+    let need = b && b["p" + q] !== "" && b["p" + q] != null && +b.window_days === win ? +b["p" + q] : null;
+    if (need == null) need = nearestRank(dates.map(tot).filter(t => t > 0), q);
+    need = Math.max(1, need);
+    for (const d of dates) {
+      const t = tot(d);
+      if (t >= need) {
+        LSURGE.set(p + "|" + d, t);
+        out.push({ date: d, psa: p, trigger: "L",
+                   notes: `auto: ${t} new lightning starts in ${win} days (needs ${need}: the PSA's ${q}th percentile of lightning days)` });
+      }
+    }
+  }
+  return out;
+}
 function sumStarts(psas, dates) {
   const t = { n: 0, l: 0, h: 0, o: 0, days: 0 }, counted = new Set();
   for (const d of dates) for (const p of psas) { const s = startsOf(p, d); if (s) { t.n += s.n; t.l += s.l; t.h += s.h; t.o += s.o; counted.add(d); } }
@@ -3094,11 +3128,12 @@ async function loadGacc(g) {
   const per = await Promise.all(codes.map(async c => {
     const H = HIST?.gaccs?.[c] || {}, hy = k => (H[k] || []).filter(y => yrs.includes(y));
     const hist = k => Promise.all(hy(k).map(y => getCSV(`data/${c}/history/${k}_${y}.csv`))).then(a => a.flat());
-    const [fc, fi, ob, cf, st, rv, cfg, hfc, hfi, hob, hst, hau] = await Promise.all([getCSV(`data/${c}/forecasts.csv`), getCSV(`data/${c}/fires.csv`),
+    const [fc, fi, ob, cf, st, rv, cfg, hfc, hfi, hob, hst, hau, lb] = await Promise.all([getCSV(`data/${c}/forecasts.csv`), getCSV(`data/${c}/fires.csv`),
       getCSV(`data/${c}/observed.csv`), getCSV(`data/${c}/confirmed.csv`), getCSV(`data/${c}/starts.csv`), getCSV(`data/${c}/review_notes.csv`),
       fetch(`config/gaccs/${c}.json?v=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
       Promise.all(hy("forecasts").map(y => getText(`data/${c}/history/forecasts_${y}.csv`).then(parseHistFC))).then(a => a.flat()),
-      hist("fires"), hist("observed"), hist("starts"), H.lightning_auto ? getCSV(`data/${c}/history/lightning_auto.csv`) : []]);
+      hist("fires"), hist("observed"), hist("starts"), H.lightning_auto ? getCSV(`data/${c}/history/lightning_auto.csv`) : [],
+      getCSV(`data/${c}/history/lightning_baseline.csv`)]);
     // nightly files hold the most recent days; history files the years before. Keep only the years asked for.
     const ex = new Set(cf.filter(x => /^exclude/i.test(x.notes || "")).map(x => `${x.date}|${(x.psa || "").toUpperCase()}|${(x.trigger || "").toUpperCase()}`));
     const liveFc = fc.filter(r => inY(r.issue_date)), liveIss = new Set(liveFc.map(r => r.issue_date));
@@ -3107,11 +3142,16 @@ async function loadGacc(g) {
       fi: fi.filter(r => inY(r.date)).concat(hfi), ob: ob.filter(r => inY(r.date)).concat(hob),
       cf: cf.filter(r => inY(r.date)).concat(hau.filter(r => inY(r.date) && !ex.has(`${r.date}|${r.psa.toUpperCase()}|${(r.trigger || "").toUpperCase()}`))),
       st: st.filter(r => inY(r.date)).concat(hst), rv: rv.filter(r => inY(r.date)),
-      wx: HIST?.weather?.[c] || null };
+      wx: HIST?.weather?.[c] || null, lb, ex };
   }));
   FC = per.flatMap(x => x.fc); FIRES = per.flatMap(x => x.fi).filter(f => f.date && f.psa && !/exclude/i.test(f.notes || ""));
   OBS = per.flatMap(x => x.ob); setStarts(per.flatMap(x => x.st)); setNotes(per.flatMap(x => x.rv)); CONF = per.flatMap(x => x.cf).filter(x => x.date && x.psa && x.trigger && !/^exclude/i.test(x.notes || ""));
   CFGS = Object.fromEntries(per.filter(x => x.cfg).map(x => [x.c, x.cfg]));
+  // Lightning days now come from the 3-day lightning-start rule below, not the older one-day automatic rows
+  LBASE = new Map(per.flatMap(x => x.lb || []).map(r => [r.psa.toUpperCase(), r]));
+  const EXCL = new Set(per.flatMap(x => [...x.ex]));
+  CONF = CONF.filter(x => !((x.trigger || "").toUpperCase() === "L" && /^auto:/i.test(x.notes || "")));
+  CONF.push(...lightningDays().filter(r => !EXCL.has(`${r.date}|${r.psa}|L`)));
   CFG = g === "ALL" ? null : (CFGS[g] || null);
   PSAGEO = await fetch((g === "ALL" ? "data/psa_polygons.geojson" : `data/${g}/psa_polygons.geojson`) + "?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
   MAPPROJ = null; SC_PSA = "";

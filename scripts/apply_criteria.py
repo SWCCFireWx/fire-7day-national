@@ -173,6 +173,11 @@ def save_confirmed(g, sub, letters):
         for k in gone:
             if k in hist and k not in have:
                 keep[k] = {**hist[k], "notes": "exclude (removed on the website); was " + (hist[k].get("notes") or "")[5:].strip()}
+    # Lightning days the website works out from lightning starts aren't stored anywhere: removing one records an exclude row
+    have = {key(r) for r in rows}
+    for k in gone:
+        if k not in have and k not in keep and k[2] == "L":
+            keep[k] = {"date": k[0], "psa": k[1], "trigger": "L", "notes": "exclude (removed on the website); was auto from lightning starts"}
     for r in add:
         keep[key(r)] = r
     if add or rem:
@@ -296,6 +301,8 @@ def main():
 
     # local lightning threshold (Ignition Trigger): number of lightning starts in a PSA in one day
     lt = number(sub.get("lightning_auto_starts", cfg.get("lightning_auto_starts", 5)), 1, 200, "Lightning starts threshold")
+    lq = int(number(sub.get("lightning_percentile", cfg.get("lightning_percentile", 80)), 70, 95, "Lightning percentile") or 80)
+    lw = int(number(sub.get("lightning_window_days", cfg.get("lightning_window_days", 3)), 1, 7, "Lightning window") or 3)
     lt_src = "local" if sub.get("lightning_threshold_source", cfg.get("lightning_threshold_source")) == "local" else "default"
     lt_note = text(sub.get("lightning_threshold_note", cfg.get("lightning_threshold_note", "")), 200)
 
@@ -304,6 +311,7 @@ def main():
     cfg.update({"criteria_sets": sets, "schedule": sched, "typical_peak_max_f": dict(sorted(tpm.items())),
                 "typical_max": typical, "erc_fuel_model": fm,
                 "lightning_auto_starts": int(lt) if lt is not None else 5, "lightning_threshold_source": lt_src,
+                "lightning_percentile": lq if lq in (70, 75, 80, 85, 90, 95) else 80, "lightning_window_days": lw,
                 "lightning_threshold_note": lt_note})
     gaccs.save_config(g, cfg)
 
