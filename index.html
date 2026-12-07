@@ -271,6 +271,9 @@
   .keyrow span { display: inline-flex; align-items: center; gap: 6px; }
   .kev { width: 14px; height: 14px; border-radius: 3px; background: var(--ink); }
   .kno { width: 14px; height: 14px; border-radius: 3px; background: var(--ink); opacity: .28; }
+  .kgline { width: 22px; height: 0; border-top: 2px solid var(--s2); align-self: center; }
+  .kdot { width: 22px; height: 0; border-top: 2px dotted var(--ink); opacity: .8; align-self: center; }
+  .kdash { width: 22px; height: 0; border-top: 2px dashed var(--accent); align-self: center; }
   .chartgrid.probgrid { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); }
   @media (max-width: 1280px) { .chartgrid.probgrid { grid-template-columns: minmax(0, 720px); } }
   .chartwrap .tband { fill: var(--ink); fill-opacity: .08; stroke: var(--ink); stroke-opacity: .45; stroke-dasharray: 4 3; }
@@ -643,10 +646,11 @@
     <h2>Lightning (Ignition Trigger) threshold</h2>
     <div id="ltNeeded" class="needed"></div>
     <p class="note">A Lightning day is confirmed automatically when a PSA's <b>running total of new lightning starts</b> (NIFC) over the window (the day plus the next days, so holdover fires count)
-      reaches the chosen <b>percentile of that PSA's own lightning days</b> (windows with any lightning start, 2023 on). The 80th percentile means the top 20% of lightning days for that PSA.
+      reaches the chosen <b>percentile of that PSA's own lightning days</b> (set each season from the seasons before it, back to 2020) and is at least the <b>minimum number of starts</b>. The 85th percentile means the top 15% of lightning days for that PSA; the minimum keeps one or two lightning fires from counting where lightning is rare.
       The 7-Day product description says the ignition threshold &ldquo;over a set period of time is determined locally through a statistical analysis,&rdquo; so each GACC should set its own values here.</p>
     <div class="row" style="margin-top:10px">
       <div class="ctl"><label for="ltPct">Reaches the PSA's</label><select id="ltPct"><option value="70">70th percentile (top 30%)</option><option value="75">75th percentile (top 25%)</option><option value="80">80th percentile (top 20%)</option><option value="85">85th percentile (top 15%)</option><option value="90">90th percentile (top 10%)</option><option value="95">95th percentile (top 5%)</option></select></div>
+      <div class="ctl"><label for="ltMin">And at least</label><span><input id="ltMin" type="number" min="1" max="50" step="1" style="width:64px"> <span class="note">starts</span></span></div>
       <div class="ctl"><label for="ltWin">Window</label><span><input id="ltWin" type="number" min="1" max="7" step="1" style="width:64px"> <span class="note">days</span></span></div>
       <div class="ctl"><label for="ltSource">Where this number comes from</label><select id="ltSource"><option value="default">Placeholder (not yet set by this GACC)</option><option value="local">This GACC's local statistical analysis</option></select></div>
       <div class="ctl" style="flex:1;min-width:220px"><label for="ltNote">Source or notes (optional)</label><input id="ltNote" type="text" maxlength="200" placeholder="e.g. 95th percentile of daily lightning starts, 2015–2025"></div>
@@ -770,7 +774,7 @@
     <p>The first tab is a one-page summary of the month you pick: how often High Risk days had significant fire growth (the product's goal is about 20% or better), fire growth and new starts, triggers observed, verification by forecast day and by PSA, the largest growth days, and the misses and false alarms that have review notes. Use <b>Print / save as PDF</b> to keep or send a copy.</p>
 
     <h3>Lightning confirmed automatically</h3>
-    <p>Each night, any PSA whose <b>3-day total of new lightning starts</b> reaches the GACC's chosen percentile of that PSA's own lightning days (80th by default, the top 20%) (from NIFC) gets Lightning (L) confirmed for that day automatically, saved to <code>data/&lt;GACC&gt;/confirmed.csv</code> with a note starting &ldquo;auto:&rdquo;. If one is wrong, remove it like any confirmed day; it won't be added back. The number is set per GACC on the <b>Criteria</b> tab. The 7-Day product description says it should come from each GACC's own statistical analysis; until a GACC enters its number, 5 is a placeholder and the Criteria tab says so.</p>
+    <p>Each night, any PSA whose <b>3-day total of new lightning starts</b> reaches the GACC's chosen percentile of that PSA's own lightning days (85th by default, the top 15%) and at least the GACC's minimum (3 starts by default) (from NIFC) gets Lightning (L) confirmed for that day automatically, saved to <code>data/&lt;GACC&gt;/confirmed.csv</code> with a note starting &ldquo;auto:&rdquo;. If one is wrong, remove it like any confirmed day; it won't be added back. The number is set per GACC on the <b>Criteria</b> tab. The 7-Day product description says it should come from each GACC's own statistical analysis; until a GACC enters its number, 5 is a placeholder and the Criteria tab says so.</p>
 
     <h3>Review notes</h3>
     <p>On the <b>Verification</b> tab, anyone can add a short reason (up to 150 characters) to a miss or false alarm and save it the same way as confirmed days. Notes show in the monthly summary and in exports.</p>
@@ -1179,7 +1183,7 @@ function renderScore() {
       (PSA-days with ${esc(evWord)} &divide; PSA-days forecast at that level). The shaded box is the target range:
       Little or No Risk under 1%, Low 1–5%, Moderate 5–10%, orange High Risk (Wind, Burn Environment, Recreation) 10–20%, and red High Risk (Lightning) over 20%.
       Above the box means events happened more often than that level implies (under-forecasting); below means less often (over-forecasting).
-      <b>Lightning</b> also verifies when the PSA had a surge of new lightning starts (the ${lrule(GACC === "ALL" ? "" : GACC).win}-day total in the top ${100 - lrule(GACC === "ALL" ? "" : GACC).q}% of that PSA's lightning days), since many new starts can stretch initial attack even without large growth.</p>
+      <b>Lightning</b> also verifies on a <b>high lightning day</b> for the PSA (the ${lrule(GACC === "ALL" ? "" : GACC).win}-day total in the top ${100 - lrule(GACC === "ALL" ? "" : GACC).q}% of that PSA's lightning days), since many new starts can stretch initial attack even without large growth.</p>
     <div class="keyrow" style="margin-top:8px"><span><i class="ktband"></i>Target range</span></div>
     <div class="chartgrid probgrid"><div class="chartwrap" id="scChart">${svg}<div class="tip" id="scTip"></div></div>
     <div class="scroll">${tbl}</div></div></div>`;
@@ -1203,6 +1207,9 @@ function renderScore() {
     </div>
     <p class="note" style="margin-top:4px">Standard scores, for reference: POD ${pct(X.pod)} · FAR ${pct(X.far)} · CSI ${num(X.csi)} · bias ${num(X.bias)} · Peirce ${isFinite(pss) ? pss.toFixed(2) : "–"}.</p>
   </div>`;
+
+  // ---- 3a. Lightning: daily new lightning starts, the running total, and how Lightning forecasts lined up
+  h += lightningCard(scored, lead, psaSel, isG, selG, onePsa, from, to, fireObs);
 
   // ---- 3b. one row per GACC (national overview) or per PSA (GACC overview / one GACC)
   if (!onePsa) {
@@ -1240,6 +1247,11 @@ function renderScore() {
   h += reviewCard(rvList, lead);
   out.innerHTML = h;
   bindReview(renderScore);
+  if ($("ltChart")) bindTips($("ltChart"), $("ltTip"), ".ld", el => LT_TIP(el.dataset.d));
+  if ($("ltMap")) {
+    bindTips($("ltMap"), $("ltMapTip"), "g.psa", el => LTMAP_TIP[el.dataset.psa] || el.dataset.psa);
+    $("ltMap").querySelectorAll("g.psa").forEach(g => g.onclick = () => { SC_PSA = g.dataset.psa; renderScore(); });
+  }
   out.querySelectorAll("tr[data-open]").forEach(tr => tr.onclick = () => { SC_PSA = tr.dataset.open; renderScore(); window.scrollTo({ top: $("scTabs").offsetTop - 10, behavior: "smooth" }); });
 
   // ---- chart hover
@@ -1291,7 +1303,7 @@ function trigTable(set, showSet) {
   return `<table class="list"><tr><th>Trigger</th><th>Definition</th><th>How it's verified</th></tr>` +
     (set.triggers || []).map(t => `<tr><td style="white-space:nowrap"><i class="sw" style="background:${t.color === "red" ? "var(--red)" : "var(--orange)"};${t.color === "red" ? "color:#fff;" : ""}margin-right:6px">${esc(t.letter)}</i>${esc(t.name)}</td>
       <td style="min-width:220px">${esc(t.description || "–")}</td>
-      <td>${t.letter === "L" ? `<b>Automatically from lightning starts:</b> the PSA's ${lrule(GACC).win}-day total of new lightning starts reaches its ${lrule(GACC).q}th percentile of lightning days; days can also be added or removed on the Confirm triggers tab`
+      <td>${t.letter === "L" ? `<b>Automatically from lightning starts:</b> the PSA's ${lrule(GACC).win}-day total of new lightning starts reaches its ${lrule(GACC).q}th percentile of lightning days and at least ${lrule(GACC).min} starts; days can also be added or removed on the Confirm triggers tab`
         : t.method === "manual" ? "<b>By hand:</b> observed days are entered on the Confirm triggers tab" : "<b>Automatically:</b> " + esc(trigDesc(t))}</td></tr>`).join("") +
     `</table><p class="note" style="margin-top:6px">Automatic triggers count when at least ${sn.default ?? 2} stations in a PSA meet every condition (${sn.small_psa_needed ?? 1} in PSAs with ${sn.small_psa_station_count ?? 3} or fewer stations).</p>`;
 }
@@ -1324,7 +1336,8 @@ const editable = c => ({
   typical_peak_max_f: Object.fromEntries(Object.entries(c.typical_peak_max_f || {}).filter(([k]) => !k.startsWith("_"))),
   typical_max: clone(c.typical_max || { base_f_at_1000ft: 98, drop_per_1000ft: 3.5 }),
   erc_fuel_model: c.erc_fuel_model || "Y",
-  lightning_percentile: +(c.lightning_percentile ?? 80),
+  lightning_percentile: +(c.lightning_percentile ?? 85),
+  lightning_min_starts: +(c.lightning_min_starts ?? 3),
   lightning_window_days: c.lightning_window_days ?? 3,
   lightning_threshold_source: c.lightning_threshold_source || "default",
   lightning_threshold_note: c.lightning_threshold_note || "",
@@ -1332,7 +1345,7 @@ const editable = c => ({
 });
 function renderLt() {
   const local = EDIT && EDIT.lightning_threshold_source === "local";
-  $("ltNeeded").innerHTML = local ? "" : `<b>Needed:</b> ${esc(gName(GACC))}'s local lightning threshold. Until it's entered, the ${EDIT ? EDIT.lightning_percentile : 80}th percentile over ${EDIT ? EDIT.lightning_window_days : 3} days is only a placeholder. Enter the values from your GACC's statistical analysis and set the source to &ldquo;local statistical analysis.&rdquo;`;
+  $("ltNeeded").innerHTML = local ? "" : `<b>Needed:</b> ${esc(gName(GACC))}'s local lightning threshold. Until it's entered, the ${EDIT ? EDIT.lightning_percentile : 85}th percentile with at least ${EDIT ? EDIT.lightning_min_starts : 3} starts over ${EDIT ? EDIT.lightning_window_days : 3} days is only a placeholder. Enter the values from your GACC's statistical analysis and set the source to &ldquo;local statistical analysis.&rdquo;`;
   $("ltNeeded").hidden = local;
 }
 function activeSet(sched, d) { let n = sched[0]?.set; for (const e of sched) if (e.from <= d) n = e.set; return n; }
@@ -1366,6 +1379,7 @@ function initEditor() {
   $("tmDrop").oninput = () => { EDIT.typical_max.drop_per_1000ft = $("tmDrop").value === "" ? "" : +$("tmDrop").value; renderSaveBar(); };
   $("ercFm").oninput = () => { EDIT.erc_fuel_model = $("ercFm").value; renderSaveBar(); };
   $("ltPct").oninput = () => { EDIT.lightning_percentile = +$("ltPct").value; renderLt(); renderSaveBar(); };
+  $("ltMin").oninput = () => { EDIT.lightning_min_starts = $("ltMin").value === "" ? "" : +$("ltMin").value; renderLt(); renderSaveBar(); };
   $("ltWin").oninput = () => { EDIT.lightning_window_days = $("ltWin").value === "" ? "" : +$("ltWin").value; renderLt(); renderSaveBar(); };
   $("ltSource").oninput = () => { EDIT.lightning_threshold_source = $("ltSource").value; renderLt(); renderSaveBar(); };
   $("ltNote").oninput = () => { EDIT.lightning_threshold_note = $("ltNote").value; renderSaveBar(); };
@@ -1450,8 +1464,8 @@ function renderEditor() {
     ${at ? `<div class="scroll" style="margin-top:8px">${trigTable(JSON.parse(ORIG).criteria_sets[act] || at)}</div>` : ""}
     <h3 style="margin-top:14px">Lightning (Ignition Trigger) threshold</h3>
     ${CFG.lightning_threshold_source === "local"
-      ? `<p>Lightning is confirmed automatically when a PSA's <b>${esc(String(CFG.lightning_window_days ?? 3))}-day total</b> of new lightning starts reaches its <b>${esc(String(CFG.lightning_percentile ?? 80))}th percentile</b> of lightning days (the top ${100 - (CFG.lightning_percentile ?? 80)}%), from ${esc(CFG.name || GACC)}'s local statistical analysis${CFG.lightning_threshold_note ? ` (${esc(CFG.lightning_threshold_note)})` : ""}.</p>`
-      : `<div class="needed"><b>Needed:</b> ${esc(CFG.name || GACC)}'s local lightning threshold. The 7-Day product description says the number of ignitions over a set period of time that makes an Ignition Trigger day &ldquo;is determined locally through a statistical analysis.&rdquo; Until the GACC provides it, Lightning is confirmed automatically when a PSA's <b>${esc(String(CFG.lightning_window_days ?? 3))}-day total</b> of new lightning starts reaches its <b>${esc(String(CFG.lightning_percentile ?? 80))}th percentile</b> of lightning days (the top ${100 - (CFG.lightning_percentile ?? 80)}%), which is only a placeholder. Send the values to the site owner, who enters them under Site owner tools &rarr; More settings.</div>`}`;
+      ? `<p>Lightning is confirmed automatically when a PSA's <b>${esc(String(CFG.lightning_window_days ?? 3))}-day total</b> of new lightning starts reaches its <b>${esc(String(CFG.lightning_percentile ?? 85))}th percentile</b> of lightning days (the top ${100 - (CFG.lightning_percentile ?? 85)}%) and is at least <b>${esc(String(CFG.lightning_min_starts ?? 3))} starts</b>, from ${esc(CFG.name || GACC)}'s local statistical analysis${CFG.lightning_threshold_note ? ` (${esc(CFG.lightning_threshold_note)})` : ""}.</p>`
+      : `<div class="needed"><b>Needed:</b> ${esc(CFG.name || GACC)}'s local lightning threshold. The 7-Day product description says the number of ignitions over a set period of time that makes an Ignition Trigger day &ldquo;is determined locally through a statistical analysis.&rdquo; Until the GACC provides it, Lightning is confirmed automatically when a PSA's <b>${esc(String(CFG.lightning_window_days ?? 3))}-day total</b> of new lightning starts reaches its <b>${esc(String(CFG.lightning_percentile ?? 85))}th percentile</b> of lightning days (the top ${100 - (CFG.lightning_percentile ?? 85)}%) and is at least <b>${esc(String(CFG.lightning_min_starts ?? 3))} starts</b>, which is only a placeholder. Send the values to the site owner, who enters them under Site owner tools &rarr; More settings.</div>`}`;
   $("crSched").innerHTML = `
     <h2>Criteria set in use</h2>
     <h3>Switch to a different set</h3>
@@ -1538,7 +1552,7 @@ function renderEditor() {
 
   // ---- typical max + fuel model + per-PSA overrides
   $("tmBase").value = EDIT.typical_max.base_f_at_1000ft; $("tmDrop").value = EDIT.typical_max.drop_per_1000ft; $("ercFm").value = EDIT.erc_fuel_model;
-  $("ltPct").value = String(EDIT.lightning_percentile); $("ltWin").value = EDIT.lightning_window_days; $("ltSource").value = EDIT.lightning_threshold_source; $("ltNote").value = EDIT.lightning_threshold_note; renderLt();
+  $("ltPct").value = String(EDIT.lightning_percentile); $("ltMin").value = EDIT.lightning_min_starts; $("ltWin").value = EDIT.lightning_window_days; $("ltSource").value = EDIT.lightning_threshold_source; $("ltNote").value = EDIT.lightning_threshold_note; renderLt();
   const psaList = [...new Set([...PSAS, ...Object.keys(EDIT.typical_peak_max_f)])].sort();
   $("crTpm").innerHTML = psaList.length ? psaList.map(p => `<label>${p}<span><input type="number" step="1" placeholder="auto" value="${EDIT.typical_peak_max_f[p] ?? ""}" data-tpm="${p}"> °F</span></label>`).join("")
     : `<p class="note">PSAs appear here after the first forecast is archived.</p>`;
@@ -1577,6 +1591,7 @@ function validateEdit() {
   if (!inR(EDIT.typical_max.base_f_at_1000ft, 60, 130)) return "Typical max at 1,000 ft must be 60–130 °F.";
   if (!inR(EDIT.typical_max.drop_per_1000ft, 0, 8)) return "Typical max drop must be 0–8 °F per 1,000 ft.";
   if (![70, 75, 80, 85, 90, 95].includes(EDIT.lightning_percentile)) return "Pick a lightning percentile from the list.";
+  if (!inR(EDIT.lightning_min_starts, 1, 50) || !Number.isInteger(EDIT.lightning_min_starts)) return "The minimum lightning starts must be a whole number from 1 to 50.";
   if (!inR(EDIT.lightning_window_days, 1, 7) || !Number.isInteger(EDIT.lightning_window_days)) return "The lightning window must be 1 to 7 days.";
   if (!EDIT.schedule.length) return "The history needs at least one entry.";
   return "";
@@ -1610,8 +1625,8 @@ function requestSummary() {
   if (JSON.stringify(o.typical_max) !== JSON.stringify(EDIT.typical_max)) lines.push(`Typical max: ${EDIT.typical_max.base_f_at_1000ft}°F at 1,000 ft, dropping ${EDIT.typical_max.drop_per_1000ft}°F per 1,000 ft`);
   if (JSON.stringify(o.typical_peak_max_f) !== JSON.stringify(EDIT.typical_peak_max_f)) lines.push("Typical max by PSA: " + (Object.entries(EDIT.typical_peak_max_f).map(([k, v]) => `${k} ${v}°F`).join(", ") || "none"));
   if (o.erc_fuel_model !== EDIT.erc_fuel_model) lines.push(`ERC fuel model: ${EDIT.erc_fuel_model}`);
-  if (o.lightning_percentile !== EDIT.lightning_percentile || o.lightning_window_days !== EDIT.lightning_window_days || o.lightning_threshold_source !== EDIT.lightning_threshold_source || o.lightning_threshold_note !== EDIT.lightning_threshold_note)
-    lines.push(`Lightning threshold: ${EDIT.lightning_window_days}-day total of new lightning starts reaches the PSA's ${EDIT.lightning_percentile}th percentile (${EDIT.lightning_threshold_source === "local" ? "local statistical analysis" : "placeholder"}${EDIT.lightning_threshold_note ? "; " + EDIT.lightning_threshold_note : ""})`);
+  if (o.lightning_percentile !== EDIT.lightning_percentile || o.lightning_min_starts !== EDIT.lightning_min_starts || o.lightning_window_days !== EDIT.lightning_window_days || o.lightning_threshold_source !== EDIT.lightning_threshold_source || o.lightning_threshold_note !== EDIT.lightning_threshold_note)
+    lines.push(`Lightning threshold: ${EDIT.lightning_window_days}-day total of new lightning starts reaches the PSA's ${EDIT.lightning_percentile}th percentile and at least ${EDIT.lightning_min_starts} starts (${EDIT.lightning_threshold_source === "local" ? "local statistical analysis" : "placeholder"}${EDIT.lightning_threshold_note ? "; " + EDIT.lightning_threshold_note : ""})`);
   LG_ADD.forEach(x => lines.push(`Observed ${x.trigger} on ${x.date} in ${x.psa}${x.notes ? " — observed conditions: " + x.notes : ""}`));
   LG_DEL.forEach(x => lines.push(`Remove confirmed ${x.trigger} on ${x.date} in ${x.psa}`));
   return lines;
@@ -2231,6 +2246,134 @@ function openPsaScorecard(p) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+// ------------------------------------------------------------------ Lightning card on the Verification tab
+let LT_TIP = () => "";
+function lightningCard(scored, lead, psaSel, isG, selG, onePsa, from, to, fireObs) {
+  const psas = PSAS.filter(p => !psaSel || (isG ? gaccOf(p) === selG : p === psaSel));
+  const g0 = onePsa ? gaccOf(psaSel) : isG ? selG : (GACC === "ALL" ? "" : GACC), { win, q } = lrule(g0);
+  const today = todayMT();
+  const counted = [...new Set(STARTS.map(r => r.date))].filter(d => d >= from && d <= to && d < today).sort();
+  if (!counted.length) return "";
+  const dates = []; for (let d = counted[0]; d <= counted[counted.length - 1]; d = addDays(d, 1)) dates.push(d);
+  const day = d => { let l = 0, n = 0; for (const p of psas) { const s = startsOf(p, d); if (s) { l += s.l; n += s.n; } } return { l, n }; };
+  const daily = dates.map(d => day(d).l);
+  // the graph shows the usual running total: that day plus the days before it
+  const run = dates.map((d, i) => { let t = 0; for (let j = 0; j < win; j++) t += (i - j >= 0 ? daily[i - j] : day(addDays(d, -j)).l); return t; });
+  const Lf = new Map(), Sg = new Map();       // date -> PSAs with a Lightning forecast / a start surge
+  for (const r of scored) if (+r.lead_day === lead && trigOf(r) === "L" && psas.includes(r.psa)) (Lf.get(r.valid_date) || Lf.set(r.valid_date, []).get(r.valid_date)).push(r.psa);
+  for (const k of LSURGE.keys()) { const [p, d] = k.split("|"); if (psas.includes(p) && d >= from && d <= to) (Sg.get(d) || Sg.set(d, []).get(d)).push(p); }
+  // one PSA: its own average and cutoff on lightning days
+  let avg = null, need = null, needs = null, usedTxt = "";
+  if (onePsa) {
+    const ts = run.filter(t => t > 0), fb = nearestRank(ts, q);
+    needs = dates.map(d => lightningNeed(psaSel, d, fb));
+    need = needs[needs.length - 1];
+    const b = lbaseFor(psaSel, +dates[dates.length - 1].slice(0, 4));
+    avg = b && +b.window_days === win ? +b.avg_window_total : (ts.length ? ts.reduce((a, c) => a + c, 0) / ts.length : 0);
+    const yrs = [...new Set(dates.map(d => +d.slice(0, 4)))].map(y => { const r = lbaseFor(psaSel, y); return r ? `${y}: ${r["p" + q]} (from ${r.years_used})` : ""; }).filter(Boolean);
+    usedTxt = yrs.join("; ");
+  }
+  const bw = Math.max(3, Math.min(14, Math.floor(900 / dates.length))), padL = 40, padR = 12, padT = 26, ph = 170, rowH = 16;
+  const W = padL + dates.length * bw + padR, H = padT + ph + 30 + rowH * 2 + 26;
+  const top = Math.max(4, ...run, ...(needs || [0])) * 1.1, y = v => padT + ph - v / top * ph;
+  const step = top > 60 ? 20 : top > 30 ? 10 : top > 12 ? 5 : top > 6 ? 2 : 1;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;height:${H}px;max-width:none" role="img" aria-label="Daily new lightning starts and ${win}-day running total">`;
+  for (let v = 0; v <= top; v += step) svg += `<line class="${v ? "grid" : "base"}" x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${padL - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  svg += `<text class="ax" x="0" y="12">New lightning starts</text>`;
+  dates.forEach((d, i) => {
+    const x = padL + i * bw;
+    if (i === 0 || d.endsWith("-01")) svg += `<text class="ax" x="${x}" y="${padT + ph + 16}" style="font-size:11px">${new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })}${(i === 0 || d.endsWith("-01-01")) && dates.length > 370 ? " " + d.slice(0, 4) : ""}</text>`;
+    if (daily[i]) svg += `<rect x="${x + 0.5}" y="${y(daily[i])}" width="${Math.max(1, bw - 1)}" height="${padT + ph - y(daily[i])}" fill="var(--s1)" opacity=".8"/>`;
+  });
+  svg += `<polyline fill="none" stroke="var(--s2)" stroke-width="2" points="${run.map((v, i) => `${padL + i * bw + bw / 2},${y(v)}`).join(" ")}"/>`;
+  svg += `<polyline fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="2 3" opacity=".85" points="${run.map((v, i) => `${padL + i * bw + bw / 2},${y(v / win)}`).join(" ")}"/>`;
+  if (onePsa) svg += `<polyline fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="7 4" points="${needs.map((v, i) => `${padL + i * bw},${y(v)} ${padL + (i + 1) * bw},${y(v)}`).join(" ")}"/>`;
+  const r1 = padT + ph + 30, r2 = r1 + rowH;
+  svg += `<text class="ax" x="0" y="${r1 + 11}" style="font-size:10px">L fcst</text><text class="ax" x="0" y="${r2 + 11}" style="font-size:10px">High day</text>`;
+  dates.forEach((d, i) => {
+    const x = padL + i * bw, lf = Lf.get(d), sg = Sg.get(d);
+    if (lf) svg += `<rect x="${x + 0.5}" y="${r1 + 2}" width="${Math.max(2, bw - 1)}" height="${rowH - 5}" rx="1" fill="var(--red)"/>`;
+    if (sg) svg += `<rect x="${x + 0.5}" y="${r2 + 2}" width="${Math.max(2, bw - 1)}" height="${rowH - 5}" rx="1" fill="var(--s2)"/>`;
+    svg += `<rect class="ld hit" data-d="${d}" x="${x}" y="${padT}" width="${bw}" height="${H - padT}"/>`;
+  });
+  svg += `</svg>`;
+  LT_TIP = d => { const i = dates.indexOf(d), t = day(d), lf = Lf.get(d) || [], sg = Sg.get(d) || [];
+    return `<b>${fmtDay(d)}</b><br>New lightning starts: <b>${t.l}</b> (of ${t.n} new starts)<br>${win}-day running total: <b>${run[i]}</b>${onePsa ? ` (a high lightning day needs ${needs[i]})` : ""}<br>${win}-day running average: <b>${(run[i] / win).toFixed(1)}</b> a day` +
+      (lf.length ? `<br>Lightning forecast (Day ${lead}): ${lf.length > 6 ? lf.length + " PSAs" : lf.join(", ")}` : "") +
+      (sg.length ? `<br>High lightning day: ${sg.length > 6 ? sg.length + " PSAs" : sg.join(", ")}` : ""); };
+  // how Lightning forecasts lined up
+  let n = 0, bySurge = 0, byFire = 0, either = 0;
+  for (const [d, ps] of Lf) for (const p of ps) { const k = p + "|" + d, sgk = LSURGE.has(k), fk = fireObs.has(k); n++; if (sgk) bySurge++; if (fk) byFire++; if (sgk || fk) either++; }
+  const lfSet = new Set([...Lf].flatMap(([d, ps]) => ps.map(p => p + "|" + d)));
+  const surgeN = [...Sg].reduce((a, [, ps]) => a + ps.length, 0), surgeMissed = [...Sg].reduce((a, [d, ps]) => a + ps.filter(p => !lfSet.has(p + "|" + d)).length, 0);
+  const totL = daily.reduce((a, c) => a + c, 0), ldays = daily.filter(v => v > 0).length;
+  const P = x => isFinite(x) ? Math.round(x * 100) + "%" : "–";
+  return `<div class="card"><h2>Lightning starts and Lightning forecasts</h2>
+    <p class="note">${onePsa ? psaSel : isG ? esc(gName(selG)) : NATIONAL() ? "All GACCs" : "All PSAs"}. Bars are new lightning-caused starts each day (NIFC); the line is the ${win}-day running total (that day plus the ${win - 1} before it). A Lightning day is judged on the ${win} days starting on the forecast day, so a high-lightning-day mark sits ${win - 1} days before the line peaks for it.
+The dotted curve is the ${win}-day running average (the running total divided by ${win}).
+      ${onePsa ? `The dashed line is what this PSA needs for a <b>high lightning day</b>: a ${win}-day total at its ${q}th percentile (the top ${100 - q}% of its lightning days) and at least ${lrule(g0).min}, set once per fire season from the seasons before it${usedTxt ? ` (${usedTxt})` : ""}; its average ${win}-day total on lightning days is ${avg.toFixed(1)}.` : "A high lightning day is when a PSA's " + win + "-day total of new lightning starts is in the top " + (100 - q) + "% of its own lightning days and at least " + lrule(g0).min + ". Open one PSA to see the number it needs."}
+      Below the chart: days with a Day ${lead} Lightning forecast, and high lightning days.</p>
+    <div class="keyrow" style="margin-top:8px"><span><i class="kev" style="background:var(--s1);opacity:.8"></i>Daily lightning starts</span><span><i class="kgline"></i>${win}-day running total</span>
+<span><i class="kdot"></i>${win}-day running average</span>
+      ${onePsa ? `<span><i class="kdash"></i>Needed for a high lightning day (${q}th percentile)</span>` : ""}
+      <span><i class="kev" style="background:var(--red);opacity:1"></i>Lightning forecast</span><span><i class="kev" style="background:var(--s2);opacity:1"></i>High lightning day</span></div>
+    <div class="scroll" style="margin-top:8px"><div class="chartwrap calwrap" id="ltChart" style="width:max-content">${svg}<div class="tip" id="ltTip"></div></div></div>
+    ${lightningMap(from, to, lead, Lf)}
+    <div class="scroll" style="margin-top:12px"><table class="num">
+      <tr><th>Lightning (Day ${lead})</th><th>${onePsa ? "Days" : "PSA forecasts"}</th><th>Share</th></tr>
+      <tr><td>Lightning forecasts</td><td>${n}</td><td></td></tr>
+      <tr><td>&hellip; that were high lightning days</td><td>${bySurge}</td><td>${P(bySurge / n)}</td></tr>
+      <tr><td>&hellip; followed by significant fire growth</td><td>${byFire}</td><td>${P(byFire / n)}</td></tr>
+      <tr><td>&hellip; either (counts as verified)</td><td><b>${either}</b></td><td><b>${P(either / n)}</b></td></tr>
+      <tr><td>High lightning ${onePsa ? "days" : "PSA-days"} with no Lightning forecast</td><td>${surgeMissed}</td><td>${P(surgeMissed / surgeN)} of ${surgeN} high lightning days</td></tr>
+      <tr class="total"><td>New lightning starts in this range</td><td>${totL}</td><td>${ldays} days with any</td></tr>
+    </table></div>
+    <p class="note" style="margin-top:6px">Fire growth and high lightning days are shown separately so the two ways Lightning verifies can be compared.</p></div>`;
+}
+
+let LTMAP_TIP = {};
+function lightningMap(from, to, lead, Lf) {
+  const M = mapProject(); if (!M) return "";
+  const today = todayMT(), per = {};
+  for (const r of STARTS) {
+    if (r.date < from || r.date > to || r.date >= today) continue;
+    const p = r.psa.toUpperCase(), o = per[p] ||= { l: 0, days: 0, surge: 0, lf: 0, lfv: 0 };
+    const l = +r.lightning || 0; o.l += l; if (l) o.days++;
+  }
+  for (const k of LSURGE.keys()) { const [p, d] = k.split("|"); if (d >= from && d <= to && per[p]) per[p].surge++; }
+  for (const [d, ps] of Lf) for (const p of ps) { const o = per[p] ||= { l: 0, days: 0, surge: 0, lf: 0, lfv: 0 }; o.lf++; if (LSURGE.has(p + "|" + d)) o.lfv++; }
+  const vals = Object.values(per).map(o => o.l).filter(v => v > 0).sort((a, b) => a - b);
+  if (!vals.length) return "";
+  const cut = [0.2, 0.4, 0.6, 0.8].map(q => vals[Math.min(vals.length - 1, Math.floor(q * vals.length))]);
+  const bin = v => v <= 0 ? -1 : cut.filter(c => v > c).length;
+  const TL = mapTiles(M), nat = M.shapes.length > 40;
+  let svg = `<svg viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="New lightning starts by PSA"><g aria-hidden="true">${TL.base}</g>`;
+  LTMAP_TIP = {};
+  for (const sh of M.shapes) {
+    const o = per[sh.psa], b = o ? bin(o.l) : -1;
+    svg += `<g class="psa" tabindex="0" data-psa="${sh.psa}"><path d="${sh.d}" fill="${b < 0 ? "transparent" : SEQ[b]}" fill-rule="evenodd" class="${o ? "" : "nodata"}"/></g>`;
+    LTMAP_TIP[sh.psa] = o ? `<b>${sh.psa}</b><br>New lightning starts: <b>${o.l}</b> on ${o.days} day${o.days === 1 ? "" : "s"}<br>High lightning days: <b>${o.surge}</b>` +
+      (o.lf ? `<br>Day ${lead} Lightning forecasts: ${o.lf}, on high lightning days: ${o.lfv}` : "") : `<b>${sh.psa}</b><br>No starts counted`;
+  }
+  svg += `<g aria-hidden="true" opacity=".9">${TL.labels}</g>`;
+  for (const sh of M.shapes) {
+    const o = per[sh.psa]; if (!o) continue;
+    const [cx, cy] = sh.c, dark = bin(o.l) >= 3, ink = dark ? "#fff" : "#1f2420";
+    if (nat) { if (sh.area > 260 && o.l) svg += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" pointer-events="none" fill="${ink}" style="font:700 ${sh.area > 1200 ? 11 : 8.5}px 'IBM Plex Mono',monospace">${o.l}</text>`; continue; }
+    const small = sh.area < 900;
+    svg += `<g pointer-events="none"><text x="${cx}" y="${cy - 5}" text-anchor="middle" fill="${ink}" style="font:600 ${small ? 9 : 11}px 'IBM Plex Mono',monospace">${sh.psa}</text>` +
+      `<text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="${ink}" style="font:700 ${small ? 10 : 13}px 'IBM Plex Mono',monospace">${o.l}</text>` +
+      (o.surge ? `<text x="${cx}" y="${cy + 23}" text-anchor="middle" fill="${ink}" style="font:600 9px 'IBM Plex Sans',sans-serif">${o.surge} high day${o.surge === 1 ? "" : "s"}</text>` : "") + `</g>`;
+  }
+  svg += `</svg>`;
+  const lbl = i => i === 0 ? `1–${cut[0]}` : i === 4 ? `over ${cut[3]}` : `${cut[i - 1] + 1}–${cut[i]}`;
+  return `<h3 style="margin-top:16px">New lightning starts by PSA</h3>
+    <p class="note">Total new lightning-caused starts in each PSA for the dates above, with the number of high lightning days. Hover for details; click a PSA to open it.</p>
+    <div class="mapwrap ${nat ? "nat" : ""}" id="ltMap" style="margin-top:8px;max-width:760px">${svg}<div class="tip" id="ltMapTip"></div></div>
+    <div class="mapattr ${nat ? "nat" : ""}">Map tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors</div>
+    <div class="legend">${SEQ.map((c, i) => `<span><i class="sw" style="background:${c}"></i>${lbl(i)}</span>`).join("")}<span><i class="sw" style="background:transparent;border:1px dashed var(--line)"></i>none or not counted</span></div>`;
+}
+
 // ------------------------------------------------------------------ new fire starts (NIFC, counted nightly per PSA per day)
 let STARTS = [], startsMap = new Map();
 function setStarts(rows) {
@@ -2241,25 +2384,37 @@ const startsOf = (psa, d) => startsMap.get(psa + "|" + d) || null;     // null =
 // Lightning (Ignition Trigger) days: the running total of new lightning starts in a PSA over a window (the day plus the
 // next days, so holdover fires count) is at least the GACC's set percentage above that PSA's average for lightning days.
 let LBASE = new Map(), LSURGE = new Map();
-const lrule = g => { const c = CFGS[g] || {}; return { win: +c.lightning_window_days || 3, q: +c.lightning_percentile || 80 }; };
+const lrule = g => { const c = CFGS[g] || {}; return { win: +c.lightning_window_days || 3, q: +c.lightning_percentile || 85, min: +(c.lightning_min_starts ?? 3) || 1 }; };
 const nearestRank = (v, q) => { const s = v.slice().sort((a, b) => a - b); return s.length ? s[Math.max(0, Math.min(s.length - 1, Math.round(q / 100 * s.length + 0.5) - 1))] : 0; };
+// the season's yardstick for a PSA: that year's row, else the nearest earlier one; null = not available
+function lbaseFor(p, year) {
+  const m = LBASE.get(p); if (!m) return null;
+  if (m.has(year)) return m.get(year);
+  const ys = [...m.keys()].filter(y => y <= year).sort((a, b) => b - a);
+  return ys.length ? m.get(ys[0]) : null;
+}
+function lightningNeed(p, d, fallback) {
+  const { win, q, min } = lrule(gaccOf(p)), b = lbaseFor(p, +d.slice(0, 4));
+  const v = b && b["p" + q] !== "" && b["p" + q] != null && +b.window_days === win ? +b["p" + q] : fallback;
+  return Math.max(min, 1, v);        // never fewer than the GACC's minimum, so one or two lightning fires don't count where lightning is rare
+}
 function lightningDays() {
   LSURGE = new Map();
   const out = [], byPsa = new Map();
   for (const r of STARTS) { const p = r.psa.toUpperCase(); if (!byPsa.has(p)) byPsa.set(p, []); byPsa.get(p).push(r.date); }
   for (const [p, dates] of byPsa) {
-    const { win, q } = lrule(gaccOf(p)), b = LBASE.get(p);
+    const { win, q } = lrule(gaccOf(p));
     const tot = d => { let t = 0; for (let i = 0; i < win; i++) { const s = startsOf(p, addDays(d, i)); if (s) t += s.l; } return t; };
-    // the PSA's own percentile of lightning-day totals, from every year on record (or from the loaded days if missing)
-    let need = b && b["p" + q] !== "" && b["p" + q] != null && +b.window_days === win ? +b["p" + q] : null;
-    if (need == null) need = nearestRank(dates.map(tot).filter(t => t > 0), q);
-    need = Math.max(1, need);
+    let fb = null;   // only when the yearly cutoffs file is missing: use the loaded days
     for (const d of dates) {
       const t = tot(d);
+      if (!t) continue;
+      if (fb == null && !lbaseFor(p, +d.slice(0, 4))) fb = nearestRank(dates.map(tot).filter(x => x > 0), q);
+      const need = lightningNeed(p, d, fb ?? 1), b = lbaseFor(p, +d.slice(0, 4));
       if (t >= need) {
         LSURGE.set(p + "|" + d, t);
         out.push({ date: d, psa: p, trigger: "L",
-                   notes: `auto: ${t} new lightning starts in ${win} days (needs ${need}: the PSA's ${q}th percentile of lightning days)` });
+                   notes: `auto: ${t} new lightning starts in ${win} days (needs ${need}: the PSA's ${q}th percentile of lightning days${b && b.years_used ? ", " + b.years_used : ""}, at least ${lrule(gaccOf(p)).min})` });
       }
     }
   }
@@ -2755,7 +2910,7 @@ function svgLine(xlabels, vals, opts) {
   return s + `</svg>`;
 }
 
-let AN_VAR = "erc";
+let AN_VAR = "erc", AN_MONTH = "", AN_CALG = "";
 function renderAnalysis() {
   const D = vizCtx("an"), lead = D.o.lead, out = $("anBody");
   $("anAcresCtl").style.display = D.o.obsDef === "wx" ? "none" : "";
@@ -2797,26 +2952,41 @@ function renderAnalysis() {
     : `<div class="empty">No ${BINS.phrase} data yet for these days.${vsel === "erc" ? " ERC is collected by the nightly weather check from now on." : ""}</div>`}
     ${vsel === "rh" || vsel === "gust" ? `<p class="note">When verifying against High Risk weather, RH and wind are part of the event definition, so expect a strong relationship; verifying against fires is the more independent test.</p>` : ""}</div>`;
 
-  // ---- 2. calendar heat map
-  const dates = [...new Set(rows.map(r => r.valid_date))].sort();
-  const allDates = []; if (dates.length) for (let d = dates[0]; d <= dates[dates.length - 1]; d = addDays(d, 1)) allDates.push(d);
+  // ---- 2. calendar heat map: one month at a time (and one GACC at a time on National) so the boxes stay readable
+  const months = [...new Set(rows.map(r => r.valid_date.slice(0, 7)))].sort();
+  const busy = (list, keyFn) => { const c = new Map(); for (const r of list) if (r._out && r._out !== "Correct quiet") c.set(keyFn(r), (c.get(keyFn(r)) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0]?.[0]; };
+  if (!months.includes(AN_MONTH)) AN_MONTH = busy(rows, r => r.valid_date.slice(0, 7)) || months[months.length - 1] || "";
+  const mRows = rows.filter(r => r.valid_date.startsWith(AN_MONTH));
+  const calG = NATIONAL() ? [...new Set(PSAS.map(gaccOf))].filter(g => mRows.some(r => gaccOf(r.psa) === g)).sort() : [];
+  if (NATIONAL() && !calG.includes(AN_CALG)) AN_CALG = busy(mRows, r => gaccOf(r.psa)) || calG[0] || "";
+  const calPsas = PSAS.filter(p => !NATIONAL() || gaccOf(p) === AN_CALG);
+  const allDates = []; if (AN_MONTH) for (let d = AN_MONTH + "-01"; d.startsWith(AN_MONTH); d = addDays(d, 1)) allDates.push(d);
   const om = new Map(rows.map(r => [r.psa + "|" + r.valid_date, r]));
-  const cw = 15, chh = 18, lw = 46, top = 30, W = lw + allDates.length * cw + 4, H = top + PSAS.length * chh + 4;
-  let cal = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Outcome calendar by PSA">`;
-  allDates.forEach((d, i) => { if (i === 0 || d.endsWith("-01")) cal += `<text class="ax" x="${lw + i * cw}" y="12" style="font-size:11px">${new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}</text>`;
-    if (new Date(d + "T12:00:00Z").getUTCDay() === 1) cal += `<text class="ax" x="${lw + i * cw + cw / 2}" y="${top - 5}" text-anchor="middle" style="font-size:9px">${+d.slice(8)}</text>`; });
-  PSAS.forEach((p, pi) => {
-    cal += `<text class="ax" x="0" y="${top + pi * chh + 13}" style="font:11px 'IBM Plex Mono',monospace">${p}</text>`;
+  const cw = 26, chh = 24, lw = 58, top = 34, W = lw + allDates.length * cw + 4, H = top + calPsas.length * chh + 4;
+  let cal = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;height:${H}px;max-width:none" role="img" aria-label="Outcome calendar by PSA for ${AN_MONTH}">`;
+  allDates.forEach((d, i) => {
+    const wd = new Date(d + "T12:00:00Z").getUTCDay();
+    cal += `<text class="ax" x="${lw + i * cw + (cw - 3) / 2}" y="13" text-anchor="middle" style="font-size:10px">${"SMTWTFS"[wd]}</text>`;
+    cal += `<text class="ax" x="${lw + i * cw + (cw - 3) / 2}" y="${top - 7}" text-anchor="middle" style="font-size:11px;${wd === 0 || wd === 6 ? "" : "font-weight:600"}">${+d.slice(8)}</text>`;
+  });
+  calPsas.forEach((p, pi) => {
+    cal += `<text class="ax" x="0" y="${top + pi * chh + 16}" style="font:12px 'IBM Plex Mono',monospace">${p}</text>`;
     allDates.forEach((d, di) => {
       const r = om.get(p + "|" + d), o = r && r._out, x = lw + di * cw, y = top + pi * chh;
-      cal += o ? `<g class="cc" tabindex="-1" data-k="${p}|${d}"><rect x="${x}" y="${y}" width="${cw - 2}" height="${chh - 2}" rx="2" fill="${OUTC[o]}"/>${OUTL[o] ? `<text x="${x + (cw - 2) / 2}" y="${y + 12}" text-anchor="middle" fill="#fff" style="font:700 9px 'IBM Plex Mono',monospace" pointer-events="none">${OUTL[o]}</text>` : ""}</g>`
-               : `<rect x="${x + 0.5}" y="${y + 0.5}" width="${cw - 3}" height="${chh - 3}" rx="2" fill="none" stroke="var(--line)"/>`;
+      cal += o ? `<g class="cc" tabindex="-1" data-k="${p}|${d}"><rect x="${x}" y="${y}" width="${cw - 3}" height="${chh - 3}" rx="3" fill="${OUTC[o]}"/>${OUTL[o] ? `<text x="${x + (cw - 3) / 2}" y="${y + 15}" text-anchor="middle" fill="#fff" style="font:700 11px 'IBM Plex Mono',monospace" pointer-events="none">${OUTL[o]}</text>` : ""}</g>`
+               : `<rect x="${x + 0.5}" y="${y + 0.5}" width="${cw - 4}" height="${chh - 4}" rx="3" fill="none" stroke="var(--line)"/>`;
     });
   });
   cal += `</svg>`;
+  const mName = m => new Date(m + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const mCount = m => rows.filter(r => r.valid_date.startsWith(m) && r._out && r._out !== "Correct quiet").length;
   h += `<div class="card"><h2>Calendar: outcome by PSA and day</h2>
-    <p class="note">Day ${lead} forecasts. Look for runs of the same color: clusters of misses or false alarms point to a pattern or a criteria problem.</p>
-    <div class="legend" style="margin:8px 0">${Object.keys(OUTC).map(k => `<span><i class="sw" style="background:${OUTC[k]};color:#fff">${OUTL[k]}</i>${k}</span>`).join("")}<span><i class="sw" style="border:1px solid var(--line)"></i>Not verified</span></div>
+    <p class="note">Day ${lead} forecasts, one month at a time. Look for runs of the same color: clusters of misses or false alarms point to a pattern or a criteria problem. Hover a box for details.</p>
+    <div class="row" style="margin-top:10px">
+      <div class="ctl"><label for="anMonth">Month</label><select id="anMonth">${months.map(m => `<option value="${m}" ${m === AN_MONTH ? "selected" : ""}>${mName(m)}${mCount(m) ? ` (${mCount(m)} hits/misses/false alarms)` : ""}</option>`).join("")}</select></div>
+      ${NATIONAL() ? `<div class="ctl"><label for="anCalG">GACC</label><select id="anCalG">${calG.map(g => `<option value="${g}" ${g === AN_CALG ? "selected" : ""}>${esc(gName(g))}</option>`).join("")}</select></div>` : ""}
+    </div>
+    <div class="legend" style="margin:10px 0 8px">${Object.keys(OUTC).map(k => `<span><i class="sw" style="background:${OUTC[k]};color:#fff">${OUTL[k]}</i>${k}</span>`).join("")}<span><i class="sw" style="border:1px solid var(--line);background:transparent"></i>Not verified</span></div>
     <div class="scroll"><div class="chartwrap calwrap" id="anCal" style="width:max-content">${cal}<div class="tip" id="anCalTip"></div></div></div></div>`;
 
   // ---- 3. forecast consistency
@@ -2859,6 +3029,8 @@ function renderAnalysis() {
 
   out.innerHTML = h;
   $("anVar").oninput = () => { AN_VAR = $("anVar").value; renderAnalysis(); };
+  $("anMonth").oninput = () => { AN_MONTH = $("anMonth").value; renderAnalysis(); };
+  if ($("anCalG")) $("anCalG").oninput = () => { AN_CALG = $("anCalG").value; renderAnalysis(); };
   if ($("anRel")) bindTips($("anRel"), $("anRelTip"), ".col", el => { const b = bins[+el.dataset.i];
     return `<b>${BINS.label}: ${BINS.names[+el.dataset.i]}</b><br>${b.n} PSA forecasts<br>${esc(D.evWord)}: <b>${b.e}</b> (${pctS(b.e / b.n)})<br>Forecast yes: <b>${b.y}</b> (${pctS(b.y / b.n)})`; });
   bindTips($("anCal"), $("anCalTip"), ".cc", el => { const [p, d] = el.dataset.k.split("|"), r = om.get(el.dataset.k), ob = obsMap.get(el.dataset.k);
@@ -3148,7 +3320,8 @@ async function loadGacc(g) {
   OBS = per.flatMap(x => x.ob); setStarts(per.flatMap(x => x.st)); setNotes(per.flatMap(x => x.rv)); CONF = per.flatMap(x => x.cf).filter(x => x.date && x.psa && x.trigger && !/^exclude/i.test(x.notes || ""));
   CFGS = Object.fromEntries(per.filter(x => x.cfg).map(x => [x.c, x.cfg]));
   // Lightning days now come from the 3-day lightning-start rule below, not the older one-day automatic rows
-  LBASE = new Map(per.flatMap(x => x.lb || []).map(r => [r.psa.toUpperCase(), r]));
+  LBASE = new Map();          // PSA -> year -> that season's cutoffs (set from the seasons before it)
+  for (const r of per.flatMap(x => x.lb || [])) { const p = r.psa.toUpperCase(); if (!LBASE.has(p)) LBASE.set(p, new Map()); LBASE.get(p).set(+r.year || 0, r); }
   const EXCL = new Set(per.flatMap(x => [...x.ex]));
   CONF = CONF.filter(x => !((x.trigger || "").toUpperCase() === "L" && /^auto:/i.test(x.notes || "")));
   CONF.push(...lightningDays().filter(r => !EXCL.has(`${r.date}|${r.psa}|L`)));

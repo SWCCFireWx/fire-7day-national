@@ -43,6 +43,7 @@ import update_fires as uf  # noqa: E402
 import verify_weather as vw  # noqa: E402
 
 FIRST_YEAR = 2023      # PSA boundaries changed before 2023, so earlier forecasts aren't comparable
+LIGHTNING_BASE_FIRST = 2020   # lightning starts only, counted in today's PSAs, to set the high-lightning-day cutoffs
 INDEX = os.path.join(vw.DATA, "history.json")
 AUTO_COLS = ["date", "psa", "trigger", "notes"]
 FC_COLS = ["issue_date", "lead_day", "psa", "dryness_code", "trigger"]
@@ -128,6 +129,50 @@ def nifc_month(start, end):
     return None
 
 
+def baseline_lightning_starts(psas, idx, codes):
+    """Lightning starts for 2020-2022, counted in today's PSA boundaries, used only to set each PSA's
+    high-lightning-day cutoffs (no forecasts or verification for those years).
+    Writes data/<GACC>/history/lightning_base_<YEAR>.csv (date, psa, lightning)."""
+    locate = vw.make_locator(psas)
+    done = set(idx.get("lightning_base_done") or [])
+    for y in range(LIGHTNING_BASE_FIRST, FIRST_YEAR):
+        if y in done:
+            continue
+        feats, m = [], date(y, 1, 1)
+        while m.year == y:
+            nm = date(m.year + (m.month == 12), m.month % 12 + 1, 1)
+            got = nifc_month(m, nm)
+            if got is None:
+                print(f"Lightning starts {y} (for cutoffs): NIFC didn't answer for {m:%B}; will try again next run")
+                return
+            feats += got
+            m = nm
+        if not feats:
+            print(f"Lightning starts {y} (for cutoffs): NIFC returned nothing; will try again next run")
+            return
+        starts = [x for x in uf.start_list(feats, locate) if x[2] == "lightning"]
+        for g in codes:
+            cfg = gaccs.load_config(g)
+            tz = ZoneInfo(cfg.get("timezone", "America/Denver"))
+            g_psas = sorted(p for p in psas if gaccs.gacc_of(p) == g)
+            if not g_psas:
+                continue
+            counts = defaultdict(int)
+            for psa, ms, grp in starts:
+                if gaccs.gacc_of(psa) == g:
+                    counts[(datetime.fromtimestamp(ms / 1000, tz=timezone.utc).astimezone(tz).date().isoformat(), psa)] += 1
+            rows, d = [], date(y, 1, 1)
+            while d.year == y:                         # every day, so quiet days count as zero
+                for p in g_psas:
+                    rows.append({"date": d.isoformat(), "psa": p, "lightning": counts.get((d.isoformat(), p), 0)})
+                d += timedelta(days=1)
+            vw.write_csv(os.path.join(hdir(g), f"lightning_base_{y}.csv"), rows, ["date", "psa", "lightning"])
+        print(f"Lightning starts {y} (for cutoffs): {len(starts)} lightning-caused starts in a PSA")
+        done.add(y)
+        idx["lightning_base_done"] = sorted(done)
+        save_index(idx, codes)
+
+
 def backfill_starts(psas, idx, codes, only=None):
     """Whole calendar years at a time, up to the first day the nightly run counted."""
     locate = vw.make_locator(psas)
@@ -206,7 +251,7 @@ def backfill_starts(psas, idx, codes, only=None):
 
 # ------------------------------------------------------------------ lightning-start baseline per PSA
 PCTS = (70, 75, 80, 85, 90, 95)
-BASE_COLS = ["psa", "avg_window_total", "lightning_days", "window_days", "first_date", "last_date"] + [f"p{q}" for q in PCTS]
+BASE_COLS = ["year", "psa", "avg_window_total", "lightning_days", "years_used", "window_days"] + [f"p{q}" for q in PCTS]
 
 
 def percentile(vals, q):
@@ -216,16 +261,20 @@ def percentile(vals, q):
 
 
 def lightning_baseline(codes):
-    """Each PSA's average number of new lightning starts over a running window (the day plus the next days),
-    taken over 'lightning days' (windows with at least one lightning start), plus percentiles of those totals.
-    The website marks a Lightning day verified when that window's total reaches the GACC's chosen percentile
-    (80th by default: the top 20% of the PSA's lightning days).
-    Writes data/<GACC>/history/lightning_baseline.csv from every past year plus the nightly counts."""
+    """Each PSA's cutoffs for a 'high lightning day', set once per fire season from the seasons before it.
+
+    For every PSA and day: the running total of new lightning starts over the window (the day plus the next days).
+    'Lightning days' are windows with at least one start. For season Y, the average and percentiles come from the
+    lightning days of every earlier year on record (2023 .. Y-1), so a season's yardstick is fixed before it starts
+    and each new season makes the next one's slightly more accurate. The first year on record has no earlier
+    seasons, so it uses its own days. The row for next year is written too, so it's ready on January 1.
+    Writes data/<GACC>/history/lightning_baseline.csv (one row per year and PSA)."""
+    next_year = date.today().year + 1
     for g in codes:
         cfg = gaccs.load_config(g)
         win = int(cfg.get("lightning_window_days") or 3)
         h = os.path.join(gaccs.gacc_dir(g), "history")
-        files = [os.path.join(h, f) for f in sorted(os.listdir(h)) if f.startswith("starts_")] if os.path.isdir(h) else []
+        files = [os.path.join(h, f) for f in sorted(os.listdir(h)) if f.startswith(("starts_", "lightning_base_"))] if os.path.isdir(h) else []
         files.append(os.path.join(gaccs.gacc_dir(g), "starts.csv"))
         per = defaultdict(dict)
         for f in files:
@@ -236,16 +285,21 @@ def lightning_baseline(codes):
                     pass
         rows = []
         for psa, days in sorted(per.items()):
-            tots = []
+            by_year = defaultdict(list)                # year -> window totals on lightning days
             for ds in days:
                 d0 = date.fromisoformat(ds)
                 t = sum(days.get((d0 + timedelta(days=i)).isoformat(), 0) for i in range(win))
                 if t > 0:
-                    tots.append(t)
-            if days:
-                rows.append({"psa": psa, "avg_window_total": round(sum(tots) / len(tots), 2) if tots else 0,
-                             "lightning_days": len(tots), "window_days": win, "first_date": min(days), "last_date": max(days),
-                             **{f"p{q}": (percentile(tots, q) if tots else "") for q in PCTS}})
+                    by_year[d0.year].append(t)
+            if not days:
+                continue
+            first = int(min(days)[:4])
+            for y in range(first, next_year + 1):
+                used = [yy for yy in sorted(by_year) if yy < y] or ([y] if y == first else [])
+                tots = [t for yy in used for t in by_year[yy]]
+                rows.append({"year": y, "psa": psa, "avg_window_total": round(sum(tots) / len(tots), 2) if tots else 0,
+                             "lightning_days": len(tots), "years_used": f"{used[0]}-{used[-1]}" if used else "",
+                             "window_days": win, **{f"p{q}": (percentile(tots, q) if tots else "") for q in PCTS}})
         if rows:
             os.makedirs(h, exist_ok=True)
             vw.write_csv(os.path.join(h, "lightning_baseline.csv"), rows, BASE_COLS)
@@ -508,6 +562,7 @@ def main():
     if not args.skip_starts:
         try:
             backfill_starts(psas, idx, codes, only)
+            baseline_lightning_starts(psas, idx, codes)
         except Exception as e:
             print(f"Fire starts not backfilled this run: {e}")
     try:
