@@ -228,24 +228,23 @@ def asos_week(d0, d1, tz, ids):
             ("year2", e.year), ("month2", e.month), ("day2", e.day), ("hour2", e.hour), ("minute2", 0),
             ("tz", "Etc/UTC"), ("format", "onlycomma"), ("latlon", "no"), ("elev", "no"), ("missing", "empty"),
             ("trace", "empty"), ("direct", "no"), ("report_type", 3), ("report_type", 4)]
-        return vw.http(f"{vw.IEM}/cgi-bin/request/asos.py?" + urllib.parse.urlencode(q), retries=4, timeout=300)
+        return vw.iem_get(f"{vw.IEM}/cgi-bin/request/asos.py?" + urllib.parse.urlencode(q))
 
     per = defaultdict(lambda: defaultdict(dict))
-    with ThreadPoolExecutor(2) as ex:
-        for text in ex.map(chunk, [sids[i:i + 40] for i in range(0, len(sids), 40)]):
-            for row in csv.DictReader(io.StringIO(text)):
-                try:
-                    t = datetime.strptime(row["valid"], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).astimezone(tz)
-                except (KeyError, ValueError):
-                    continue
-                tmp, rh = vw.num(row.get("tmpf")), vw.num(row.get("relh"))
-                ws, g = vw.num(row.get("sknt")), vw.num(row.get("gust"))
-                ws = None if ws is None else round(ws * vw.KT_TO_MPH, 1)
-                g = None if g is None else round(g * vw.KT_TO_MPH, 1)
-                h = per[t.date().isoformat()]["ASOS-" + row.get("station", "")].setdefault(t.hour, [t.hour, None, None, None, None])
-                for i, v, f in ((1, tmp, max), (2, rh, min), (3, ws, max), (4, g, max)):
-                    if v is not None:
-                        h[i] = v if h[i] is None else f(h[i], v)
+    for text in map(chunk, [sids[i:i + 100] for i in range(0, len(sids), 100)]):   # one at a time: IEM limits requests per IP
+        for row in csv.DictReader(io.StringIO(text)):
+            try:
+                t = datetime.strptime(row["valid"], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).astimezone(tz)
+            except (KeyError, ValueError):
+                continue
+            tmp, rh = vw.num(row.get("tmpf")), vw.num(row.get("relh"))
+            ws, g = vw.num(row.get("sknt")), vw.num(row.get("gust"))
+            ws = None if ws is None else round(ws * vw.KT_TO_MPH, 1)
+            g = None if g is None else round(g * vw.KT_TO_MPH, 1)
+            h = per[t.date().isoformat()]["ASOS-" + row.get("station", "")].setdefault(t.hour, [t.hour, None, None, None, None])
+            for i, v, f in ((1, tmp, max), (2, rh, min), (3, ws, max), (4, g, max)):
+                if v is not None:
+                    h[i] = v if h[i] is None else f(h[i], v)
     return {d: {k: [v[x] for x in sorted(v)] for k, v in st.items()} for d, st in per.items()}
 
 
@@ -374,13 +373,27 @@ def backfill_weather(psas, idx, codes, deadline, only=None):
             d0, d1 = date.fromisoformat(min(days)), date.fromisoformat(max(days))
             t0 = time.time()
             try:
-                with ThreadPoolExecutor(3) as ex:
-                    f_raws = ex.submit(raws_week, d0, d1, tz, ids)
+                with ThreadPoolExecutor(2) as ex:
                     f_asos = ex.submit(asos_week, d0, d1, tz, asos_ids) if asos_ids else None
-                    f_nfdr = ex.submit(nfdr_week, d0, d1, ids, cfg.get("erc_fuel_model", "Y"))
-                    raws = f_raws.result()
-                    asos = f_asos.result() if f_asos else {}
-                    erc, bi = f_nfdr.result()
+                    try:
+                        raws = raws_week(d0, d1, tz, ids)
+                        erc, bi = nfdr_week(d0, d1, ids, cfg.get("erc_fuel_model", "Y"))
+                    except Exception as e:
+                        if d0 == d1:
+                            raise
+                        # FEMS may not like a week at once: fall back to one day at a time, like the nightly run
+                        print(f"{g} {d0}..{d1}: week request failed ({str(e)[:160]}); trying day by day")
+                        raws, erc, bi = {}, defaultdict(dict), defaultdict(dict)
+                        for ds in days:
+                            dd = date.fromisoformat(ds)
+                            raws.update(raws_week(dd, dd, tz, ids))
+                            e1, b1 = nfdr_week(dd, dd, ids, cfg.get("erc_fuel_model", "Y"))
+                            erc.update(e1); bi.update(b1)
+                    try:
+                        asos, asos_ok = (f_asos.result(), True) if f_asos else ({}, True)
+                    except Exception as e:           # ASOS/AWOS is extra: go on with RAWS, ERC and BI and note it
+                        print(f"{g} {d0}..{d1}: ASOS/AWOS unavailable ({str(e)[:160]})")
+                        asos, asos_ok = {}, False
             except Exception as e:
                 fails += 1
                 print(f"{g} {d0}..{d1}: {str(e)[:300]} (will try again next run)")
@@ -394,7 +407,7 @@ def backfill_weather(psas, idx, codes, deadline, only=None):
                 continue
             for ds in days:
                 saved = {"raws": raws.get(ds, {}), "asos": asos.get(ds, {}), "erc": erc.get(ds, {}), "bi": bi.get(ds, {}),
-                         "missing": [k for k, v in (("raws", raws.get(ds)), ("erc", erc.get(ds))) if not v]}
+                         "missing": [k for k, v in (("raws", raws.get(ds)), ("erc", erc.get(ds))) if not v] + ([] if asos_ok else ["asos"])}
                 rows, _ = vw.evaluate(g, cfg, date.fromisoformat(ds), saved, g_st, psas)
                 for r in rows:
                     r["checked_at_utc"] = r["checked_at_utc"] + " (backfill)"

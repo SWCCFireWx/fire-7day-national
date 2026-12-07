@@ -32,6 +32,7 @@ import json
 import math
 import os
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -76,6 +77,14 @@ def http(url, body=None, retries=3, timeout=120):
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
+            if e.code in (429, 503):      # busy or rate-limited (IEM limits requests per IP): wait and try again
+                try:
+                    wait = min(120, max(5, int(e.headers.get("Retry-After") or 0)))
+                except (TypeError, ValueError):
+                    wait = 0
+                last = e
+                time.sleep(wait or 20 * (i + 1))
+                continue
             if 400 <= e.code < 500:       # the request itself is wrong; retrying won't help
                 try:
                     detail = e.read().decode("utf-8", "replace")[:300]
@@ -283,19 +292,34 @@ def load_asos(psas):
     return read_csv(ASOS_LIST) if os.path.exists(ASOS_LIST) else []
 
 
+_iem_lock, _iem_last = threading.Lock(), [0.0]
+
+
+def iem_get(url):
+    """IEM asks for gentle use (it has a per-IP rate limit): one request at a time, 2 s apart, patient retries."""
+    with _iem_lock:
+        wait = _iem_last[0] + 2 - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            return http(url, retries=6, timeout=240)
+        finally:
+            _iem_last[0] = time.time()
+
+
 def fetch_asos_obs(d, tz, ids):
     """Hourly ASOS/AWOS values for the local day: one entry per local hour (max temp, min RH, max wind/gust in mph)."""
     s, e = local_day_utc(d, tz)
     e = e + timedelta(seconds=1)
     per = defaultdict(dict)                       # station -> hour -> [hr, t, rh, ws, g]
     sids = [i[5:] for i in ids]                   # strip "ASOS-"
-    for i in range(0, len(sids), 40):
-        q = [("station", x) for x in sids[i:i + 40]] + [("data", k) for k in ("tmpf", "relh", "sknt", "gust")] + [
+    for i in range(0, len(sids), 100):
+        q = [("station", x) for x in sids[i:i + 100]] + [("data", k) for k in ("tmpf", "relh", "sknt", "gust")] + [
             ("year1", s.year), ("month1", s.month), ("day1", s.day), ("hour1", s.hour), ("minute1", 0),
             ("year2", e.year), ("month2", e.month), ("day2", e.day), ("hour2", e.hour), ("minute2", 0),
             ("tz", "Etc/UTC"), ("format", "onlycomma"), ("latlon", "no"), ("elev", "no"), ("missing", "empty"),
             ("trace", "empty"), ("direct", "no"), ("report_type", 3), ("report_type", 4)]
-        text = http(f"{IEM}/cgi-bin/request/asos.py?" + urllib.parse.urlencode(q), retries=3, timeout=180)
+        text = iem_get(f"{IEM}/cgi-bin/request/asos.py?" + urllib.parse.urlencode(q))
         for row in csv.DictReader(io.StringIO(text)):
             try:
                 hr = datetime.strptime(row["valid"], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).astimezone(tz)
@@ -630,8 +654,10 @@ def main():
             todo = [d for d in todo if d not in results]
             # days saved while FEMS ERC/BI was down: try them again for up to 30 days
             no_erc = {dt for dt, rows in results.items() if not any(x.get("erc") or x.get("bi") for x in rows)}
-            retry = {r["date"] for r in existing if ("erc" in (r.get("sources_missing") or "").split() or r["date"] in no_erc)
-                     and 0 < (today - date.fromisoformat(r["date"])).days <= 30}
+            age = lambda x: (today - date.fromisoformat(x)).days
+            retry = {r["date"] for r in existing if 0 < age(r["date"]) and (
+                     (("erc" in (r.get("sources_missing") or "").split() or r["date"] in no_erc) and age(r["date"]) <= 30)
+                     or ("asos" in (r.get("sources_missing") or "").split() and age(r["date"]) <= 7))}
             todo = sorted(set(todo) | retry)
             if not os.path.exists(st_path) or (existing and ("haines" in existing[0] or "asos_reporting" not in existing[0])):
                 # first run with station results, results made with the old Haines check, or before ASOS/BI: redo every saved day
@@ -646,9 +672,10 @@ def main():
                 with gzip.open(rp, "rt") as fh:
                     saved = json.load(fh)
                 changed = False
-                if asos_ids and "asos" not in saved:          # days saved before ASOS/AWOS was added (the archive is public)
+                if asos_ids and ("asos" not in saved or "asos" in saved.get("missing", [])):   # before ASOS was added, or IEM failed
                     try:
                         saved["asos"] = fetch_asos_obs(d, tz, asos_ids)
+                        saved["missing"] = [m for m in saved.get("missing", []) if m != "asos"]
                         changed = True
                     except Exception as e:
                         print(f"{g} {ds} ASOS/AWOS backfill: {e}")

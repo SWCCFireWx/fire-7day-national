@@ -294,10 +294,17 @@ def main():
     if fm not in ("V", "W", "X", "Y", "Z"):
         fail("ERC fuel model must be V, W, X, Y or Z.")
 
+    # local lightning threshold (Ignition Trigger): number of lightning starts in a PSA in one day
+    lt = number(sub.get("lightning_auto_starts", cfg.get("lightning_auto_starts", 5)), 1, 200, "Lightning starts threshold")
+    lt_src = "local" if sub.get("lightning_threshold_source", cfg.get("lightning_threshold_source")) == "local" else "default"
+    lt_note = text(sub.get("lightning_threshold_note", cfg.get("lightning_threshold_note", "")), 200)
+
     add, rem = save_confirmed(g, sub, {t["letter"] for st in sets.values() for t in st["triggers"]})
 
     cfg.update({"criteria_sets": sets, "schedule": sched, "typical_peak_max_f": dict(sorted(tpm.items())),
-                "typical_max": typical, "erc_fuel_model": fm})
+                "typical_max": typical, "erc_fuel_model": fm,
+                "lightning_auto_starts": int(lt) if lt is not None else 5, "lightning_threshold_source": lt_src,
+                "lightning_threshold_note": lt_note})
     gaccs.save_config(g, cfg)
 
     today = date.today().isoformat()

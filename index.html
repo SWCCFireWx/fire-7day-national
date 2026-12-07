@@ -80,7 +80,7 @@
   .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
   .stat b { display: block; font-size: 24px; font-weight: 600; font-family: "IBM Plex Mono", monospace; }
   .stat small { color: var(--muted); font-size: 12px; }
-  .verdict { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .verdict { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
   .verdict .stat .vk { display: block; font-size: 13px; font-weight: 600; line-height: 1.3; }
   .verdict .stat b { font-size: 30px; margin: 6px 0 4px; }
   .verdict .stat small { display: block; line-height: 1.45; }
@@ -232,6 +232,8 @@
   .psagrid label.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .psagrid label { white-space: nowrap; }
   .exgrp { margin-bottom: 10px; }
+  .needed { margin: 8px 0 6px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); font-size: 13.5px; }
+  .needed[hidden] { display: none; }
   .exgh { font-weight: 600; font-size: 13px; margin: 0 0 5px; }
   .exgh .note { font-weight: 400; }
   .psagrid label .tag { margin-left: auto; padding: 0 5px; font-size: 10px; }
@@ -269,7 +271,10 @@
   .keyrow span { display: inline-flex; align-items: center; gap: 6px; }
   .kev { width: 14px; height: 14px; border-radius: 3px; background: var(--ink); }
   .kno { width: 14px; height: 14px; border-radius: 3px; background: var(--ink); opacity: .28; }
-  td.vcell { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .chartwrap .ref-chance { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 2 3; opacity: .75; }
+  .chartwrap .ref-goal { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 4; }
+  .kchance, .kgoal { width: 22px; height: 0; border-top: 2px dotted var(--ink); opacity: .8; align-self: center; }
+  .kgoal { border-top: 2px dashed var(--accent); opacity: 1; }
   table.num tr.total td { font-weight: 600; border-top: 2px solid var(--line); }
   table.ct { border-collapse: separate; border-spacing: 4px; }
   table.ct th { font-size: 12.5px; }
@@ -485,7 +490,7 @@
     <div class="ctl" data-mp="season"><label for="mpTo">To</label><input id="mpTo" type="date"></div>
       <div class="ctl" data-mp="outcome season"><label for="mpObs">Verify against</label><select id="mpObs"><option value="fire">Significant fire growth (100+ ac in a day)</option><option value="wx">Observed High Risk weather</option><option value="either">Fire or High Risk weather</option></select></div>
       <div class="ctl"><label for="mpLead">Forecast</label><select id="mpLead"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option><option value="4">Day 4</option><option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option></select></div>
-      <div class="ctl" data-mp="outcome season"><label for="mpYes">A &ldquo;yes&rdquo; forecast is</label><select id="mpYes"><option value="hrvd" selected>High Risk or Moderate Risk</option><option value="hr">High Risk only (W, B or L)</option></select></div>
+      <div class="ctl" data-mp="outcome season"><label for="mpYes">A &ldquo;yes&rdquo; forecast is</label><select id="mpYes"><option value="hr" selected>High Risk only (W, B or L)</option><option value="hrvd">High Risk or Moderate Risk</option></select></div>
       <div class="ctl" id="mpAcresCtl" data-mp="outcome season"><label for="mpAcres">Fire growth of at least</label><span><input id="mpAcres" type="number" min="0" value="0" style="width:90px"> <span class="note">acres</span></span></div>
   </div>
   <div class="card" id="mpBox"></div>
@@ -536,8 +541,8 @@
       </select></div>
     <div class="ctl"><label for="evtDef">A &ldquo;yes&rdquo; forecast is</label>
       <select id="evtDef">
-        <option value="hrvd" selected>High Risk or Moderate Risk</option>
-        <option value="hr">High Risk only (W, B or L)</option>
+        <option value="hr" selected>High Risk only (W, B or L)</option>
+        <option value="hrvd">High Risk or Moderate Risk</option>
       </select></div>
     <div class="ctl"><label for="scoreFrom">From</label><input id="scoreFrom" type="date"></div>
     <div class="ctl"><label for="scoreTo">To</label><input id="scoreTo" type="date"></div>
@@ -552,7 +557,7 @@
   <div class="card controls">
       <div class="ctl"><label for="anObs">Verify against</label><select id="anObs"><option value="fire">Significant fire growth (100+ ac in a day)</option><option value="wx">Observed High Risk weather</option><option value="either">Fire or High Risk weather</option></select></div>
       <div class="ctl"><label for="anLead">Forecast</label><select id="anLead"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option><option value="4">Day 4</option><option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option></select></div>
-      <div class="ctl"><label for="anYes">A &ldquo;yes&rdquo; forecast is</label><select id="anYes"><option value="hrvd" selected>High Risk or Moderate Risk</option><option value="hr">High Risk only (W, B or L)</option></select></div>
+      <div class="ctl"><label for="anYes">A &ldquo;yes&rdquo; forecast is</label><select id="anYes"><option value="hr" selected>High Risk only (W, B or L)</option><option value="hrvd">High Risk or Moderate Risk</option></select></div>
       <div class="ctl" id="anAcresCtl"><label for="anAcres">Fire growth of at least</label><span><input id="anAcres" type="number" min="0" value="0" style="width:90px"> <span class="note">acres</span></span></div>
     <div class="ctl"><label for="anFrom">From</label><input id="anFrom" type="date"></div>
     <div class="ctl"><label for="anTo">To</label><input id="anTo" type="date"></div>
@@ -628,6 +633,17 @@
     <div id="crSets"></div>
     <button type="button" class="btn" id="crAddSet">+ New set</button>
   </div>
+  <div class="sub-card" id="ltCard">
+    <h2>Lightning (Ignition Trigger) threshold</h2>
+    <div id="ltNeeded" class="needed"></div>
+    <p class="note">A Lightning day is confirmed automatically when a PSA has <b>more than</b> this many lightning-caused new starts in one day (NIFC).
+      The 7-Day product description says this threshold &ldquo;is determined locally through a statistical analysis,&rdquo; so each GACC should enter its own number here.</p>
+    <div class="row" style="margin-top:10px">
+      <div class="ctl"><label for="ltStarts">More than</label><span><input id="ltStarts" type="number" min="1" max="200" step="1" style="width:80px"> <span class="note">lightning starts in a PSA in one day</span></span></div>
+      <div class="ctl"><label for="ltSource">Where this number comes from</label><select id="ltSource"><option value="default">Placeholder (not yet set by this GACC)</option><option value="local">This GACC's local statistical analysis</option></select></div>
+      <div class="ctl" style="flex:1;min-width:220px"><label for="ltNote">Source or notes (optional)</label><input id="ltNote" type="text" maxlength="200" placeholder="e.g. 95th percentile of daily lightning starts, 2015–2025"></div>
+    </div>
+  </div>
   <div class="sub-card">
     <h2>Typical peak-season max temperature</h2>
     <p class="note">Used by any trigger with a &ldquo;max temp above typical&rdquo; condition. By default it's estimated from each station's elevation; enter a value for a PSA to override.</p>
@@ -676,7 +692,7 @@
       <div class="ctl"><label for="exLead">Forecast</label>
         <select id="exLead"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option><option value="4">Day 4</option><option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option></select></div>
       <div class="ctl"><label for="exYes">A &ldquo;yes&rdquo; forecast is</label>
-        <select id="exYes"><option value="hrvd" selected>High Risk or Moderate Risk</option><option value="hr">High Risk only (W, B or L)</option></select></div>
+        <select id="exYes"><option value="hr" selected>High Risk only (W, B or L)</option><option value="hrvd">High Risk or Moderate Risk</option></select></div>
       <div class="ctl" id="exAcresCtl"><label for="exAcres">Fire growth of at least</label><span><input id="exAcres" type="number" min="0" value="0" style="width:90px"> <span class="note">acres</span></span></div>
     </div>
     <h3>Include</h3>
@@ -746,7 +762,7 @@
     <p>The first tab is a one-page summary of the month you pick: how often High Risk days had significant fire growth (the product's goal is about 20% or better), fire growth and new starts, triggers observed, verification by forecast day and by PSA, the largest growth days, and the misses and false alarms that have review notes. Use <b>Print / save as PDF</b> to keep or send a copy.</p>
 
     <h3>Lightning confirmed automatically</h3>
-    <p>Each night, any PSA with <b>more than 5 lightning-caused new starts</b> on a day (from NIFC) gets Lightning (L) confirmed for that day automatically, saved to <code>data/&lt;GACC&gt;/confirmed.csv</code> with a note starting &ldquo;auto:&rdquo;. If one is wrong, remove it like any confirmed day; it won't be added back. The number can be changed with <code>lightning_auto_starts</code> in the GACC's settings file.</p>
+    <p>Each night, any PSA with <b>more than the GACC's lightning threshold</b> of lightning-caused new starts on a day (from NIFC) gets Lightning (L) confirmed for that day automatically, saved to <code>data/&lt;GACC&gt;/confirmed.csv</code> with a note starting &ldquo;auto:&rdquo;. If one is wrong, remove it like any confirmed day; it won't be added back. The number is set per GACC on the <b>Criteria</b> tab. The 7-Day product description says it should come from each GACC's own statistical analysis; until a GACC enters its number, 5 is a placeholder and the Criteria tab says so.</p>
 
     <h3>Review notes</h3>
     <p>On the <b>Verification</b> tab, anyone can add a short reason (up to 150 characters) to a miss or false alarm and save it the same way as confirmed days. Notes show in the monthly summary and in exports.</p>
@@ -1108,46 +1124,63 @@ function renderScore() {
   const keys = CAT_ORDER.filter(k => k !== "0").concat(cat.WB.n ? ["WB"] : []);
   const FILL = CATCOLOR;
   // a category "verifies" when what happened matches it: Moderate/High Risk -> the event occurred; lower levels -> it didn't
-  const catYes = k => !["1", "2", "3"].includes(k) || (k === "3" && def === "hrvd");
-  const ver = k => catYes(k) ? cat[k].f : cat[k].n - cat[k].f;
+  // the same measure for every level: how often the event followed. It should rise from Little or No Risk to High Risk.
+  const isHR = k => !["1", "2", "3"].includes(k);
+  const pctD = x => !isFinite(x) ? "–" : x > 0 && x < 0.1 ? (x * 100).toFixed(1) + "%" : pct(x);   // one decimal under 10%
+  const ver = k => cat[k].f;
+  const allN = keys.reduce((a, k) => a + cat[k].n, 0), baseRate = allN ? keys.reduce((a, k) => a + cat[k].f, 0) / allN : 0, GOAL = 0.2;
+  const maxR = Math.max(GOAL, baseRate, ...keys.map(k => cat[k].n ? cat[k].f / cat[k].n : 0));
+  const yStep = maxR > 0.6 ? 0.25 : maxR > 0.3 ? 0.1 : 0.05, yTop = Math.min(1, Math.ceil((maxR * 1.12) / yStep) * yStep);
   const SHORT = Object.fromEntries(keys.map(k => [k, { "1": ["Little or", "No Risk"], "2": ["Low", "Risk"], "3": ["Moderate", "Risk"], WB: ["High Risk", "(no letter)"] }[k]
     || ["High Risk", (CAT[k].label.replace("High Risk: ", "").slice(0, 13)) + ` (${k})`]]));
   const W = 640, H = 290, padL = 44, padR = 10, padT = 28, padB = 58, ph = H - padT - padB;
   // bar height = percent of forecasts in that category that verified (0-100%)
-  const y = f => padT + ph - f * ph;
+  const y = f => padT + ph - f / yTop * ph;
   const slot = (W - padL - padR) / keys.length, bw = Math.min(64, slot * 0.56);
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Day ${lead}: percent of forecasts that verified, by issued category">`;
-  for (let f = 0; f <= 1.0001; f += 0.25) svg += `<line class="${f ? "grid" : "base"}" x1="${padL}" x2="${W - padR}" y1="${y(f)}" y2="${y(f)}"/><text class="ax" x="${padL - 8}" y="${y(f) + 4}" text-anchor="end">${Math.round(f * 100)}%</text>`;
-  svg += `<text class="ax" x="0" y="${padT - 14}">Verified</text>`;
+  for (let f = 0; f <= yTop + 1e-9; f += yStep) svg += `<line class="${f ? "grid" : "base"}" x1="${padL}" x2="${W - padR}" y1="${y(f)}" y2="${y(f)}"/><text class="ax" x="${padL - 8}" y="${y(f) + 4}" text-anchor="end">${Math.round(f * 100)}%</text>`;
+  svg += `<text class="ax" x="0" y="${padT - 14}">% with ${obsDef === "fire" ? "significant fire" : "event"}</text>`;
   keys.forEach((k, i) => {
     const c = cat[k], cx = padL + slot * i + slot / 2, x0 = cx - bw / 2, base = y(0), r = 4;
-    const f = c.n ? ver(k) / c.n : 0, hh = f * ph, yt = base - hh, rr = Math.min(r, hh);
+    const f = c.n ? ver(k) / c.n : 0, hh = f / yTop * ph, yt = base - hh, rr = Math.min(r, hh);
     svg += `<g class="col" tabindex="0" data-k="${k}">`;
     if (c.n && hh > 0) svg += `<path class="seg" fill="${FILL[k]}" d="M${x0},${base} V${yt + rr} Q${x0},${yt} ${x0 + rr},${yt} H${x0 + bw - rr} Q${x0 + bw},${yt} ${x0 + bw},${yt + rr} V${base} Z"/>`;
-    svg += `<text class="val" x="${cx}" y="${(c.n ? yt : base) - 8}" text-anchor="middle">${c.n ? pct(f) : "–"}</text>`;
+    let ly = (c.n ? yt : base) - 8;
+    if (isHR(k) && Math.abs(ly - y(GOAL)) < 12) ly = Math.min(ly, y(GOAL) - 6);
+    if (Math.abs(ly - y(baseRate)) < 10) ly = Math.min(ly, y(baseRate) - 6);   // keep the number clear of the goal line
+    svg += `<text class="val" x="${cx}" y="${ly}" text-anchor="middle">${c.n ? pctD(f) : "–"}</text>`;
     svg += `<text class="ax" x="${cx}" y="${H - padB + 18}" text-anchor="middle">${SHORT[k][0]}</text><text class="ax" x="${cx}" y="${H - padB + 33}" text-anchor="middle">${SHORT[k][1]}</text>`;
     svg += `<rect class="hit" x="${padL + slot * i}" y="${padT - 20}" width="${slot}" height="${ph + 20}"/></g>`;
   });
+  // reference lines: what a no-skill forecast would score (from how often the event happens at all), and the 20% goal for High Risk
+  keys.forEach((k, i) => {
+    if (!cat[k].n) return;
+    const x1 = padL + slot * i + 4, x2 = padL + slot * (i + 1) - 4, ch = baseRate;
+    svg += `<line class="ref-chance" x1="${x1}" x2="${x2}" y1="${y(ch)}" y2="${y(ch)}"/>`;
+    if (isHR(k)) svg += `<line class="ref-goal" x1="${x1}" x2="${x2}" y1="${y(GOAL)}" y2="${y(GOAL)}"/>`;
+  });
   svg += `</svg>`;
 
-  let tbl = `<table class="num"><tr><th>Issued as</th><th>${onePsa ? "Days" : "PSA forecasts"}</th><th>${esc(evShort)}</th><th>No ${obsDef === "fire" ? "fire" : "event"}</th><th>Verified</th></tr>`;
+  let tbl = `<table class="num"><tr><th>Issued as</th><th>${onePsa ? "Days" : "PSA forecasts"}</th><th>${esc(evShort)}</th><th>No ${obsDef === "fire" ? "fire" : "event"}</th><th>% with ${obsDef === "fire" ? "fire" : "event"}</th></tr>`;
   let tn = 0, tf = 0, tv = 0;
   for (const k of keys) {
     const c = cat[k], v = ver(k); tn += c.n; tf += c.f; tv += v;
-    tbl += `<tr><td><i class="sw ${CAT[k].cls}" style="margin-right:8px">${CAT[k].letter === "!" ? "!" : CAT[k].letter}</i>${CAT[k].label}</td><td>${c.n}</td><td${catYes(k) ? ' class="vcell"' : ""}>${c.f}</td><td${catYes(k) ? "" : ' class="vcell"'}>${c.n - c.f}</td><td><b>${pct(v / c.n)}</b></td></tr>`;
+    tbl += `<tr><td><i class="sw ${CAT[k].cls}" style="margin-right:8px">${CAT[k].letter === "!" ? "!" : CAT[k].letter}</i>${CAT[k].label}</td><td>${c.n}</td><td>${c.f}</td><td>${c.n - c.f}</td><td><b>${pctD(v / c.n)}</b></td></tr>`;
   }
-  tbl += `<tr class="total"><td>All categories</td><td>${tn}</td><td>${tf}</td><td>${tn - tf}</td><td>${pct(tv / tn)}</td></tr></table>
-    <p class="note" style="margin-top:8px">The underlined count is the one that verifies each row.</p>`;
+  tbl += `<tr class="total"><td>All categories</td><td>${tn}</td><td>${tf}</td><td>${tn - tf}</td><td>${pctD(tv / tn)}</td></tr></table>`;
 
-  h += `<div class="card"><h2>What was issued, and how often it verified</h2>
-    <p class="note">${esc(scopeName)}, Day ${lead} forecasts, one column per risk category. The percentage is <b>how often that forecast verified</b>:
-      ${def === "hrvd" ? "Moderate and High Risk" : "High Risk"} verify when ${evWord} followed; ${def === "hrvd" ? "Little or No and Low Risk" : "Little or No, Low and Moderate Risk"} verify when it didn't.
-      A low percentage on ${def === "hrvd" ? "Moderate or High Risk" : "High Risk"} means that level was issued more often than ${evWord} followed (over-forecasting); a low percentage on the lower levels means events were missed (under-forecasting).</p>
+  h += `<div class="card"><h2>What was issued, and how often ${esc(evWord)} followed</h2>
+    <p class="note">${esc(scopeName)}, Day ${lead} forecasts, one column per risk category. The percentage is <b>how often ${esc(evWord)} happened</b> in the PSA on days forecast at that level.
+      It should be lowest for Little or No Risk and rise through Low and Moderate to High Risk.</p>
+    <p class="note" style="margin-top:6px">The dotted line is how often ${esc(evWord)} happened on any day (<b>${pctD(baseRate)}</b> of all ${U} in this range). Little or No Risk should sit below it; High Risk should sit well above it.
+      A High Risk bar far under the 20% goal means that trigger was issued more often than ${esc(evWord)} followed (over-forecasting).</p>
+    <div class="keyrow" style="margin-top:8px"><span><i class="kchance"></i>Any day (chance): ${pctD(baseRate)}</span><span><i class="kgoal"></i>Goal for High Risk: ${Math.round(GOAL * 100)}%</span></div>
     <div class="chartgrid"><div class="chartwrap" id="scChart">${svg}<div class="tip" id="scTip"></div></div>
     <div class="scroll">${tbl}</div></div></div>`;
 
   // ---- 3. hits & misses
   const lowLabel = def === "hr" ? "Little or No, Low or Moderate Risk" : "Little or No or Low Risk", noN = S.c + S.d;
+  const pofd = S.b / (S.b + S.d), pss = X.pod - pofd;
   const nn = x => x.toLocaleString("en-US"), ev = esc(evWord), times = isFinite(X.bias) ? (X.bias >= 10 ? Math.round(X.bias) : X.bias.toFixed(1)) + "×" : "–";
   h += `<div class="card"><h2>How the Day ${lead} forecast did</h2>
     <div class="stats verdict" style="margin-top:12px">
@@ -1159,8 +1192,10 @@ function renderScore() {
         <small>Of ${nn(noN)} ${lowLabel} forecasts, ${nn(S.d)} had no ${ev}.</small></div>
       <div class="stat"><span class="vk">Over-forecasting ratio</span><b>${times}</b>
         <small>${yesLabel} was forecast ${times.replace("×", "")} times as often as ${ev} occurred. 1× would be even; above 1× is over-forecasting.</small></div>
+      <div class="stat"><span class="vk">Skill compared with chance</span><b>${isFinite(pss) ? pss.toFixed(2) : "–"}</b>
+        <small>0 = no better than chance, 1 = perfect. ${pct(X.pod)} of ${ev} was forecast ${yesLabel}, against ${pct(pofd)} of quiet days (Peirce skill score).</small></div>
     </div>
-    <p class="note" style="margin-top:4px">Standard scores, for reference: POD ${pct(X.pod)} · FAR ${pct(X.far)} · CSI ${num(X.csi)} · bias ${num(X.bias)}.</p>
+    <p class="note" style="margin-top:4px">Standard scores, for reference: POD ${pct(X.pod)} · FAR ${pct(X.far)} · CSI ${num(X.csi)} · bias ${num(X.bias)} · Peirce ${isFinite(pss) ? pss.toFixed(2) : "–"}.</p>
   </div>`;
 
   // ---- 3b. one row per GACC (national overview) or per PSA (GACC overview / one GACC)
@@ -1206,8 +1241,7 @@ function renderScore() {
   wrap.querySelectorAll(".col").forEach(g => {
     const show = e => {
       const k = g.dataset.k, c = cat[k];
-      const yk = !["1", "2", "3"].includes(k) || (k === "3" && $("evtDef").value === "hrvd"), v = yk ? c.f : c.n - c.f;
-      tip.innerHTML = `<b>${CAT[k].label}</b><br>Issued on ${c.n} ${c.n === 1 ? u1 : U}<br>${esc(evShort)}: <b>${c.f}</b> &nbsp;No ${obsDef === "fire" ? "fire" : "event"}: <b>${c.n - c.f}</b><br>Verified: <b>${v}</b> (${pct(v / c.n)}) &mdash; ${yk ? "verifies when " + evWord + " follows" : "verifies when nothing happens"}`;
+      tip.innerHTML = `<b>${CAT[k].label}</b><br>Issued on ${c.n} ${c.n === 1 ? u1 : U}<br>${esc(evShort)}: <b>${c.f}</b> (${pct(c.f / c.n)}) &nbsp;No ${obsDef === "fire" ? "fire" : "event"}: <b>${c.n - c.f}</b>`;
       const wr = wrap.getBoundingClientRect(), gr = g.getBoundingClientRect();
       tip.style.opacity = 1;
       const left = Math.min(Math.max(gr.left - wr.left + gr.width / 2 - tip.offsetWidth / 2, 0), wr.width - tip.offsetWidth);
@@ -1283,8 +1317,16 @@ const editable = c => ({
   typical_peak_max_f: Object.fromEntries(Object.entries(c.typical_peak_max_f || {}).filter(([k]) => !k.startsWith("_"))),
   typical_max: clone(c.typical_max || { base_f_at_1000ft: 98, drop_per_1000ft: 3.5 }),
   erc_fuel_model: c.erc_fuel_model || "Y",
+  lightning_auto_starts: c.lightning_auto_starts ?? 5,
+  lightning_threshold_source: c.lightning_threshold_source || "default",
+  lightning_threshold_note: c.lightning_threshold_note || "",
   editors: [...(c.editors || [])],
 });
+function renderLt() {
+  const local = EDIT && EDIT.lightning_threshold_source === "local";
+  $("ltNeeded").innerHTML = local ? "" : `<b>Needed:</b> ${esc(gName(GACC))}'s local lightning threshold. Until it's entered, ${EDIT ? EDIT.lightning_auto_starts : 5} starts is only a placeholder. Enter the number from your GACC's statistical analysis and set the source to &ldquo;local statistical analysis.&rdquo;`;
+  $("ltNeeded").hidden = local;
+}
 function activeSet(sched, d) { let n = sched[0]?.set; for (const e of sched) if (e.from <= d) n = e.set; return n; }
 const dirty = () => EDIT && (JSON.stringify(EDIT) !== ORIG || LG_ADD.length > 0 || LG_DEL.length > 0);
 const newTrigger = () => ({ letter: "", name: "", description: "", color: "orange", method: "auto", wind: null, rh_max: 15, temp_above_typical: null, erc_min: null, bi_min: null });
@@ -1315,6 +1357,9 @@ function initEditor() {
   $("tmBase").oninput = () => { EDIT.typical_max.base_f_at_1000ft = $("tmBase").value === "" ? "" : +$("tmBase").value; renderSaveBar(); };
   $("tmDrop").oninput = () => { EDIT.typical_max.drop_per_1000ft = $("tmDrop").value === "" ? "" : +$("tmDrop").value; renderSaveBar(); };
   $("ercFm").oninput = () => { EDIT.erc_fuel_model = $("ercFm").value; renderSaveBar(); };
+  $("ltStarts").oninput = () => { EDIT.lightning_auto_starts = $("ltStarts").value === "" ? "" : +$("ltStarts").value; renderLt(); renderSaveBar(); };
+  $("ltSource").oninput = () => { EDIT.lightning_threshold_source = $("ltSource").value; renderLt(); renderSaveBar(); };
+  $("ltNote").oninput = () => { EDIT.lightning_threshold_note = $("ltNote").value; renderSaveBar(); };
   $("edAdd").onclick = () => {
     const u = $("edNew").value.trim().replace(/^@/, "");
     if (!/^[A-Za-z0-9-]{1,39}$/.test(u)) { alert("Enter a GitHub username (letters, numbers and dashes)."); return; }
@@ -1393,7 +1438,11 @@ function renderEditor() {
     <p style="margin:6px 0 2px"><span class="badge">In use today</span> <b style="font-size:17px;margin-left:6px">${esc(act || "none")}</b>
       ${since ? `<span class="note">since ${fmtDay(since)}</span>` : ""}</p>
     <p class="note" style="margin-top:2px">${esc(at?.description || "")}</p>
-    ${at ? `<div class="scroll" style="margin-top:8px">${trigTable(JSON.parse(ORIG).criteria_sets[act] || at)}</div>` : ""}`;
+    ${at ? `<div class="scroll" style="margin-top:8px">${trigTable(JSON.parse(ORIG).criteria_sets[act] || at)}</div>` : ""}
+    <h3 style="margin-top:14px">Lightning (Ignition Trigger) threshold</h3>
+    ${CFG.lightning_threshold_source === "local"
+      ? `<p>Lightning is confirmed automatically when a PSA has <b>more than ${esc(String(CFG.lightning_auto_starts ?? 5))}</b> lightning-caused new starts in a day, from ${esc(CFG.name || GACC)}'s local statistical analysis${CFG.lightning_threshold_note ? ` (${esc(CFG.lightning_threshold_note)})` : ""}.</p>`
+      : `<div class="needed"><b>Needed:</b> ${esc(CFG.name || GACC)}'s local lightning threshold. The 7-Day product description says the number of ignitions that makes an Ignition Trigger day &ldquo;is determined locally through a statistical analysis.&rdquo; Until the GACC provides it, Lightning is confirmed automatically at <b>more than ${esc(String(CFG.lightning_auto_starts ?? 5))}</b> lightning starts in a PSA in a day, which is only a placeholder. Send the number to the site owner, who enters it under Site owner tools &rarr; More settings.</div>`}`;
   $("crSched").innerHTML = `
     <h2>Criteria set in use</h2>
     <h3>Switch to a different set</h3>
@@ -1480,6 +1529,7 @@ function renderEditor() {
 
   // ---- typical max + fuel model + per-PSA overrides
   $("tmBase").value = EDIT.typical_max.base_f_at_1000ft; $("tmDrop").value = EDIT.typical_max.drop_per_1000ft; $("ercFm").value = EDIT.erc_fuel_model;
+  $("ltStarts").value = EDIT.lightning_auto_starts; $("ltSource").value = EDIT.lightning_threshold_source; $("ltNote").value = EDIT.lightning_threshold_note; renderLt();
   const psaList = [...new Set([...PSAS, ...Object.keys(EDIT.typical_peak_max_f)])].sort();
   $("crTpm").innerHTML = psaList.length ? psaList.map(p => `<label>${p}<span><input type="number" step="1" placeholder="auto" value="${EDIT.typical_peak_max_f[p] ?? ""}" data-tpm="${p}"> °F</span></label>`).join("")
     : `<p class="note">PSAs appear here after the first forecast is archived.</p>`;
@@ -1517,6 +1567,7 @@ function validateEdit() {
   for (const [p, v] of Object.entries(EDIT.typical_peak_max_f)) if (!inR(v, 40, 130)) return `Typical max for ${p} must be 40–130 °F.`;
   if (!inR(EDIT.typical_max.base_f_at_1000ft, 60, 130)) return "Typical max at 1,000 ft must be 60–130 °F.";
   if (!inR(EDIT.typical_max.drop_per_1000ft, 0, 8)) return "Typical max drop must be 0–8 °F per 1,000 ft.";
+  if (!inR(EDIT.lightning_auto_starts, 1, 200)) return "The lightning starts threshold must be a whole number from 1 to 200.";
   if (!EDIT.schedule.length) return "The history needs at least one entry.";
   return "";
 }
@@ -1549,6 +1600,8 @@ function requestSummary() {
   if (JSON.stringify(o.typical_max) !== JSON.stringify(EDIT.typical_max)) lines.push(`Typical max: ${EDIT.typical_max.base_f_at_1000ft}°F at 1,000 ft, dropping ${EDIT.typical_max.drop_per_1000ft}°F per 1,000 ft`);
   if (JSON.stringify(o.typical_peak_max_f) !== JSON.stringify(EDIT.typical_peak_max_f)) lines.push("Typical max by PSA: " + (Object.entries(EDIT.typical_peak_max_f).map(([k, v]) => `${k} ${v}°F`).join(", ") || "none"));
   if (o.erc_fuel_model !== EDIT.erc_fuel_model) lines.push(`ERC fuel model: ${EDIT.erc_fuel_model}`);
+  if (o.lightning_auto_starts !== EDIT.lightning_auto_starts || o.lightning_threshold_source !== EDIT.lightning_threshold_source || o.lightning_threshold_note !== EDIT.lightning_threshold_note)
+    lines.push(`Lightning threshold: more than ${EDIT.lightning_auto_starts} lightning starts in a PSA in a day (${EDIT.lightning_threshold_source === "local" ? "local statistical analysis" : "placeholder"}${EDIT.lightning_threshold_note ? "; " + EDIT.lightning_threshold_note : ""})`);
   LG_ADD.forEach(x => lines.push(`Observed ${x.trigger} on ${x.date} in ${x.psa}${x.notes ? " — observed conditions: " + x.notes : ""}`));
   LG_DEL.forEach(x => lines.push(`Remove confirmed ${x.trigger} on ${x.date} in ${x.psa}`));
   return lines;
@@ -2384,7 +2437,7 @@ function renderMonthly() {
 }
 function monthlyHtml(m, label) {
   const from = m + "-01", last = addDays(addDays(from, 32).slice(0, 7) + "-01", -1), to = last < todayMT() ? last : addDays(todayMT(), -1);
-  const o = { from, to, lead: 1, obsDef: "fire", def: "hrvd", minA: 0, inc: {}, psas: new Set(PSAS) };
+  const o = { from, to, lead: 1, obsDef: "fire", def: "hr", minA: 0, inc: {}, psas: new Set(PSAS) };
   const D = exportData(o), dates = []; for (let d = from; d <= to; d = addDays(d, 1)) dates.push(d);
   const d1 = D.scored.filter(r => +r.lead_day === 1), hr = d1.filter(r => trigOf(r)), ev = r => D.isEvent(r.psa + "|" + r.valid_date);
   const hrEv = hr.filter(ev).length, oth = d1.filter(r => !trigOf(r)), othEv = oth.filter(ev).length;
