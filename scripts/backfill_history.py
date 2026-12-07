@@ -42,7 +42,7 @@ import gaccs  # noqa: E402
 import update_fires as uf  # noqa: E402
 import verify_weather as vw  # noqa: E402
 
-FIRST_YEAR = 2020
+FIRST_YEAR = 2023      # PSA boundaries changed before 2023, so earlier forecasts aren't comparable
 INDEX = os.path.join(vw.DATA, "history.json")
 AUTO_COLS = ["date", "psa", "trigger", "notes"]
 FC_COLS = ["issue_date", "lead_day", "psa", "dryness_code", "trigger"]
@@ -79,6 +79,27 @@ def save_index(idx, codes):
     idx["updated_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     with open(INDEX, "w") as fh:
         json.dump(idx, fh, indent=1, sort_keys=True)
+
+
+def prune_before(first_year, codes, idx):
+    """Remove past-year files (forecasts, observed, starts, fires) and auto Lightning rows from before first_year."""
+    gone = 0
+    for g in codes:
+        h = os.path.join(gaccs.gacc_dir(g), "history")
+        for f in os.listdir(h):
+            m = __import__("re").match(r"(forecasts|observed|starts|fires)_(\d{4})\.csv$", f)
+            if m and int(m.group(2)) < first_year:
+                os.remove(os.path.join(h, f))
+                gone += 1
+        ap = os.path.join(h, "lightning_auto.csv")
+        if os.path.exists(ap):
+            rows = vw.read_csv(ap)
+            keep = [r for r in rows if r["date"][:4] >= str(first_year)]
+            if len(keep) != len(rows):
+                vw.write_csv(ap, keep, AUTO_COLS)
+    idx["starts_done"] = [y for y in idx.get("starts_done") or [] if y >= first_year]
+    if gone:
+        print(f"Removed {gone} past-year files from before {first_year}.")
 
 
 def first_date(path, col="date"):
@@ -435,6 +456,8 @@ def main():
         print("No past forecasts found (data/<GACC>/history/forecasts_<YEAR>.csv); nothing to backfill.")
         return 0
     idx = load_index()
+    prune_before(FIRST_YEAR, codes, idx)
+    save_index(idx, codes)
     if not args.skip_starts:
         try:
             backfill_starts(psas, idx, codes, only)
@@ -444,7 +467,7 @@ def main():
         backfill_weather(psas, idx, codes, deadline, only)
     save_index(idx, codes)
     w = idx.get("weather") or {}
-    tot, done = sum(v["days"] for v in w.values()), sum(v["done"] for v in w.values())
+    tot, done = sum(v.get("days", 0) for v in w.values()), sum(v.get("done", 0) for v in w.values())
     print(f"Progress: weather {done:,} of {tot:,} GACC-days ({100 * done / max(tot, 1):.0f}%); fire starts done for {idx.get('starts_done') or 'no years yet'}")
     return 0
 

@@ -133,10 +133,18 @@ def main():
     ap.add_argument("--date")
     ap.add_argument("--not-before-hour", type=int, default=None)
     ap.add_argument("--issued-by-hour", type=int, default=7)
+    ap.add_argument("--evening", action="store_true",
+                    help="6 pm check: save today's forecast now, replacing anything saved earlier today; "
+                         "the 3 am run then replaces it again with the day's final issuance")
     args = ap.parse_args()
 
     now_utc = datetime.now(timezone.utc)
     local_now = now_utc.astimezone(LOCAL_TZ)
+    if args.evening:
+        if local_now.hour != 18 and not args.date:
+            print(f"Local time {local_now:%H:%M %Z} isn't the 6 pm hour; skipping (the other daylight-saving run handles it).")
+            return 0
+        args.force, args.issued_by_hour = True, 0
     if args.not_before_hour is not None and local_now.hour < args.not_before_hour:
         print(f"Local time {local_now:%H:%M %Z} is before {args.not_before_hour}:00; skipping this run.")
         return 0
@@ -146,7 +154,9 @@ def main():
         print(f"Local time {local_now:%H:%M %Z} is before {args.issued_by_hour}:00, so this is the {issue} forecast.")
     issue_s, pulled = issue.isoformat(), now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    done = {r["issue_date"] for r in read_csv(LOG_PATH) if r.get("rows") not in (None, "", "0")}
+    # an evening save is provisional: the 3 am run still replaces it with the day's final issuance
+    done = {r["issue_date"] for r in read_csv(LOG_PATH)
+            if r.get("rows") not in (None, "", "0") and not (r.get("note") or "").startswith("evening")}
     if issue_s in done and not args.force:
         print(f"{issue_s} already archived; keeping the first pull. Use --force to replace.")
         return 0
@@ -189,13 +199,25 @@ def main():
     os.makedirs(RAW_DIR, exist_ok=True)
     with open(os.path.join(RAW_DIR, f"{issue_s}.json"), "w") as fh:
         json.dump(raw, fh, separators=(",", ":"))
+    changed = []
     for g, rows in by_gacc.items():
         gaccs.load_config(g, gacc_field=gacc_names.get(g, ""))   # creates default settings for a new GACC
         p = os.path.join(gaccs.gacc_dir(g), "forecasts.csv")
-        keep = [r for r in read_csv(p) if r["issue_date"] != issue_s]
-        write_csv(p, keep + rows)
+        old_all = read_csv(p)
+        old = [r for r in old_all if r["issue_date"] == issue_s]
+        if old:
+            # was a newer issuance published since the last save? compare the product's own timestamps and values
+            o_ts, n_ts = max(r.get("service_timestamp") or "" for r in old), max(r.get("service_timestamp") or "" for r in rows)
+            key = lambda r: (r["psa"], str(r["lead_day"]), str(r["dryness_code"]), r.get("trigger") or "")
+            if n_ts != o_ts or {key(r) for r in old} != {key(r) for r in rows}:
+                changed.append(f"{g} (issued {o_ts[11:16] or '?'} -> {n_ts[11:16] or '?'} UTC)")
+        write_csv(p, [r for r in old_all if r["issue_date"] != issue_s] + rows)
     gaccs.update_index({g: [r["psa"] for r in rows] for g, rows in by_gacc.items()})
-    log_pull(issue_s, pulled, total, "forced replace" if args.force else "ok")
+    if changed:
+        print("A later issuance replaced the earlier one for: " + ", ".join(changed))
+    note = ("evening" if args.evening else "forced replace" if args.force else "ok") + \
+        (("; re-issued: " + ", ".join(changed)) if changed else "")
+    log_pull(issue_s, pulled, total, note)
     print(f"Archived {issue_s}: " + ", ".join(f"{g} {len({r['psa'] for r in rows})} PSAs" for g, rows in sorted(by_gacc.items())))
     return 0
 
