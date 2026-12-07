@@ -1,0 +1,88 @@
+name: Import a year of SIT-209 data
+
+# Adds one year of NWCG SIT-209 data (daily large-fire growth and GACC preparedness levels) to data/sit209/
+# and recomputes each PSA's Large Fire size (top 5% of daily largest fires).
+#
+# How to use it each year:
+#   1. On https://www.wildfire.gov/application/sit209 right-click the year's "SIT209 Data" link and copy the link address.
+#   2. Actions -> "Import a year of SIT-209 data" -> Run workflow. Paste the link and type the year.
+#      (If NWCG also posts a separate 209 reports spreadsheet for the year, paste its link in the second box.)
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Link to the year's SIT209 Data download (.exe) from wildfire.gov"
+        required: true
+      year:
+        description: "Year (e.g. 2026)"
+        required: true
+      reports_xlsx_url:
+        description: "Optional: link to a separate 209 reports spreadsheet (.xlsx) for that year"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sit209
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tools for reading the Access database
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mdbtools cabextract unzip >/dev/null
+          pip install -q openpyxl
+
+      - name: Download and unpack
+        env:
+          URL: ${{ inputs.url }}
+          XURL: ${{ inputs.reports_xlsx_url }}
+        run: |
+          set -e
+          mkdir -p /tmp/sit && cd /tmp/sit
+          curl -fsSL --retry 3 -o sit.exe "$URL"
+          cabextract -q sit.exe >/dev/null 2>&1 || unzip -qq -o sit.exe >/dev/null 2>&1 || true
+          ls -la
+          if [ -n "$XURL" ]; then curl -fsSL --retry 3 -o reports.xlsx "$XURL"; fi
+          DB=$(find /tmp/sit -iname '*.accdb' -o -iname '*.mdb' | head -1)
+          if [ -z "$DB" ]; then echo "No Access database found in the download."; exit 1; fi
+          echo "DB=$DB" >> "$GITHUB_ENV"
+          X=$(find /tmp/sit -iname '*.xlsx' | head -1)
+          echo "XLSX=$X" >> "$GITHUB_ENV"
+
+      - name: Import
+        run: |
+          set -e
+          if [ -n "$XLSX" ]; then
+            python scripts/sit209_import.py "$DB" --year "${{ inputs.year }}" --reports-xlsx "$XLSX"
+          else
+            python scripts/sit209_import.py "$DB" --year "${{ inputs.year }}"
+          fi
+          python scripts/sit209_thresholds.py
+
+      - name: Save
+        run: |
+          git config user.name  "forecast-archiver"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/sit209
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -q -m "Import SIT-209 data for ${{ inputs.year }}"
+          git reset -q --hard HEAD
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q && git push -q && exit 0
+            sleep $((i * 15))
+          done
+          exit 1
