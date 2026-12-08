@@ -528,7 +528,7 @@
 <section id="stations">
   <div class="card" id="stIntro"></div>
   <div class="card controls" id="stCtl">
-    <div class="ctl"><label for="stFrom">From</label><input id="stFrom" type="date"></div>
+    <div class="ctl"><label for="stFrom">From <span class="note" id="stRange"></span></label><input id="stFrom" type="date"></div>
     <div class="ctl"><label for="stTo">To</label><input id="stTo" type="date"></div>
     <div class="ctl"><label for="stPsa">PSA</label><select id="stPsa"><option value="">All PSAs</option></select></div>
     <div class="ctl"><label for="stType">Stations</label><select id="stType"><option value="">RAWS and ASOS/AWOS</option><option value="RAWS">RAWS only</option><option value="ASOS">ASOS/AWOS only</option></select></div>
@@ -3084,22 +3084,55 @@ function renderAnalysis() {
 let ST = { g: null, list: [], obs: [], open: "" };
 const STC = ["#2f7d3a", "#9bbf3a", "#e8a33d", "#b8336a"];   // reporting: 90%+, 60-89, 1-59, none
 function stColor(pct) { return pct >= .9 ? STC[0] : pct >= .6 ? STC[1] : pct > 0 ? STC[2] : STC[3]; }
+// Station values: station_obs.csv (full rows, last ~120 days) plus monthly files kept for good, one small row per
+// station per day: data/<G>/station_days/<YYYY-MM>.csv (nightly) and data/<G>/history/station_days/<YYYY-MM>.csv (backfill).
+// Months are fetched as a range needs them.
 async function loadStations() {
-  if (ST.g === GACC) return;
-  ST = { g: GACC, list: [], obs: [], open: "", zoom: null };
+  if (ST.g === GACC) return renderStations();
+  ST = { g: GACC, list: [], obs: [], recent: [], months: new Map(), open: "", zoom: null, sdOpen: "", sdShow: "" };
   $("stBody").innerHTML = `<div class="card"><p class="note">Loading station data…</p></div>`;
   if (NATIONAL()) {
     const per = await Promise.all(IDX.gaccs.map(async g => ({ g, list: await getCSV(`data/${g.code}/stations.csv`) })));
     ST.nat = per;
   } else {
-    [ST.list, ST.obs] = await Promise.all([getCSV(`data/${GACC}/stations.csv`), getCSV(`data/${GACC}/station_obs.csv`)]);
+    [ST.list, ST.recent] = await Promise.all([getCSV(`data/${GACC}/stations.csv`), getCSV(`data/${GACC}/station_obs.csv`)]);
   }
   if (ST.g !== GACC) return;
-  const days = [...new Set(ST.obs.map(r => r.date))].sort();
-  $("stTo").value = days.length ? days[days.length - 1] : addDays(todayMT(), -1);
-  $("stFrom").value = addDays($("stTo").value, -29);
+  const days = [...new Set(ST.recent.map(r => r.date))].sort();
+  const last = days.length ? days[days.length - 1] : addDays(todayMT(), -1);
+  $("stTo").value = last;
+  $("stFrom").value = addDays(last, -29);
+  const first = Math.min(...yearList()) + "-01-01";
+  for (const id of ["stFrom", "stTo"]) { $(id).min = first; $(id).max = last; }
+  $("stRange").textContent = "";
   $("stPsa").innerHTML = `<option value="">All PSAs</option>` + PSAS.map(p => `<option>${p}</option>`).join("");
   renderStations();
+}
+const monthsIn = (from, to) => { const out = []; let y = +from.slice(0, 4), m = +from.slice(5, 7); const ey = +to.slice(0, 4), em = +to.slice(5, 7);
+  while (y < ey || (y === ey && m <= em)) { out.push(`${y}-${String(m).padStart(2, "0")}`); if (++m > 12) { m = 1; y++; } } return out; };
+async function stMonths(yms) {
+  const need = yms.filter(ym => !ST.months.has(ym)), g = GACC;
+  if (!need.length) return false;
+  await Promise.all(need.map(async ym => {
+    const [live, hist] = await Promise.all([getCSV(`data/${g}/station_days/${ym}.csv`), getCSV(`data/${g}/history/station_days/${ym}.csv`)]);
+    if (ST.g !== g) return;
+    const liveDays = new Set(live.map(r => r.date));
+    ST.months.set(ym, live.concat(hist.filter(r => !liveDays.has(r.date))));
+  }));
+  return true;
+}
+// station rows for a date range, in the full station_obs.csv shape (name, type, PSA and typical max from stations.csv)
+function stRows(from, to) {
+  const meta = new Map(ST.list.map(s => [String(s.station_id), s]));
+  const recent = ST.recent.filter(r => r.date >= from && r.date <= to), recentDays = new Set(recent.map(r => r.date));
+  const out = recent.slice();
+  for (const ym of monthsIn(from, to)) for (const r of ST.months.get(ym) || []) {
+    if (r.date < from || r.date > to || recentDays.has(r.date)) continue;
+    const m = meta.get(String(r.station_id)); if (!m) continue;
+    out.push({ date: r.date, station_id: String(r.station_id), name: m.name, type: m.type || "RAWS", psa: m.psa, hours: r.hours, max_temp_f: r.max_temp_f,
+      min_rh: r.min_rh, max_wind_mph: r.max_wind_mph, max_gust_mph: r.max_gust_mph, erc: r.erc, bi: r.bi, typical_max_f: m.typical_max_f, triggers_hit: r.met });
+  }
+  return out;
 }
 function stIntro() {
   if (NATIONAL()) return `<h2>Weather data used to verify</h2>
@@ -3123,9 +3156,47 @@ function stIntro() {
       <li><b>RAWS hourly observations</b> (FEMS) from every RAWS inside each PSA: temperature, RH, sustained wind and gusts. The day runs midnight to midnight ${esc(tz)} time; &ldquo;afternoon&rdquo; is ${hr(aft.start)} to ${hr(aft.end)}.</li>
       <li><b>ASOS/AWOS airport observations</b> (Iowa Environmental Mesonet) inside each PSA${cfg.use_asos === false ? " are <b>turned off</b> for this GACC" : ", checked the same way as RAWS (temperature, RH, wind and gusts, converted to mph) and counted toward the stations needed. ASOS winds are 2-minute averages at about 33 ft, so they often run a little higher than RAWS 10-minute winds at 20 ft"}.</li>
       <li><b>ERC and BI</b> (NFDRS fuel model ${esc(cfg.erc_fuel_model || "Y")}): the daily maximum at each RAWS from FEMS (the same values as the FEMS fire danger tables). ASOS/AWOS sites have no ERC or BI.</li>
+      <li><b>Every station&rsquo;s daily values are kept for good</b> (max temperature, min RH, max wind and gust, ERC, BI and the trigger it met), so the map and tables below work for any range back to 2023. Past years fill in as the backfill works through them.</li>
       <li>Each station is checked on its own. A PSA meets a trigger when at least <b>${sn.default ?? 2}</b> stations hit it (<b>${sn.small_psa_needed ?? 1}</b> in PSAs with ${sn.small_psa_station_count ?? 3} or fewer reporting stations).</li>
     </ul>
     ${set ? `<table class="list"><tr><th>Trigger</th><th>Data used</th></tr>${set.triggers.map(t => `<tr><td style="white-space:nowrap"><i class="sw" style="background:${t.color === "red" ? "var(--red)" : "var(--orange)"};${t.color === "red" ? "color:#fff;" : ""}margin-right:6px">${esc(t.letter)}</i>${esc(t.name)}</td><td>${esc(uses(t))}</td></tr>`).join("")}</table>` : ""}`;
+}
+// Trigger days: every PSA-day with a High Risk trigger forecast (latest forecast for the day) or a trigger observed,
+// in the loaded years; click one for its stations' values
+function sdCard(psaSel) {
+  const yrTxt = YEAR === "ALL" ? "all years" : YEAR, today = todayMT();
+  const fcBest = new Map();
+  for (const r of FC) { const l = +r.lead_day; if (!(l >= 1 && l <= 4) || r.valid_date >= today || (psaSel && r.psa !== psaSel) || gaccOf(r.psa) !== GACC) continue;
+    const k = r.valid_date + "|" + r.psa, b = fcBest.get(k); if (!b || l < b.l) fcBest.set(k, { l, t: (r.trigger || "").toUpperCase() }); }
+  const obsBy = new Map(OBS.filter(o => (!psaSel || o.psa === psaSel) && gaccOf(o.psa) === GACC).map(o => [o.date + "|" + o.psa, (o.observed || "").toUpperCase()]));
+  const keys = new Set([...[...fcBest].filter(([, v]) => v.t).map(([k]) => k), ...[...obsBy].filter(([, v]) => v).map(([k]) => k)]);
+  const all = [...keys].map(k => { const [date, psa] = k.split("|"), f = new Set((fcBest.get(k) || {}).t || ""), o = new Set(obsBy.get(k) || "");
+    const hit = [...f].filter(x => o.has(x)).sort().join(""), fa = [...f].filter(x => !o.has(x)).sort().join(""), miss = [...o].filter(x => !f.has(x)).sort().join("");
+    return { k, date, psa, f: [...f].sort().join(""), o: [...o].sort().join(""), hit, fa, miss, checked: obsBy.has(k) }; })
+    .sort((a, b) => b.date.localeCompare(a.date) || a.psa.localeCompare(b.psa));
+  const cnt = { hit: all.filter(g => g.hit).length, fa: all.filter(g => g.fa).length, miss: all.filter(g => g.miss).length };
+  const shown = all.filter(g => !ST.sdShow || g[ST.sdShow]);
+  const lim = ST.sdAll ? shown : shown.slice(0, 150);
+  const res = g => [g.hit && `<b style="color:var(--good)">hit ${g.hit}</b>`, g.fa && `<b style="color:var(--warn)">forecast, not observed ${g.fa}</b>`,
+    g.miss && `<b style="color:var(--red)">observed, not forecast ${g.miss}</b>`].filter(Boolean).join("; ") || (g.checked ? "" : `<span class="note">weather not checked yet</span>`);
+  const det = g => {
+    const ym = g.date.slice(0, 7);
+    if (!ST.months.has(ym)) { stMonths([ym]).then(() => renderStations()); return `<p class="note">Loading…</p>`; }
+    const sts = stRows(g.date, g.date).filter(r => r.psa === g.psa).sort((a, b) => (b.triggers_hit ? 1 : 0) - (a.triggers_hit ? 1 : 0) || a.name.localeCompare(b.name));
+    if (!sts.length) return `<p class="note">No station-by-station values saved for this day yet (the backfill hasn't reached it).</p>`;
+    const v = x => x === "" || x == null ? "–" : esc(x);
+    return `<table class="list"><tr><th>Station</th><th>Type</th><th class="num">Hours</th><th class="num">Max temp</th><th class="num">Typical max</th><th class="num">Min RH</th><th class="num">Max wind</th><th class="num">Max gust</th><th class="num">ERC</th><th class="num">BI</th><th>Met</th></tr>
+      ${sts.map(r => `<tr><td>${esc(r.name)}</td><td>${r.type === "ASOS" ? "ASOS/AWOS" : "RAWS"}</td><td class="num">${v(r.hours)}</td><td class="num">${v(r.max_temp_f)}</td><td class="num">${v(r.typical_max_f)}</td><td class="num">${v(r.min_rh)}</td><td class="num">${v(r.max_wind_mph)}</td><td class="num">${v(r.max_gust_mph)}</td><td class="num">${r.erc === "" ? "–" : Math.round(+r.erc)}</td><td class="num">${r.bi === "" ? "–" : Math.round(+r.bi)}</td><td><b>${esc(r.triggers_hit || "")}</b></td></tr>`).join("")}</table>`;
+  };
+  const rows = lim.map(g => `<tr data-sd="${esc(g.k)}" style="cursor:pointer" class="${ST.sdOpen === g.k ? "st-open" : ""}"><td>${fmtDay(g.date)}, ${g.date.slice(0, 4)}</td><td><b>${esc(g.psa)}</b></td><td>${esc(g.f || "–")}</td><td>${esc(g.o || "–")}</td><td>${res(g)}</td></tr>` +
+    (ST.sdOpen === g.k ? `<tr class="stdetail"><td colspan="5">${det(g)}</td></tr>` : "")).join("");
+  return `<div class="card"><h2>Trigger days${psaSel ? " in " + psaSel : ""}</h2>
+    <p class="note">Every PSA-day with a High Risk trigger forecast (the latest forecast for that day) or a trigger observed, for ${yrTxt} (pick years in the bar at the top). Click a day to see each station&rsquo;s values.</p>
+    <div class="ctl" style="margin:6px 0 10px"><label for="sdShow">Show</label> <select id="sdShow" style="width:auto;max-width:100%">
+      <option value="">All trigger days (${all.length})</option><option value="hit"${ST.sdShow === "hit" ? " selected" : ""}>Hits (${cnt.hit})</option>
+      <option value="fa"${ST.sdShow === "fa" ? " selected" : ""}>Forecast, not observed (${cnt.fa})</option><option value="miss"${ST.sdShow === "miss" ? " selected" : ""}>Observed, not forecast (${cnt.miss})</option></select></div>
+    ${all.length ? `<div style="overflow-x:auto"><table class="list"><tr><th>Date</th><th>PSA</th><th>Forecast</th><th>Observed</th><th>Result</th></tr>${rows}</table></div>
+      ${shown.length > lim.length ? `<p><button type="button" class="btn small" id="sdMore">Show all ${shown.length}</button></p>` : ""}` : `<div class="empty">No trigger days in ${yrTxt}.</div>`}</div>`;
 }
 function renderStations() {
   $("stIntro").innerHTML = stIntro();
@@ -3139,8 +3210,23 @@ function renderStations() {
     return;
   }
   if (!ST.list.length) { box.innerHTML = `<div class="card"><div class="empty">The station list appears after the nightly weather check has run once.</div></div>`; return; }
-  const from = $("stFrom").value || "0000", to = $("stTo").value || "9999", psaSel = $("stPsa").value, typeSel = $("stType").value;
-  const obs = ST.obs.filter(r => r.date >= from && r.date <= to);
+  let from = $("stFrom").value || $("stFrom").min, to = $("stTo").value || $("stTo").max;
+  if (from > to) [from, to] = [to, from];                              // dates entered backwards
+  const lo = $("stFrom").min, hi = $("stFrom").max;                    // keep to the years the site has
+  if (lo && from < lo) from = lo; if (hi && to > hi) to = hi; if (lo && to < lo) to = lo; if (hi && from > hi) from = hi;
+  const ymsNeed = monthsIn(from, to);
+  if (ymsNeed.some(ym => !ST.months.has(ym))) {
+    box.innerHTML = `<div class="card"><p class="note">Loading station values for ${ymsNeed.length} month${ymsNeed.length === 1 ? "" : "s"}…</p></div>`;
+    const g = GACC; stMonths(ymsNeed).then(() => { if (ST.g === g && $("stations").classList.contains("on")) renderStations(); });
+    return;
+  }
+  const psaSel = $("stPsa").value, typeSel = $("stType").value;
+  const obs = stRows(from, to);
+  // days in range that have a PSA result but no station values yet (the backfill hasn't reached them)
+  const stDays = new Set(obs.map(r => r.date)), allDays = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) allDays.push(d);
+  const notYet = allDays.filter(d => !stDays.has(d)).length;
+  const keptNote = notYet ? `<div class="card" style="border-left:4px solid var(--warn)"><p style="margin:0"><b>${notYet}</b> of the ${allDays.length} days in this range ${notYet === 1 ? "has" : "have"} no station values${stDays.size ? "" : " at all"} yet. The backfill saves them as it works back through past years (days with no forecast issued aren&rsquo;t checked). Until then, the daily result for each PSA is on the <b>Weather check</b> tab.</p></div>` : "";
   const days = [...new Set(obs.map(r => r.date))].sort(), nd = days.length;
   const byId = new Map();
   for (const r of obs) { if (!byId.has(r.station_id)) byId.set(r.station_id, []); byId.get(r.station_id).push(r); }
@@ -3196,8 +3282,11 @@ function renderStations() {
   const stH = `<div class="card"><h2>Stations${psaSel ? " in " + psaSel : ""} (${list.length})</h2>
     <p class="note">Click a station to see its daily values. Wind in mph; temperature and RH are afternoon values. &ldquo;Typical max&rdquo; is what the Burn Environment temperature check compares against.</p>
     <div style="overflow-x:auto"><table class="list">${head}${rows}</table></div></div>`;
-  box.innerHTML = mapH + psaH + stH;
+  box.innerHTML = keptNote + mapH + sdCard(psaSel) + psaH + stH;
   if ($("stWrap")) { bindTips($("stWrap"), $("stTip"), "g.stpt", el => el.dataset.tip); bindStZoom(); }
+  box.querySelectorAll("tr[data-sd]").forEach(tr => tr.onclick = () => { ST.sdOpen = ST.sdOpen === tr.dataset.sd ? "" : tr.dataset.sd; renderStations(); });
+  if ($("sdShow")) $("sdShow").onchange = e => { ST.sdShow = e.target.value; ST.sdOpen = ""; renderStations(); };
+  if ($("sdMore")) $("sdMore").onclick = () => { ST.sdAll = true; renderStations(); };
   box.querySelectorAll("tr[data-st]").forEach(tr => tr.onclick = () => { ST.open = ST.open === tr.dataset.st ? "" : tr.dataset.st; renderStations(); });
   $("stCsv").onclick = () => {
     const H = ["station_id", "name", "type", "psa", "lat", "lon", "elev_ft", "state", "typical_max_f", "days_reported", "days_in_range", "last_report", "max_erc", "max_bi", ...autos.map(t => t.letter + "_days")];

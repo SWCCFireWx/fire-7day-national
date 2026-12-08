@@ -582,6 +582,57 @@ def evaluate(g, cfg, d, saved, stations, psas):
     return rows, st_rows
 
 
+# ------------------------------------------------------------------ station values kept for every day
+# station_obs.csv keeps the full station rows for ~120 days. Every day is also kept for good, one small row per
+# station (daily max/min only), in monthly files the website loads for whatever range is picked:
+#   data/<GACC>/station_days/<YYYY-MM>.csv           nightly check
+#   data/<GACC>/history/station_days/<YYYY-MM>.csv   backfill (days before the nightly check started)
+# Station name, type, PSA and typical max come from data/<GACC>/stations.csv.
+SD_COLS = ["date", "station_id", "hours", "max_temp_f", "min_rh", "max_wind_mph", "max_gust_mph", "erc", "bi", "met"]
+SD_CHECKED = "station_checked.csv"     # dates whose station values are saved (some days have no stations reporting)
+
+
+def _r(v, nd=0):
+    if v in (None, ""):
+        return ""
+    try:
+        x = round(float(v), nd)
+    except ValueError:
+        return ""
+    return int(x) if nd == 0 else x
+
+
+def compact_station_row(r):
+    return {"date": r["date"], "station_id": r["station_id"], "hours": r.get("hours", ""),
+            "max_temp_f": _r(r.get("max_temp_f")), "min_rh": _r(r.get("min_rh")), "max_wind_mph": _r(r.get("max_wind_mph")),
+            "max_gust_mph": _r(r.get("max_gust_mph")), "erc": _r(r.get("erc")), "bi": _r(r.get("bi")), "met": r.get("triggers_hit", "")}
+
+
+def save_station_days(base_dir, by_day):
+    """by_day: date -> station rows (evaluate()'s st_rows). Rewrites those dates in the monthly files under base_dir."""
+    if not by_day:
+        return 0
+    sd = os.path.join(base_dir, "station_days")
+    os.makedirs(sd, exist_ok=True)
+    n = 0
+    for ym in sorted({d[:7] for d in by_day}):
+        p = os.path.join(sd, f"{ym}.csv")
+        rows = [r for r in read_csv(p) if r["date"] not in by_day]
+        for d, srows in by_day.items():
+            if d[:7] == ym:
+                rows += [compact_station_row(r) for r in srows]
+                n += len(srows)
+        write_csv(p, sorted(rows, key=lambda r: (r["date"], r["station_id"])), SD_COLS)
+    cp = os.path.join(base_dir, SD_CHECKED)
+    done = {r["date"] for r in read_csv(cp)} | set(by_day)
+    write_csv(cp, [{"date": d} for d in sorted(done)], ["date"])
+    return n
+
+
+def station_checked(base_dir):
+    return {r["date"] for r in read_csv(os.path.join(base_dir, SD_CHECKED))}
+
+
 # ------------------------------------------------------------------ io
 def read_csv(p):
     if not os.path.exists(p):
@@ -729,6 +780,11 @@ def main():
             log(g, ds, f"ok; criteria={rows[0]['criteria_set'] if rows else ''}; met={met}")
             print(f"{g} {ds}: {len(rows)} PSAs; met {met}")
         write_csv(out_path, [r for k in sorted(results) for r in sorted(results[k], key=lambda x: x["psa"])], OUT_COLS)
+        # every day's station values, kept for good in small monthly files (station_obs.csv keeps only ~120 days)
+        try:
+            save_station_days(gdir, {d: st_results[d] for d in st_results})
+        except Exception as e:
+            print(f"{g}: station values not saved to station_days/: {e}")
         keep_from = (today - timedelta(days=ST_KEEP_DAYS)).isoformat()   # station detail for recent days; obs_raw keeps everything
         write_csv(st_path, [r for k in sorted(st_results) if k >= keep_from for r in sorted(st_results[k], key=lambda x: (x["psa"], x["name"]))], ST_COLS)
         # this GACC's station list (RAWS and ASOS/AWOS inside its PSAs), with the typical max each one is checked against

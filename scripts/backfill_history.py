@@ -458,7 +458,7 @@ def backfill_weather(psas, idx, codes, deadline, only=None):
         stations += vw.load_asos(psas)
     except Exception as e:
         print(f"ASOS/AWOS station list unavailable: {e}")
-    plan, files, prog = {}, {}, idx.setdefault("weather", {})
+    plan, files, prog, redo = {}, {}, idx.setdefault("weather", {}), {}
     for g in codes:
         if only and g != only:
             continue
@@ -468,8 +468,14 @@ def backfill_weather(psas, idx, codes, deadline, only=None):
         live_from = first_date(os.path.join(gaccs.gacc_dir(g), "observed.csv")) or date.today().isoformat()
         want = forecast_days(g, live_from)
         files[g] = ObsFiles(g)
-        todo = sorted(want - files[g].done(), reverse=True)
-        prog[g] = {"days": len(want), "done": len(want) - len(todo), "before": live_from}
+        done = files[g].done()
+        new_days = want - done
+        # days checked before station values were kept: fetch them again (once) to save each station's values
+        redo[g] = (done & want) - vw.station_checked(hdir(g))
+        if redo[g]:
+            print(f"{g}: {len(redo[g])} past days to fetch again for station values")
+        todo = sorted(new_days | redo.get(g, set()), reverse=True)
+        prog[g] = {"days": len(want), "done": len(want) - len(new_days), "before": live_from, "station_redo": len(redo[g])}
         if todo:
             plan[g] = todo
     left = sum(len(v) for v in plan.values())
@@ -527,18 +533,22 @@ def backfill_weather(psas, idx, codes, deadline, only=None):
             if not raws and not asos:
                 print(f"{g} {d0}..{d1}: no weather data returned; will try again next run")
                 continue
+            by_day = {}
             for ds in days:
                 saved = {"raws": raws.get(ds, {}), "asos": asos.get(ds, {}), "erc": erc.get(ds, {}), "bi": bi.get(ds, {}),
                          "missing": [k for k, v in (("raws", raws.get(ds)), ("erc", erc.get(ds))) if not v] + ([] if asos_ok else ["asos"])}
-                rows, _ = vw.evaluate(g, cfg, date.fromisoformat(ds), saved, g_st, psas)
+                rows, srows = vw.evaluate(g, cfg, date.fromisoformat(ds), saved, g_st, psas)
                 for r in rows:
                     r["checked_at_utc"] = r["checked_at_utc"] + " (backfill)"
                 files[g].put(ds, rows)
+                by_day[ds] = srows
                 todo.remove(ds)
             files[g].write({int(d[:4]) for d in days})
-            prog[g]["done"] += len(days)
+            kept = vw.save_station_days(hdir(g), by_day)
+            prog[g]["done"] += sum(1 for d in days if d not in redo.get(g, ()))
+            prog[g]["station_redo"] = len(redo[g] - set(by_day)); redo[g] -= set(by_day)
             met = sum(1 for ds in days for r in files[g].rows[int(ds[:4])][ds] if r["observed"])
-            print(f"{g} {d0}..{d1}: {len(days)} days checked in {time.time() - t0:.0f}s; {met} PSA-days met a trigger")
+            print(f"{g} {d0}..{d1}: {len(days)} days checked in {time.time() - t0:.0f}s; {met} PSA-days met a trigger; {kept} station values saved")
         save_index(idx, codes)
 
 
