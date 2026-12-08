@@ -27,6 +27,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2024,
     2025,
     2026
    ],
@@ -52,6 +53,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2024,
     2025,
     2026
    ],
@@ -77,6 +79,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2024,
     2025,
     2026
    ],
@@ -102,6 +105,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2024,
     2025,
     2026
    ],
@@ -127,6 +131,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2024,
     2025,
     2026
    ],
@@ -152,6 +157,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2024,
     2025,
     2026
    ],
@@ -177,6 +183,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2024,
     2025,
     2026
    ],
@@ -202,6 +209,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2024,
     2025,
     2026
    ],
@@ -227,6 +235,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2024,
     2025,
     2026
    ],
@@ -250,52 +259,52 @@
   2025,
   2026
  ],
- "updated_utc": "2026-12-08T15:32:20Z",
+ "updated_utc": "2026-12-08T16:26:26Z",
  "weather": {
   "EA": {
    "before": "2026-10-24",
    "days": 1391,
-   "done": 544
+   "done": 789
   },
   "GB": {
    "before": "2026-10-24",
    "days": 1385,
-   "done": 544
+   "done": 786
   },
   "NC": {
    "before": "2026-10-24",
    "days": 1390,
-   "done": 544
+   "done": 789
   },
   "NR": {
    "before": "2026-10-24",
    "days": 1383,
-   "done": 541
+   "done": 782
   },
   "NW": {
    "before": "2026-10-24",
    "days": 1376,
-   "done": 544
+   "done": 789
   },
   "RM": {
    "before": "2026-10-24",
    "days": 1384,
-   "done": 544
+   "done": 783
   },
   "SA": {
    "before": "2026-10-24",
    "days": 1390,
-   "done": 544
+   "done": 789
   },
   "SC": {
    "before": "2026-10-24",
    "days": 1390,
-   "done": 537
+   "done": 789
   },
   "SW": {
    "before": "2026-10-24",
    "days": 1378,
-   "done": 537
+   "done": 789
   }
  },
  "years": [
