@@ -120,6 +120,37 @@ def gacc_dir(code):
     return p
 
 
+# ------------------------------------------------------------------ significant fire thresholds per PSA
+# data/psa_fire_thresholds.csv holds each PSA's documented threshold (National PSA 7-Day and MS thresholds):
+#   method "size"   -> a significant fire day is a fire of at least sig_fire_acres (new fire, or that much growth in a day)
+#   method "number" -> a significant fire day is a day with at least sig_fire_count new fire starts in the PSA
+# A PSA with no row (or no method) uses its GACC's fire_min_acres. Edit the CSV on GitHub, or on the Criteria tab.
+THRESH_PATH = os.path.join(DATA, "psa_fire_thresholds.csv")
+THRESH_COLS = ["psa", "gacc", "method", "sig_fire_acres", "sig_fire_count", "source", "updated", "notes"]
+
+
+def psa_fire_thresholds():
+    import csv
+    if not os.path.exists(THRESH_PATH):
+        return {}
+    with open(THRESH_PATH, newline="") as fh:
+        return {r["psa"].strip().upper(): r for r in csv.DictReader(fh)}
+
+
+def fire_record_min(code, cfg=None):
+    """Smallest fire (acres) worth recording for a GACC: its smallest PSA size threshold, or fire_min_acres."""
+    cfg = cfg or load_config(code)
+    base = float(cfg.get("fire_min_acres", 100) or 100)
+    sizes = []
+    for psa, r in psa_fire_thresholds().items():
+        if gacc_of(psa) == code and r.get("method") == "size":
+            try:
+                sizes.append(float(r["sig_fire_acres"]))
+            except (TypeError, ValueError):
+                pass
+    return max(1.0, min(sizes + [base]))
+
+
 def update_index(psas_by_gacc):
     """config/gaccs.json lists the GACCs and their PSAs; the website reads it to build the GACC bar."""
     idx = {"gaccs": []}

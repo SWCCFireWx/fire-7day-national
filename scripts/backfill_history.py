@@ -179,6 +179,11 @@ def backfill_starts(psas, idx, codes, only=None):
     live = [first_date(os.path.join(gaccs.gacc_dir(g), "starts.csv")) for g in codes]
     live_from = min([d for d in live if d] or [date.today().isoformat()])
     done = set(idx.get("starts_done") or [])
+    # fires are recorded down to each GACC's smallest PSA threshold; when that changes, redo the years
+    fmin = {g: gaccs.fire_record_min(g) for g in codes}
+    if idx.get("fires_min") != fmin:
+        print(f"Fire size thresholds changed ({idx.get('fires_min')} -> {fmin}); fetching past fires again")
+        done = set()
     for y in range(FIRST_YEAR, int(live_from[:4]) + 1):
         if y in done:
             continue
@@ -230,7 +235,7 @@ def backfill_starts(psas, idx, codes, only=None):
             vw.write_csv(ap, sorted(auto, key=lambda r: (r["date"], r["psa"])), AUTO_COLS)
 
             # new large fires on their discovery day
-            min_ac = float(cfg.get("fire_min_acres", uf.DEFAULT_MIN) or uf.DEFAULT_MIN)
+            min_ac = gaccs.fire_record_min(g, cfg)     # smallest PSA threshold; the website applies each PSA's own
             rows = []
             for f in fires.values():
                 if gaccs.gacc_of(f["psa"]) != g or f["acres"] < min_ac:
@@ -246,7 +251,11 @@ def backfill_starts(psas, idx, codes, only=None):
             print(f"  {g} {y}: {sum(c['starts'] for c in counts.values())} starts, {n_auto} auto Lightning days, {len(rows)} new large fires")
         done.add(y)
         idx["starts_done"] = sorted(done)
+        if all(yy in done for yy in range(FIRST_YEAR, int(live_from[:4]) + 1)):
+            idx["fires_min"] = fmin
         save_index(idx, codes)
+    if all(yy in done for yy in range(FIRST_YEAR, int(live_from[:4]) + 1)):
+        idx["fires_min"] = fmin
 
 
 # ------------------------------------------------------------------ lightning-start baseline per PSA
@@ -470,10 +479,11 @@ def backfill_weather(psas, idx, codes, deadline, only=None):
         files[g] = ObsFiles(g)
         done = files[g].done()
         new_days = want - done
-        # days checked before station values were kept: fetch them again (once) to save each station's values
+        # days checked before station values and the quality check were kept: fetch them again (once), since past
+        # days keep no hourly values to re-check
         redo[g] = (done & want) - vw.station_checked(hdir(g))
         if redo[g]:
-            print(f"{g}: {len(redo[g])} past days to fetch again for station values")
+            print(f"{g}: {len(redo[g])} past days to fetch again for station values and the quality check")
         todo = sorted(new_days | redo.get(g, set()), reverse=True)
         prog[g] = {"days": len(want), "done": len(want) - len(new_days), "before": live_from, "station_redo": len(redo[g])}
         if todo:

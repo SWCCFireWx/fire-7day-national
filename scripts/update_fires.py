@@ -295,7 +295,7 @@ def run_areas(psas, feats, starts_feats, today_s):
         gdir = gaccs.gacc_dir(g)
         update_area(g, os.path.join(gdir, "fires.csv"), os.path.join(gdir, "fire_tracking.csv"),
                     {k: v for k, v in allf.items() if gaccs.gacc_of(v["psa"]) == g}, tz,
-                    float(cfg.get("fire_min_acres", DEFAULT_MIN) or DEFAULT_MIN), today)
+                    gaccs.fire_record_min(g, cfg), today)      # smallest PSA threshold; the website applies each PSA's own
         if alls is not None:
             counts = update_starts(g, os.path.join(gdir, "starts.csv"), [x for x in alls if gaccs.gacc_of(x[0]) == g],
                                    sorted(p for p in psas if gaccs.gacc_of(p) == g), tz, today)

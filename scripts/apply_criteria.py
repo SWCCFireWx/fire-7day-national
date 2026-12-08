@@ -188,6 +188,41 @@ def save_confirmed(g, sub, letters):
     return add, rem
 
 
+def save_thresholds(g, given, author):
+    """Significant fire thresholds for this GACC's PSAs (data/psa_fire_thresholds.csv); returns summary lines."""
+    if not isinstance(given, dict):
+        return []
+    import csv
+    cur = gaccs.psa_fire_thresholds()
+    changed = []
+    for psa, v in given.items():
+        psa = str(psa).strip().upper()
+        if gaccs.gacc_of(psa) != g or not re.fullmatch(r"[A-Z0-9]{3,8}", psa) or not isinstance(v, dict):
+            fail(f"{psa} isn't a {g} PSA.")
+        meth = str(v.get("method") or "").lower()
+        if meth not in ("size", "number", ""):
+            fail(f"{psa}: the threshold type must be size or number.")
+        acres = number(v.get("sig_fire_acres"), 1, 1000000, f"{psa} significant fire size") if meth == "size" else None
+        count = number(v.get("sig_fire_count"), 1, 1000, f"{psa} significant fire count", True) if meth == "number" else None
+        if meth == "size" and acres is None or meth == "number" and count is None:
+            fail(f"{psa}: a {meth} threshold needs a value.")
+        old = cur.get(psa, {})
+        row = {"psa": psa, "gacc": g, "method": meth, "sig_fire_acres": "" if acres is None else (int(acres) if acres == int(acres) else acres),
+               "sig_fire_count": "" if count is None else int(count), "notes": text(v.get("notes"), 200)}
+        if all(str(old.get(k, "")) == str(row[k]) for k in ("method", "sig_fire_acres", "sig_fire_count", "notes")):
+            continue
+        row.update({"source": f"Changed on the website by @{author}", "updated": date.today().isoformat()})
+        cur[psa] = row
+        changed.append(psa + ": " + (f"{row['sig_fire_acres']} ac" if meth == "size" else f"{row['sig_fire_count']} fires in a day" if meth == "number" else "GACC default"))
+    if changed:
+        with open(gaccs.THRESH_PATH, "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=gaccs.THRESH_COLS, lineterminator="\n", extrasaction="ignore")
+            w.writeheader()
+            w.writerows(sorted(cur.values(), key=lambda r: r["psa"]))
+        return ["- Significant fire thresholds changed: " + "; ".join(changed)]
+    return []
+
+
 def main():
     body = os.environ.get("ISSUE_BODY", "")
     author = os.environ.get("ISSUE_AUTHOR", "").strip()
@@ -308,6 +343,7 @@ def main():
     lt_note = text(sub.get("lightning_threshold_note", cfg.get("lightning_threshold_note", "")), 200)
 
     add, rem = save_confirmed(g, sub, {t["letter"] for st in sets.values() for t in st["triggers"]})
+    thr_lines = save_thresholds(g, sub.get("psa_fire_thresholds"), author)
 
     cfg.update({"criteria_sets": sets, "schedule": sched, "typical_peak_max_f": dict(sorted(tpm.items())),
                 "typical_max": typical, "erc_fuel_model": fm,
@@ -327,6 +363,7 @@ def main():
         lines.append("- Confirmed days added: " + "; ".join(f"{r['date']} {r['psa']} {r['trigger']}" for r in add))
     if rem:
         lines.append("- Confirmed days removed: " + "; ".join(f"{r['date']} {r['psa']} {r['trigger']}" for r in rem))
+    lines += thr_lines
     if "editors" in sub and admin:
         lines.append("- Editors: " + (", ".join("@" + e for e in cfg["editors"]) or "none"))
     with open(RESULT, "w") as fh:

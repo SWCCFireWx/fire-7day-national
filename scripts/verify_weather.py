@@ -57,7 +57,7 @@ REFRESH_DAYS = 30
 
 ST_KEEP_DAYS = 120   # days of per-station results kept in data/<GACC>/station_obs.csv (the website's Weather data tab)
 ST_COLS = ["date", "station_id", "name", "type", "psa", "hours", "max_temp_f", "min_rh", "max_wind_mph", "max_gust_mph",
-           "erc", "bi", "typical_max_f", "triggers_hit"]
+           "erc", "bi", "typical_max_f", "triggers_hit", "qc"]
 OUT_COLS = ["date", "psa", "criteria_set", "raws_reporting", "asos_reporting", "stations_needed", "observed",
             "trigger_hits", "hit_stations", "max_temp_f", "min_rh", "max_wind_mph",
             "max_gust_mph", "erc", "erc_stations", "bi", "bi_stations", "dry_stations", "sources_missing", "checked_at_utc"]
@@ -472,6 +472,120 @@ def typical_max(cfg, psa, elev):
     return float(tm.get("base_f_at_1000ft", 98)) - float(tm.get("drop_per_1000ft", 3.5)) * (e - 1000.0) / 1000.0
 
 
+# ------------------------------------------------------------------ quality control of hourly values
+# Applied to every station's hours before anything is checked, so a bad value can't meet a trigger or show as a
+# day's max. Dropped values are counted per station in the "qc" column (e.g. "gust 7h; wind 1h").
+QC = {"wind_max": 100, "gust_max": 150, "gust_factor": 3.0, "gust_excess": 30, "spike_wind": 30, "spike_gust": 40,
+      "stuck_hours": 12, "bad_gust_share": 0.5}
+
+
+def qc_hours(hours):
+    """Returns (clean hours, note). Each hour is [hour, temp, rh, wind, gust]."""
+    H = [list(h) for h in sorted(hours, key=lambda h: h[0])]
+    bad = defaultdict(int)
+    def drop(h, i, what):
+        if H[h][i] is not None:
+            H[h][i] = None; bad[what] += 1
+    for h, (hr, t, rh, ws, g) in enumerate(H):
+        if t is not None and not -60 <= t <= 135:
+            drop(h, 1, "temp")
+        if rh is not None and not 1 <= rh <= 100:                              # 0% doesn't happen outdoors; a dead sensor reads it
+            drop(h, 2, "RH")
+        if ws is not None and not 0 <= ws <= QC["wind_max"]:
+            drop(h, 3, "wind")
+        if g is not None and not 0 <= g <= QC["gust_max"]:
+            drop(h, 4, "gust")
+    for h, (hr, t, rh, ws, g) in enumerate(H):
+        if g is None:
+            continue
+        if ws is not None and g < ws - 2:                                      # a gust can't be below the sustained wind
+            drop(h, 4, "gust")
+        elif ws is not None and g > QC["gust_factor"] * ws and g - ws > QC["gust_excess"]:   # gust far out of line with the wind
+            drop(h, 4, "gust")
+        elif ws is None and g > 80:
+            drop(h, 4, "gust")
+    # one-hour spikes: well above both neighbouring hours
+    for i, lim, what in ((3, QC["spike_wind"], "wind"), (4, QC["spike_gust"], "gust")):
+        for h in range(1, len(H) - 1):
+            v, a, b = H[h][i], H[h - 1][i], H[h + 1][i]
+            if v is not None and a is not None and b is not None and v - a > lim and v - b > lim:
+                drop(h, i, what)
+    # stuck sensor: the same non-zero wind for many hours in a row
+    run = 1
+    for h in range(1, len(H) + 1):
+        if h < len(H) and H[h][3] is not None and H[h][3] == H[h - 1][3] and H[h][3] > 0:
+            run += 1; continue
+        if run >= QC["stuck_hours"]:
+            for k in range(h - run, h):
+                drop(k, 3, "wind (stuck)"); drop(k, 4, "gust")
+        run = 1
+    # stuck RH sensor: the same reading for many hours in a row
+    run = 1
+    for h in range(1, len(H) + 1):
+        if h < len(H) and H[h][2] is not None and H[h][2] == H[h - 1][2] and H[h][2] < 100:
+            run += 1; continue
+        if run >= QC["stuck_hours"]:
+            for k in range(h - run, h):
+                drop(k, 2, "RH (stuck)")
+        run = 1
+    # if most of a day's gusts failed, the gust sensor isn't trusted that day at all
+    ng = sum(1 for h in hours if h[4] is not None)
+    if ng and bad["gust"] >= QC["bad_gust_share"] * ng:
+        for h in range(len(H)):
+            drop(h, 4, "gust")
+    note = "; ".join(f"{k} {v}h" for k, v in sorted(bad.items()) if v)
+    return H, note
+
+
+# Neighbour check: after the checks above, each station's day is compared with the stations around it (within
+# 50 miles, at or above 2,500 ft below its elevation, so a ridge top isn't judged by valley sites). A value is
+# removed only when it's far beyond every comparable neighbour, which needs at least 3 of them reporting that day.
+NB = {"radius_mi": 50, "elev_band_ft": 2500, "min_neighbours": 3,
+      "gust_x": 1.75, "gust_plus": 30, "wind_x": 2.0, "wind_plus": 25, "rh_minus": 25}
+
+
+def _mi(a, b):
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 3958.8 * 2 * math.asin(math.sqrt(h))
+
+
+def neighbour_check(clean, meta):
+    """clean: sid -> qc'd hours. Removes values far out of line with every comparable neighbour.
+    Returns sid -> extra note."""
+    pos, day = {}, {}
+    for sid, H in clean.items():
+        m = meta.get(sid) or {}
+        try:
+            pos[sid] = (float(m["lat"]), float(m["lon"]), float(m.get("elev_ft") or 0))
+        except (KeyError, TypeError, ValueError):
+            continue
+        ws = [h[3] for h in H if h[3] is not None]; gs = [h[4] for h in H if h[4] is not None]; rs = [h[2] for h in H if h[2] is not None]
+        day[sid] = (max(ws) if ws else None, max(gs) if gs else None, min(rs) if rs else None)
+    notes = {}
+    ids = list(pos)
+    for sid in ids:
+        p = pos[sid]
+        nb = [o for o in ids if o != sid and pos[o][2] >= p[2] - NB["elev_band_ft"] and _mi(p, pos[o]) <= NB["radius_mi"]]
+        if len(nb) < NB["min_neighbours"]:
+            continue
+        H, bad = clean[sid], defaultdict(int)
+        for i, k, lim_fn, worse in ((3, "wind", lambda hi: max(NB["wind_x"] * hi, hi + NB["wind_plus"]), lambda v, lim: v > lim),
+                                    (4, "gust", lambda hi: max(NB["gust_x"] * hi, hi + NB["gust_plus"]), lambda v, lim: v > lim),
+                                    (2, "RH", lambda lo: lo - NB["rh_minus"], lambda v, lim: v < lim)):
+            vals = [day[o][{3: 0, 4: 1, 2: 2}[i]] for o in nb]
+            vals = [v for v in vals if v is not None]
+            if len(vals) < NB["min_neighbours"]:
+                continue
+            lim = lim_fn(min(vals) if i == 2 else max(vals))
+            for h in H:
+                if h[i] is not None and worse(h[i], lim):
+                    h[i] = None; bad[k] += 1
+        if bad:
+            notes[sid] = "; ".join(f"{k} {v}h (neighbours)" for k, v in sorted(bad.items()))
+    return notes
+
+
 def station_summary(hours, aft):
     s = {"maxt": None, "minrh": None, "maxws": None, "maxg": None}
     for hr, t, rh, ws, g in hours:
@@ -535,10 +649,15 @@ def evaluate(g, cfg, d, saved, stations, psas):
         obs.update(saved.get("asos") or {})
     ercs, bis = saved.get("erc") or {}, saved.get("bi") or {}
     per = defaultdict(list)
+    qcn, clean = {}, {}
     for sid, hours in obs.items():
-        m = meta.get(sid)
-        if m:
-            per[m["psa"]].append((m, hours, station_summary(hours, aft)))
+        if sid in meta:
+            clean[sid], qcn[sid] = qc_hours(hours)
+    for sid, note in neighbour_check(clean, meta).items():
+        qcn[sid] = "; ".join(x for x in (qcn.get(sid), note) if x)
+    for sid, hours in clean.items():
+        m = meta[sid]
+        per[m["psa"]].append((m, hours, station_summary(hours, aft)))
     rows, st_rows = [], []
     for psa in sorted(p for p in psas if gaccs.gacc_of(p) == g):
         sts, n = per.get(psa, []), len(per.get(psa, []))
@@ -578,7 +697,8 @@ def evaluate(g, cfg, d, saved, stations, psas):
                             "max_wind_mph": "" if sm["maxws"] is None else sm["maxws"],
                             "max_gust_mph": "" if sm["maxg"] is None else sm["maxg"],
                             "erc": "" if ercs.get(sid) is None else ercs[sid], "bi": "" if bis.get(sid) is None else bis[sid],
-                            "typical_max_f": round(typical_max(cfg, psa, m.get("elev_ft")), 1), "triggers_hit": hits_by.get(sid, "")})
+                            "typical_max_f": round(typical_max(cfg, psa, m.get("elev_ft")), 1), "triggers_hit": hits_by.get(sid, ""),
+                            "qc": qcn.get(sid, "")})
     return rows, st_rows
 
 
@@ -588,8 +708,8 @@ def evaluate(g, cfg, d, saved, stations, psas):
 #   data/<GACC>/station_days/<YYYY-MM>.csv           nightly check
 #   data/<GACC>/history/station_days/<YYYY-MM>.csv   backfill (days before the nightly check started)
 # Station name, type, PSA and typical max come from data/<GACC>/stations.csv.
-SD_COLS = ["date", "station_id", "hours", "max_temp_f", "min_rh", "max_wind_mph", "max_gust_mph", "erc", "bi", "met"]
-SD_CHECKED = "station_checked.csv"     # dates whose station values are saved (some days have no stations reporting)
+SD_COLS = ["date", "station_id", "hours", "max_temp_f", "min_rh", "max_wind_mph", "max_gust_mph", "erc", "bi", "met", "qc"]
+SD_CHECKED = "station_checked_qc.csv"  # dates whose station values are saved after the quality check (some days have none)
 
 
 def _r(v, nd=0):
@@ -605,7 +725,8 @@ def _r(v, nd=0):
 def compact_station_row(r):
     return {"date": r["date"], "station_id": r["station_id"], "hours": r.get("hours", ""),
             "max_temp_f": _r(r.get("max_temp_f")), "min_rh": _r(r.get("min_rh")), "max_wind_mph": _r(r.get("max_wind_mph")),
-            "max_gust_mph": _r(r.get("max_gust_mph")), "erc": _r(r.get("erc")), "bi": _r(r.get("bi")), "met": r.get("triggers_hit", "")}
+            "max_gust_mph": _r(r.get("max_gust_mph")), "erc": _r(r.get("erc")), "bi": _r(r.get("bi")), "met": r.get("triggers_hit", ""),
+            "qc": r.get("qc", "")}
 
 
 def save_station_days(base_dir, by_day):
@@ -710,7 +831,8 @@ def main():
                      (("erc" in (r.get("sources_missing") or "").split() or r["date"] in no_erc) and age(r["date"]) <= 30)
                      or ("asos" in (r.get("sources_missing") or "").split() and age(r["date"]) <= 7))}
             todo = sorted(set(todo) | retry)
-            if not os.path.exists(st_path) or (existing and ("haines" in existing[0] or "asos_reporting" not in existing[0])):
+            no_qc = bool(st_results) and "qc" not in next(iter(st_results.values()))[0]   # saved before the quality check
+            if not os.path.exists(st_path) or no_qc or (existing and ("haines" in existing[0] or "asos_reporting" not in existing[0])):
                 # first run with station results, results made with the old Haines check, or before ASOS/BI: redo every saved day
                 todo = sorted(set(todo) | {f[:-8] for f in os.listdir(raw_dir) if f.endswith(".json.gz")})
         g_st = [s for s in stations if s.get("gacc") == g]

@@ -284,6 +284,8 @@
   .vd-above, .vd-below { color: var(--warn); font-weight: 600; }
   .chartwrap .ax.vd-within { fill: var(--good); }
   .chartwrap .ax.vd-above, .chartwrap .ax.vd-below { fill: var(--warn); }
+  .thrgrid { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+  .thrgrid span { white-space: nowrap; }
   .vd-unclear { color: var(--muted); font-weight: 600; }
   .chartwrap .ax.vd-unclear { fill: var(--muted); }
   table.num tr.total td { font-weight: 600; border-top: 2px solid var(--line); }
@@ -499,10 +501,10 @@
       <option value="csi">Skill (CSI)</option><option value="pod">Events caught (POD)</option><option value="far">False alarm ratio</option><option value="bias">Bias</option><option value="events">Number of events</option><option value="yes">Number of yes forecasts</option></select></div>
     <div class="ctl" data-mp="season"><label for="mpFrom">From</label><input id="mpFrom" type="date"></div>
     <div class="ctl" data-mp="season"><label for="mpTo">To</label><input id="mpTo" type="date"></div>
-      <div class="ctl" data-mp="outcome season"><label for="mpObs">Verify against</label><select id="mpObs"><option value="fire">Significant fire growth (100+ ac in a day)</option><option value="wx">Observed High Risk weather</option><option value="either">Fire or High Risk weather</option></select></div>
+      <div class="ctl" data-mp="outcome season"><label for="mpObs">Verify against</label><select id="mpObs"><option value="fire">Significant fire (each PSA&rsquo;s threshold)</option><option value="wx">Observed High Risk weather</option><option value="either">Fire or High Risk weather</option></select></div>
       <div class="ctl"><label for="mpLead">Forecast</label><select id="mpLead"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option><option value="4">Day 4</option><option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option></select></div>
       <div class="ctl" data-mp="outcome season"><label for="mpYes">A &ldquo;yes&rdquo; forecast is</label><select id="mpYes"><option value="hr" selected>High Risk only (W, B or L)</option><option value="hrvd">High Risk or Moderate Risk</option></select></div>
-      <div class="ctl" id="mpAcresCtl" data-mp="outcome season"><label for="mpAcres">Fire growth of at least</label><span><input id="mpAcres" type="number" min="0" value="0" style="width:90px"> <span class="note">acres</span></span></div>
+      <div class="ctl" id="mpAcresCtl" data-mp="outcome season"><label for="mpAcres">Same size for every PSA</label><span><input id="mpAcres" type="number" min="0" value="" placeholder="PSA" style="width:90px"> <span class="note">acres (blank = each PSA&rsquo;s threshold)</span></span></div>
   </div>
   <div class="card" id="mpBox"></div>
 </section>
@@ -541,7 +543,7 @@
   <div class="card controls">
     <div class="ctl"><label for="obsDef">Verify against</label>
       <select id="obsDef">
-        <option value="fire">Significant fire growth (100+ ac in a day)</option>
+        <option value="fire">Significant fire (each PSA&rsquo;s threshold)</option>
         <option value="wx">Observed High Risk weather</option>
         <option value="either">Fire or High Risk weather</option>
       </select></div>
@@ -558,8 +560,8 @@
       </select></div>
     <div class="ctl"><label for="scoreFrom">From</label><input id="scoreFrom" type="date"></div>
     <div class="ctl"><label for="scoreTo">To</label><input id="scoreTo" type="date"></div>
-    <div class="ctl" id="acresCtl"><label for="minAcres">Fire growth of at least</label>
-      <span><input id="minAcres" type="number" min="0" value="0" style="width:90px"> <span class="note">acres</span></span></div>
+    <div class="ctl" id="acresCtl"><label for="minAcres">Same size for every PSA</label>
+      <span><input id="minAcres" type="number" min="0" value="" placeholder="PSA" style="width:90px"> <span class="note">acres (blank = each PSA&rsquo;s threshold)</span></span></div>
   </div>
   <div class="subtabs" id="scTabs"></div>
   <div id="scoreBody"></div>
@@ -567,10 +569,10 @@
 
 <section id="analysis">
   <div class="card controls">
-      <div class="ctl"><label for="anObs">Verify against</label><select id="anObs"><option value="fire">Significant fire growth (100+ ac in a day)</option><option value="wx">Observed High Risk weather</option><option value="either">Fire or High Risk weather</option></select></div>
+      <div class="ctl"><label for="anObs">Verify against</label><select id="anObs"><option value="fire">Significant fire (each PSA&rsquo;s threshold)</option><option value="wx">Observed High Risk weather</option><option value="either">Fire or High Risk weather</option></select></div>
       <div class="ctl"><label for="anLead">Forecast</label><select id="anLead"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option><option value="4">Day 4</option><option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option></select></div>
       <div class="ctl"><label for="anYes">A &ldquo;yes&rdquo; forecast is</label><select id="anYes"><option value="hr" selected>High Risk only (W, B or L)</option><option value="hrvd">High Risk or Moderate Risk</option></select></div>
-      <div class="ctl" id="anAcresCtl"><label for="anAcres">Fire growth of at least</label><span><input id="anAcres" type="number" min="0" value="0" style="width:90px"> <span class="note">acres</span></span></div>
+      <div class="ctl" id="anAcresCtl"><label for="anAcres">Same size for every PSA</label><span><input id="anAcres" type="number" min="0" value="" placeholder="PSA" style="width:90px"> <span class="note">acres (blank = each PSA&rsquo;s threshold)</span></span></div>
     <div class="ctl"><label for="anFrom">From</label><input id="anFrom" type="date"></div>
     <div class="ctl"><label for="anTo">To</label><input id="anTo" type="date"></div>
   </div>
@@ -659,6 +661,11 @@
       <div class="ctl" style="flex:1;min-width:220px"><label for="ltNote">Source or notes (optional)</label><input id="ltNote" type="text" maxlength="200" placeholder="e.g. 95th percentile of daily lightning starts, 2015–2025"></div>
     </div>
   </div>
+  <div class="sub-card" id="thrCard">
+    <h2>Significant fire thresholds</h2>
+    <p class="note">What counts as a significant fire day in each PSA when verifying. <b>Size</b>: a fire of at least that many acres (a new fire&rsquo;s size on its discovery day, or that much growth in a day). <b>Number</b>: at least that many new fire starts in the PSA that day. Starting values are the documented <i>National PSA 7-Day and MS thresholds</i>; change one here if the GACC updates its analysis. <b>GACC default</b> uses 100 acres.</p>
+    <div class="scroll" id="thrEdit"></div>
+  </div>
   <div class="sub-card">
     <h2>Typical peak-season max temperature</h2>
     <p class="note">Used by any trigger with a &ldquo;max temp above typical&rdquo; condition. By default it's estimated from each station's elevation; enter a value for a PSA to override.</p>
@@ -703,12 +710,12 @@
     <h3>Verification</h3>
     <div class="row">
       <div class="ctl"><label for="exObs">Verify against</label>
-        <select id="exObs"><option value="fire">Significant fire growth (100+ ac in a day)</option><option value="wx">Observed High Risk weather</option><option value="either">Fire or High Risk weather</option></select></div>
+        <select id="exObs"><option value="fire">Significant fire (each PSA&rsquo;s threshold)</option><option value="wx">Observed High Risk weather</option><option value="either">Fire or High Risk weather</option></select></div>
       <div class="ctl"><label for="exLead">Forecast</label>
         <select id="exLead"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option><option value="4">Day 4</option><option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option></select></div>
       <div class="ctl"><label for="exYes">A &ldquo;yes&rdquo; forecast is</label>
         <select id="exYes"><option value="hr" selected>High Risk only (W, B or L)</option><option value="hrvd">High Risk or Moderate Risk</option></select></div>
-      <div class="ctl" id="exAcresCtl"><label for="exAcres">Fire growth of at least</label><span><input id="exAcres" type="number" min="0" value="0" style="width:90px"> <span class="note">acres</span></span></div>
+      <div class="ctl" id="exAcresCtl"><label for="exAcres">Same size for every PSA</label><span><input id="exAcres" type="number" min="0" value="" placeholder="PSA" style="width:90px"> <span class="note">acres (blank = each PSA&rsquo;s threshold)</span></span></div>
     </div>
     <h3>Include</h3>
     <div id="exInc" class="inclist">
@@ -719,7 +726,7 @@
       <label><input type="checkbox" value="evo"><span><b>Forecast evolution</b><br><span class="note">Day 7 through Day 1 for every date, with how often it changed</span></span></label>
       <label><input type="checkbox" value="wx" checked><span><b>Observed weather check</b><br><span class="note">Wind and Burn Environment results with the stations that hit</span></span></label>
       <label><input type="checkbox" value="ltg" checked><span><b>Confirmed days</b><br><span class="note">hand-checked triggers such as Lightning</span></span></label>
-      <label><input type="checkbox" value="fires" checked><span><b>Fire growth</b><br><span class="note">days a fire grew 100+ acres</span></span></label>
+      <label><input type="checkbox" value="fires" checked><span><b>Fire growth</b><br><span class="note">fires that were significant for their PSA that day</span></span></label>
       <label><input type="checkbox" value="starts" checked><span><b>New fire starts</b><br><span class="note">per PSA per day, lightning and human</span></span></label>
       <label><input type="checkbox" value="jumps" checked><span><b>Consistency check</b><br><span class="note">forecasts that jumped two levels</span></span></label>
       <label><input type="checkbox" value="crit"><span><b>Criteria used</b><br><span class="note">criteria sets and when each was in use</span></span></label>
@@ -740,7 +747,7 @@
   <div class="card">
     <h2>What this page is</h2>
     <p>Every night at about 3 am Mountain time a GitHub Action saves the previous day's national 7-Day Significant Fire Potential (all PSAs, all seven days), split by GACC into <code>data/&lt;GACC&gt;/forecasts.csv</code>. It then checks each GACC's previous day against <b>that GACC's own trigger criteria</b> and saves the result to <code>data/&lt;GACC&gt;/observed.csv</code>.</p>
-    <p><b>Past years (2023 on).</b> Earlier years aren't included because PSA boundaries changed before 2023. Forecasts issued before the nightly archive started come from the NPSG archive and are kept in <code>data/&lt;GACC&gt;/history/</code>, one file per year. Use the <b>Years</b> bar at the top to pick a year, or <b>All years</b> for one GACC; every tab then works on that period, including Evolution. Where a GACC published more than once in a day, the last forecast of the day is kept. For those past days a separate GitHub Action (<i>Backfill past years</i>) checks the observed weather the same way as the nightly run: hourly RAWS and ASOS/AWOS, and daily max ERC and BI from FEMS, against each GACC's current criteria. It also adds new fire starts from NIFC by discovery day, with Lightning confirmed automatically where a PSA had more than the set number of lightning starts. Only the daily results are kept for past years, so they aren't re-checked if criteria change later. Fire days for past years are <b>new large fires on their discovery day</b> (100+ acres final size) from NIFC, <b>plus every day with 100+ acres of growth reported on the SIT-209</b> (from <code>data/sit209/</code>, for the years loaded there). NIFC keeps only each fire's latest size, so without the 209 a fire that grew for a week would count only once. Growth reported across a gap of more than one day (a weekend without reports, say) isn't counted, since it can't be placed on one day. Verification uses the <b>latest forecast for each day</b> by default: on days a GACC didn't issue (most weekends and some off-season days), the most recent earlier forecast (up to 3 days old) covers that day. Alaska's past forecasts are viewable, but its weather can't be checked because the current product has no Alaska PSA boundaries.</p>
+    <p><b>Past years (2023 on).</b> Earlier years aren't included because PSA boundaries changed before 2023. Forecasts issued before the nightly archive started come from the NPSG archive and are kept in <code>data/&lt;GACC&gt;/history/</code>, one file per year. Use the <b>Years</b> bar at the top to pick a year, or <b>All years</b> for one GACC; every tab then works on that period, including Evolution. Where a GACC published more than once in a day, the last forecast of the day is kept. For those past days a separate GitHub Action (<i>Backfill past years</i>) checks the observed weather the same way as the nightly run: hourly RAWS and ASOS/AWOS, and daily max ERC and BI from FEMS, against each GACC's current criteria. It also adds new fire starts from NIFC by discovery day, with Lightning confirmed automatically where a PSA had more than the set number of lightning starts. Only the daily results are kept for past years, so they aren't re-checked if criteria change later. Fire days for past years are <b>new fires on their discovery day</b> (final size) from NIFC, <b>plus every day with growth reported on the SIT-209</b>, each judged against the PSA&rsquo;s significant fire threshold (from <code>data/sit209/</code>, for the years loaded there). NIFC keeps only each fire's latest size, so without the 209 a fire that grew for a week would count only once. Growth reported across a gap of more than one day (a weekend without reports, say) isn't counted, since it can't be placed on one day. Verification uses the <b>latest forecast for each day</b> by default: on days a GACC didn't issue (most weekends and some off-season days), the most recent earlier forecast (up to 3 days old) covers that day. Alaska's past forecasts are viewable, but its weather can't be checked because the current product has no Alaska PSA boundaries.</p>
     <p>Use the bar at the top to pick a GACC, or <b>National</b> to see every GACC together. Each GACC has its own High Risk trigger types (letter, name, color) and thresholds, shown on the Criteria tab. To request a change to a GACC's triggers or criteria, email Krista King at krista.king@usda.gov. Lightning, Recreation and other by-hand trigger days can be confirmed by anyone on the <b>Confirm triggers</b> tab. Triggers are either checked automatically from RAWS, or confirmed by hand (like Lightning).</p>
 
     <h3>Forecast categories</h3>
@@ -774,7 +781,7 @@
     <p>Each PSA is checked with every <b>RAWS</b> (FEMS) and <b>ASOS/AWOS</b> airport station (Iowa Environmental Mesonet) inside it. Both are checked the same way for wind, RH and temperature and both count toward the stations needed. ASOS winds are 2-minute averages at about 33 ft, so they often run a little higher than RAWS. <b>ERC</b> and <b>BI</b> are the daily maximum at each RAWS from FEMS (the same values as the FEMS fire danger tables); triggers can require &ldquo;ERC at least&rdquo; or &ldquo;BI at least&rdquo;, and the Weather check, Weather data, Analysis and exports show both. A GACC can turn ASOS/AWOS off with <code>"use_asos": false</code> in its settings file.</p>
 
     <h3>Monthly summary</h3>
-    <p>The first tab is a one-page summary of the month you pick: how often High Risk days had significant fire growth (the product's goal is about 20% or better), fire growth and new starts, triggers observed, verification by forecast day and by PSA, the largest growth days, and the misses and false alarms that have review notes. Use <b>Print / save as PDF</b> to keep or send a copy.</p>
+    <p>The first tab is a one-page summary of the month you pick: how often High Risk days had a significant fire (the product's goal is about 20% or better), fire growth and new starts, triggers observed, verification by forecast day and by PSA, the largest growth days, and the misses and false alarms that have review notes. Use <b>Print / save as PDF</b> to keep or send a copy.</p>
 
     <h3>Lightning confirmed automatically</h3>
     <p>Each night, any PSA whose <b>3-day total of new lightning starts</b> reaches the GACC's chosen percentile of that PSA's own lightning days (85th by default, the top 15%) and at least the GACC's minimum (3 starts by default) (from NIFC) gets Lightning (L) confirmed for that day automatically, saved to <code>data/&lt;GACC&gt;/confirmed.csv</code> with a note starting &ldquo;auto:&rdquo;. If one is wrong, remove it like any confirmed day; it won't be added back. The number is set per GACC on the <b>Criteria</b> tab. The 7-Day product description says it should come from each GACC's own statistical analysis; until a GACC enters its number, 5 is a placeholder and the Criteria tab says so.</p>
@@ -788,8 +795,9 @@
     <h3>Consistency check</h3>
     <p>The <b>Evolution</b> tab flags forecasts that skip a level: going straight between Little or No Risk and Moderate Risk from one day to the next in the same forecast, or for the same day from one issued forecast to the next, and High Risk issued with Little or No Risk fuels. Cells that jumped from the day before are outlined in the grid, and the list can be exported.</p>
 
-    <h3>Significant fire growth (automatic)</h3>
-    <p>The 7-Day product forecasts the chance of a new large fire or significant growth on existing fires on a given day, so fires are counted by the day they grew, not the day they started. Every night (about 3 am) the site reads the size of every active wildfire from the national WFIGS incident feed (NIFC) and compares it with the night before. A fire that grew <b>100 acres or more</b> that day is recorded in <code>data/&lt;GACC&gt;/fires.csv</code> for that day, in the PSA where it started (that GACC's time zone). A new fire counts its whole size on the day it was discovered. One fire can count on many days.</p>
+    <h3>Significant fires (automatic)</h3>
+    <p>The 7-Day product forecasts the chance of a new large fire or significant growth on existing fires on a given day, so fires are counted by the day they grew, not the day they started. Every night (about 3 am) the site reads the size of every active wildfire from the national WFIGS incident feed (NIFC) and compares it with the night before. Fire growth is recorded in <code>data/&lt;GACC&gt;/fires.csv</code> for that day, in the PSA where it started (that GACC's time zone), down to the GACC's smallest PSA threshold. A new fire counts its whole size on the day it was discovered. One fire can count on many days.</p>
+    <p><b>Significant fire thresholds.</b> Each PSA is verified against its documented threshold from the <i>National PSA 7-Day and MS thresholds</i> table, kept in <code>data/psa_fire_thresholds.csv</code>. Most PSAs use a <b>size</b>: a day counts when a fire there reached that many acres (a new fire's size on its discovery day, or that much growth in a day). Some Eastern Area and Alaska PSAs use a <b>number</b>: a day counts when the PSA had at least that many new fire starts. A PSA with no documented threshold uses 100 acres. Thresholds can be changed on the <b>Criteria</b> tab, or by editing the CSV on GitHub; changes apply to every year on the next load. To check against one size for every PSA instead, enter it under <b>Same size for every PSA</b> on the Verification tab.</p>
     <p>Sizes are only as current as the incident reports, so a late report can shift growth to the next day, and growth can only be measured from the first night this ran. Use <b>Fire growth of at least ___ acres</b> on the Verification tab to look at bigger days only. Prescribed fires are left out. You can still add a day by hand (<code>date,psa,fire_name,acres,cause,notes</code>, acres grown that day); hand-typed rows are never changed. To leave one out, type <code>exclude</code> in its notes.</p>
 
     <h3>Verification stats</h3>
@@ -887,6 +895,24 @@ const todayMT = (() => {             // cached for a minute: formatting with a t
 })();
 const $ = id => document.getElementById(id);
 
+// Significant fire thresholds per PSA (data/psa_fire_thresholds.csv, from the National PSA 7-Day and MS thresholds):
+// "size" = a fire of at least N acres that day (a new fire's size on its discovery day, or N acres of growth in a day);
+// "number" = at least N new fire starts in the PSA that day. A PSA with none uses its GACC's fire_min_acres (100).
+let THR = new Map();
+function thrOf(psa) {
+  const r = THR.get(String(psa).toUpperCase());
+  if (r && r.method === "size" && +r.sig_fire_acres > 0) return { m: "size", v: +r.sig_fire_acres, doc: true, r };
+  if (r && r.method === "number" && +r.sig_fire_count > 0) return { m: "number", v: +r.sig_fire_count, doc: true, r };
+  return { m: "size", v: +((CFGS[gaccOf(psa)] || {}).fire_min_acres) || 100, doc: false, r };
+}
+const thrTxt = t => t.m === "number" ? `${t.v} or more new fires in a day` : `${t.v.toLocaleString("en-US")}+ ac`;
+// PSA-days with a significant fire: each PSA's threshold, or one size for all when minA (acres) is given
+function sigFireSet(minA) {
+  const s = new Set(), all = +minA > 0;
+  for (const f of FIRES) { const p = f.psa.toUpperCase(), t = all ? { m: "size", v: +minA } : thrOf(p); if (t.m === "size" && (+f.acres || 0) >= t.v) s.add(p + "|" + f.date); }
+  if (!all) for (const [k, v] of startsMap) { const t = thrOf(k.split("|")[0]); if (t.m === "number" && v.n >= t.v) s.add(k); }
+  return s;
+}
 let FIREG = new Set();   // GACCs with fire records (Alaska has none: no PSA boundaries to place fires in)
 let FC = [], FIRES = [], OBS = [], CONF = [], CFG = null, CFGS = {}, IDX = { gaccs: [] }, GACC = "", ISSUES = [], PSAS = [];
 // past years (data/<GACC>/history/, listed in data/history.json) load one year at a time, or all at once for one GACC
@@ -935,7 +961,7 @@ const byIssue = new Map(), byPsaValidLead = new Map(), fireSet = new Map(), obsM
 
 function legendHTML() {
   return CAT_ORDER.map(k => `<span><i class="sw ${CAT[k].cls}">${CAT[k].letter}</i>${CAT[k].label}</span>`).join("") +
-    `<span><i class="obk">W</i>Observed trigger</span><span><i class="dot"></i>Significant fire growth</span>`;
+    `<span><i class="obk">W</i>Observed trigger</span><span><i class="dot"></i>Significant fire</span>`;
 }
 
 function cell(r, psa, valid, emptyTip) {
@@ -1107,7 +1133,7 @@ function renderScore() {
   const today = todayMT();
   $("acresCtl").style.display = obsDef === "wx" ? "none" : "";
 
-  const fireObs = new Set(FIRES.filter(f => (+f.acres || 0) >= minA).map(f => f.psa.toUpperCase() + "|" + f.date));
+  const fireObs = sigFireSet(minA);
   const wxObs = new Set(OBS.filter(o => o.observed).map(o => o.psa + "|" + o.date));
   const wxChecked = new Set(OBS.map(o => o.psa + "|" + o.date));
   const isEvent = k => obsDef === "fire" ? fireObs.has(k) : obsDef === "wx" ? wxObs.has(k) : (fireObs.has(k) || wxObs.has(k));
@@ -1124,7 +1150,7 @@ function renderScore() {
   if (!scored.length) {
     out.innerHTML = `<div class="card"><div class="empty">Nothing to verify yet. ${obsDef === "fire" ? "Verification appears once archived forecast days are in the past." : "Weather verification appears once past forecast days have been checked against observations."}</div></div>`; return;
   }
-  const evWord = { fire: "significant fire growth", wx: "High Risk weather", either: "fire growth or High Risk weather" }[obsDef];
+  const evWord = { fire: "a significant fire", wx: "High Risk weather", either: "a significant fire or High Risk weather" }[obsDef];
   const evShort = { fire: "Fire", wx: "High Risk weather", either: "Fire or HR weather" }[obsDef];
 
   // ---- tallies
@@ -1215,7 +1241,7 @@ function renderScore() {
 
   h += `<div class="card"><h2>Probability of ${esc(evWord)} for each forecast level</h2>
     <p class="note">${esc(scopeName)}, ${lead ? `Day ${lead} forecasts` : "the latest forecast for each day (Day 1, or Day 2 or 3 of the last issuance on days a GACC didn&rsquo;t issue, such as weekends)"}. Each bar is the <b>probability</b> that ${esc(evWord)} happened in a PSA on a day forecast at that level
-      (PSA-days with ${esc(evWord)} &divide; PSA-days forecast at that level). The shaded box is the target range:
+      (PSA-days with ${esc(evWord)} &divide; PSA-days forecast at that level). ${obsDef !== "wx" ? (minA ? `A significant fire here means at least ${minA.toLocaleString("en-US")} acres in a day in every PSA. ` : "A significant fire is judged by each PSA&rsquo;s documented threshold (a size in acres, or a number of new fires in a day; see the Criteria tab). ") : ""}The shaded box is the target range:
       Little or No Risk under 1%, Low 1–5%, Moderate 5–10%, orange High Risk (Wind, Burn Environment, Recreation) 10–20%, and red High Risk (Lightning) over 20%.
       Above the box means events happened more often than that level implies (under-forecasting); below means less often (over-forecasting). A level is marked above or below only when there are enough days to show it (the exact 90% confidence range for the rate misses the target); otherwise it says <b>too few to tell</b>. With a handful of High Risk days, one fire more or less moves the bar 10–25 points.
       <b>Lightning</b> also verifies on a <b>high lightning day</b> for the PSA (the ${lrule(GACC === "ALL" ? "" : GACC).win}-day total in the top ${100 - lrule(GACC === "ALL" ? "" : GACC).q}% of that PSA's lightning days), since many new starts can stretch initial attack even without large growth.</p>
@@ -1273,7 +1299,7 @@ function renderScore() {
   }
   h += `</table></div>`;
   if (obsDef !== "fire") h += `<p class="note">Hand-checked triggers (like Lightning) count as observed only on days confirmed on the Confirm triggers tab.</p>`;
-  if (obsDef !== "wx" && !FIRES.length) h += `<p class="note">No fire-growth days recorded yet. They're measured from NIFC each night (100+ acres of growth in a day).</p>`;
+  if (obsDef !== "wx" && !FIRES.length) h += `<p class="note">No fire days recorded yet. They're measured from NIFC each night.</p>`;
   h += `</div>`;
   const rvList = scored.filter(r => +r.lead_day === lead).filter(r => {
     const k = r.psa + "|" + r.valid_date, o = isEvent(k), f = yes(r);
@@ -1377,7 +1403,23 @@ const editable = c => ({
   lightning_threshold_source: c.lightning_threshold_source || "default",
   lightning_threshold_note: c.lightning_threshold_note || "",
   editors: [...(c.editors || [])],
+  psa_fire_thresholds: Object.fromEntries(PSAS.filter(p => gaccOf(p) === GACC).map(p => { const r = THR.get(p) || {};
+    return [p, { method: r.method || "", sig_fire_acres: r.sig_fire_acres === "" || r.sig_fire_acres == null ? "" : +r.sig_fire_acres,
+                 sig_fire_count: r.sig_fire_count === "" || r.sig_fire_count == null ? "" : +r.sig_fire_count, notes: r.notes || "" }]; })),
 });
+function renderThr() {
+  const T = EDIT.psa_fire_thresholds || {};
+  $("thrEdit").innerHTML = `<table class="list"><tr><th>PSA</th><th>Type</th><th>Value</th><th>Notes</th></tr>${Object.keys(T).sort().map(p => { const t = T[p];
+    return `<tr><td><b>${esc(p)}</b></td><td><select data-thr="${esc(p)}" data-k="method"><option value="size"${t.method === "size" ? " selected" : ""}>Size (acres)</option><option value="number"${t.method === "number" ? " selected" : ""}>Number of new fires</option><option value=""${!t.method ? " selected" : ""}>GACC default (100 ac)</option></select></td>
+      <td>${t.method ? `<input type="number" min="1" step="${t.method === "number" ? 1 : "any"}" style="width:90px" data-thr="${esc(p)}" data-k="${t.method === "number" ? "sig_fire_count" : "sig_fire_acres"}" value="${t.method === "number" ? t.sig_fire_count : t.sig_fire_acres}"> <span class="note">${t.method === "number" ? "fires in a day" : "acres"}</span>` : `<span class="note">&ndash;</span>`}</td>
+      <td><input type="text" maxlength="200" style="width:100%;min-width:180px" data-thr="${esc(p)}" data-k="notes" value="${esc(t.notes || "")}"></td></tr>`; }).join("")}</table>`;
+  $("thrEdit").querySelectorAll("[data-thr]").forEach(el => el.oninput = () => {
+    const t = EDIT.psa_fire_thresholds[el.dataset.thr], k = el.dataset.k;
+    t[k] = k === "notes" || k === "method" ? el.value : (el.value === "" ? "" : +el.value);
+    if (k === "method") renderThr();
+    renderSaveBar();
+  });
+}
 function renderLt() {
   const local = EDIT && EDIT.lightning_threshold_source === "local";
   $("ltNeeded").innerHTML = local ? "" : `<b>Needed:</b> ${esc(gName(GACC))}'s local lightning threshold. Until it's entered, the ${EDIT ? EDIT.lightning_percentile : 85}th percentile with at least ${EDIT ? EDIT.lightning_min_starts : 3} starts over ${EDIT ? EDIT.lightning_window_days : 3} days is only a placeholder. Enter the values from your GACC's statistical analysis and set the source to &ldquo;local statistical analysis.&rdquo;`;
@@ -1497,6 +1539,9 @@ function renderEditor() {
       ${since ? `<span class="note">since ${fmtDay(since)}</span>` : ""}</p>
     <p class="note" style="margin-top:2px">${esc(at?.description || "")}</p>
     ${at ? `<div class="scroll" style="margin-top:8px">${trigTable(JSON.parse(ORIG).criteria_sets[act] || at)}</div>` : ""}
+    <h3 style="margin-top:14px">Significant fire thresholds</h3>
+    <p class="note" style="margin:2px 0 6px">What counts as a significant fire day in each PSA (documented <i>National PSA 7-Day and MS thresholds</i> unless noted).</p>
+    <div class="thrgrid">${PSAS.filter(p => gaccOf(p) === GACC).sort().map(p => { const t = thrOf(p); return `<span title="${esc((t.r && t.r.notes) || (t.doc ? (t.r.source || "") : "No documented threshold; GACC default"))}"><b>${esc(p)}</b> ${t.m === "number" ? `${t.v} fires/day` : `${t.v.toLocaleString("en-US")} ac`}${t.doc ? "" : ` <span class="note">(default)</span>`}</span>`; }).join("")}</div>
     <h3 style="margin-top:14px">Lightning (Ignition Trigger) threshold</h3>
     ${CFG.lightning_threshold_source === "local"
       ? `<p>Lightning is confirmed automatically when a PSA's <b>${esc(String(CFG.lightning_window_days ?? 3))}-day total</b> of new lightning starts reaches its <b>${esc(String(CFG.lightning_percentile ?? 85))}th percentile</b> of lightning days (the top ${100 - (CFG.lightning_percentile ?? 85)}%) and is at least <b>${esc(String(CFG.lightning_min_starts ?? 3))} starts</b>, from ${esc(CFG.name || GACC)}'s local statistical analysis${CFG.lightning_threshold_note ? ` (${esc(CFG.lightning_threshold_note)})` : ""}.</p>`
@@ -1587,7 +1632,7 @@ function renderEditor() {
 
   // ---- typical max + fuel model + per-PSA overrides
   $("tmBase").value = EDIT.typical_max.base_f_at_1000ft; $("tmDrop").value = EDIT.typical_max.drop_per_1000ft; $("ercFm").value = EDIT.erc_fuel_model;
-  $("ltPct").value = String(EDIT.lightning_percentile); $("ltMin").value = EDIT.lightning_min_starts; $("ltWin").value = EDIT.lightning_window_days; $("ltSource").value = EDIT.lightning_threshold_source; $("ltNote").value = EDIT.lightning_threshold_note; renderLt();
+  $("ltPct").value = String(EDIT.lightning_percentile); $("ltMin").value = EDIT.lightning_min_starts; $("ltWin").value = EDIT.lightning_window_days; $("ltSource").value = EDIT.lightning_threshold_source; $("ltNote").value = EDIT.lightning_threshold_note; renderLt(); renderThr();
   const psaList = [...new Set([...PSAS, ...Object.keys(EDIT.typical_peak_max_f)])].sort();
   $("crTpm").innerHTML = psaList.length ? psaList.map(p => `<label>${p}<span><input type="number" step="1" placeholder="auto" value="${EDIT.typical_peak_max_f[p] ?? ""}" data-tpm="${p}"> °F</span></label>`).join("")
     : `<p class="note">PSAs appear here after the first forecast is archived.</p>`;
@@ -1603,6 +1648,10 @@ function renderEditor() {
 
 function validateEdit() {
   const inR = (v, lo, hi) => v !== "" && v != null && isFinite(v) && v >= lo && v <= hi;
+  for (const [p, t] of Object.entries(EDIT.psa_fire_thresholds || {})) {
+    if (t.method === "size" && !inR(t.sig_fire_acres, 1, 1000000)) return `${p}: enter a significant fire size of at least 1 acre.`;
+    if (t.method === "number" && (!inR(t.sig_fire_count, 1, 1000) || !Number.isInteger(t.sig_fire_count))) return `${p}: enter a whole number of fires (1 or more).`;
+  }
   for (const [n, s] of Object.entries(EDIT.criteria_sets)) {
     const seen = new Set();
     for (const t of s.triggers || []) {
@@ -1662,6 +1711,10 @@ function requestSummary() {
   if (o.erc_fuel_model !== EDIT.erc_fuel_model) lines.push(`ERC fuel model: ${EDIT.erc_fuel_model}`);
   if (o.lightning_percentile !== EDIT.lightning_percentile || o.lightning_min_starts !== EDIT.lightning_min_starts || o.lightning_window_days !== EDIT.lightning_window_days || o.lightning_threshold_source !== EDIT.lightning_threshold_source || o.lightning_threshold_note !== EDIT.lightning_threshold_note)
     lines.push(`Lightning threshold: ${EDIT.lightning_window_days}-day total of new lightning starts reaches the PSA's ${EDIT.lightning_percentile}th percentile and at least ${EDIT.lightning_min_starts} starts (${EDIT.lightning_threshold_source === "local" ? "local statistical analysis" : "placeholder"}${EDIT.lightning_threshold_note ? "; " + EDIT.lightning_threshold_note : ""})`);
+  for (const [p, t] of Object.entries(EDIT.psa_fire_thresholds || {})) {
+    const a = (o.psa_fire_thresholds || {})[p] || {};
+    if (JSON.stringify(a) !== JSON.stringify(t)) lines.push(`${p} significant fire threshold: ${t.method === "size" ? t.sig_fire_acres + " acres" : t.method === "number" ? t.sig_fire_count + " new fires in a day" : "GACC default (100 acres)"}${t.notes ? " (" + t.notes + ")" : ""}`);
+  }
   LG_ADD.forEach(x => lines.push(`Observed ${x.trigger} on ${x.date} in ${x.psa}${x.notes ? " — observed conditions: " + x.notes : ""}`));
   LG_DEL.forEach(x => lines.push(`Remove confirmed ${x.trigger} on ${x.date} in ${x.psa}`));
   return lines;
@@ -1912,7 +1965,7 @@ function exportOpts() {
 
 function exportData(o) {
   const today = todayMT();
-  const fireObs = new Set(FIRES.filter(f => (+f.acres || 0) >= o.minA).map(f => f.psa.toUpperCase() + "|" + f.date));
+  const fireObs = sigFireSet(o.minA);
   const wxObs = new Set(OBS.filter(x => x.observed).map(x => x.psa + "|" + x.date));
   const wxChecked = new Set(OBS.map(x => x.psa + "|" + x.date));
   const isEvent = k => o.obsDef === "fire" ? fireObs.has(k) : o.obsDef === "wx" ? wxObs.has(k) : (fireObs.has(k) || wxObs.has(k));
@@ -1944,7 +1997,7 @@ function exportData(o) {
   const psas = [...new Set(FC.map(r => r.psa))].filter(inP).sort();
   const sets = [...new Set(OBS.filter(x => inR(x.date) && inP(x.psa) && x.criteria_set).map(x => x.criteria_set))];
   return { o, L, cat, per, month, outcomes, scored, inP, sc, days, psas, nPsa: new Set(leadRows.map(r => r.psa)).size, sets, isEvent, inR,
-           evWord: { fire: "Significant fire growth", wx: "High Risk weather", either: "Fire growth or High Risk weather" }[o.obsDef],
+           evWord: { fire: "Significant fire", wx: "High Risk weather", either: "Significant fire or High Risk weather" }[o.obsDef],
            yesWord: o.def === "hrvd" ? "High Risk or Moderate Risk" : "High Risk only" };
 }
 
@@ -1958,7 +2011,7 @@ function exportSections(D) {
     ["Date range", range],
     ["Days checked (Day " + o.lead + ")", D.days.length ? `${D.days.length} (${D.days[0]} to ${D.days[D.days.length - 1]})` : "none yet"],
     ["PSAs", o.psas.size === PSAS.length ? `All (${PSAS.length})` : [...o.psas].sort().join(", ")],
-    ["Verified against", D.evWord + (o.obsDef !== "wx" && o.minA ? ` (fire growth of at least ${o.minA} acres in a day)` : "")],
+    ["Verified against", D.evWord + (o.obsDef !== "wx" ? (o.minA ? ` (a fire of at least ${o.minA} acres, the same for every PSA)` : " (each PSA's documented significant fire threshold)") : "")],
     ["A \"yes\" forecast is", D.yesWord],
     ["Criteria set(s) used", D.sets.join(", ") || "-"],
     ["Created", new Date().toLocaleString("en-US", { timeZone: "America/Denver" }) + " MT"],
@@ -2358,7 +2411,7 @@ The dotted curve is the ${win}-day running average (the running total divided by
       <tr><th>Lightning (${LEADNM(lead)})</th><th>${onePsa ? "Days" : "PSA forecasts"}</th><th>Share</th></tr>
       <tr><td>Lightning forecasts</td><td>${n}</td><td></td></tr>
       <tr><td>&hellip; that were high lightning days</td><td>${bySurge}</td><td>${P(bySurge / n)}</td></tr>
-      <tr><td>&hellip; followed by significant fire growth</td><td>${byFire}</td><td>${P(byFire / n)}</td></tr>
+      <tr><td>&hellip; followed by a significant fire</td><td>${byFire}</td><td>${P(byFire / n)}</td></tr>
       <tr><td>&hellip; either (counts as verified)</td><td><b>${either}</b></td><td><b>${P(either / n)}</b></td></tr>
       <tr><td>High lightning ${onePsa ? "days" : "PSA-days"} with no Lightning forecast</td><td>${surgeMissed}</td><td>${P(surgeMissed / surgeN)} of ${surgeN} high lightning days</td></tr>
       <tr class="total"><td>New lightning starts in this range</td><td>${totL}</td><td>${ldays} days with any</td></tr>
@@ -2529,9 +2582,10 @@ function startsBlock(psas, dates, title) {
 }
 function growthBlock(psas, dates, title) {
   const ps = new Set(psas), ds = new Set(dates);
-  const f = FIRES.filter(x => ps.has(x.psa.toUpperCase()) && ds.has(x.date));
+  const sig = sigFireSet(0), f = FIRES.filter(x => ps.has(x.psa.toUpperCase()) && ds.has(x.date) && sig.has(x.psa.toUpperCase() + "|" + x.date));
   const acres = f.reduce((a, x) => a + (+x.acres || 0), 0), psaN = new Set(f.map(x => x.psa.toUpperCase())).size;
-  return `<h3>${title}</h3>${kv("Fire-days with 100+ ac growth", f.length)}${kv("Acres grown", Math.round(acres).toLocaleString())}${kv("PSAs with significant growth", psaN)}`;
+  const days = [...sig].filter(k => { const [p, d] = k.split("|"); return ps.has(p) && ds.has(d); }).length;
+  return `<h3>${title}</h3>${kv("Significant fire PSA-days (each PSA's threshold)", days)}${kv("Acres burned on those days", Math.round(acres).toLocaleString())}${kv("PSAs with a significant fire", new Set([...sig].filter(k => { const [p, d] = k.split("|"); return ps.has(p) && ds.has(d); }).map(k => k.split("|")[0])).size)}`;
 }
 function mapStats(view, M, date, lead, D) {
   const psas = M.shapes.map(s => s.psa), today = todayMT();
@@ -2549,7 +2603,7 @@ function mapStats(view, M, date, lead, D) {
       ${kv(`Other days with ${esc(D.evWord.toLowerCase())}`, pctS2(otEv, other.length), "should be well below High Risk")}
       <h3>Scores (yes = ${D.o.def === "hr" ? "High Risk" : "High Risk or Moderate"})</h3>
       ${kv("Events caught (POD)", pctS(s.pod))}${kv("False alarm ratio", pctS(s.far))}${kv("Skill (CSI)", decS(s.csi))}${kv("Bias", decS(s.bias))}
-      ${growthBlock(psas, dates, "Significant fire growth")}
+      ${growthBlock(psas, dates, "Significant fires")}
       ${startsBlock(psas, dates, "New fire starts")}
       ${lStarts.length || nlStarts.length ? kv("Avg starts per PSA, Lightning (L) days", avg(lStarts)) + kv("Avg starts per PSA, other days", avg(nlStarts)) : ""}
       <h3>Consistency</h3>${kv("Jumps of two levels (Day " + lead + ")", jumps, "see the Evolution tab")}`;
@@ -2574,7 +2628,7 @@ function mapStats(view, M, date, lead, D) {
       h += kv("High Risk PSAs with growth or a trigger observed", `${good} of ${hrRows.length}`);
     }
     h += `<h3>Triggers observed</h3>${obs.length ? `<div class="pills">${obs.map(([p, o]) => `<span class="pill">${p} ${esc(o)}</span>`).join("")}</div>` : `<p class="sub">None${OBS.some(o => o.date === date) ? "" : " recorded (not checked yet)"}</p>`}`;
-    h += growthBlock(psas, [date], "Significant fire growth");
+    h += growthBlock(psas, [date], "Significant fires");
     h += startsBlock(psas, [date], "New fire starts");
     if (view === "starts") {
       const L = rows.filter(r => trigOf(r) === "L"), Ls = L.map(r => startsOf(r.psa, date)).filter(Boolean), oth = rows.filter(r => trigOf(r) !== "L").map(r => startsOf(r.psa, date)).filter(Boolean);
@@ -2679,7 +2733,7 @@ function monthlyHtml(m, label) {
   const S = D.L[1], X = D.sc(S);
   const tile = (k, v, s) => `<div class="stat"><small>${k}</small><b>${v}</b><small>${s || ""}</small></div>`;
   let h = `<div class="card mohead"><div><div class="eyebrow">Monthly summary</div><h2 style="font-size:22px;margin:2px 0 0">${esc(reportArea())} &middot; ${esc(label)}</h2>
-      <p class="note" style="margin:4px 0 0">${fmtDay(from)} to ${fmtDay(to)}${to < last ? " (month so far)" : ""} &middot; verified against significant fire growth (100+ acres in a day); a &ldquo;yes&rdquo; forecast is High Risk or Moderate Risk.</p></div>
+      <p class="note" style="margin:4px 0 0">${fmtDay(from)} to ${fmtDay(to)}${to < last ? " (month so far)" : ""} &middot; verified against significant fire days (each PSA&rsquo;s documented threshold); a &ldquo;yes&rdquo; forecast is High Risk.</p></div>
       <button type="button" class="btn" id="moPrint">Print / save as PDF</button></div>
     <div class="stats">
       ${tile("High Risk days with significant growth", pc(hrEv, hr.length), `${hrEv} of ${hr.length} Day 1 High Risk forecasts &middot; goal about 20% or better`)}
@@ -2826,7 +2880,7 @@ function renderMap() {
             tip: `<b>${s.psa}</b><br>${oc ? `<b>${oc}</b>` : date >= todayMT() ? "Not verified yet" : D.o.obsDef === "fire" ? "No forecast" : "Not checked against weather"}<br>Forecast: ${k ? CAT[k].label : "–"}${ob ? `<br>Observed: ${ob.observed || "none"}` : ""}${fire ? `<br>Fire: ${esc(fire)}` : ""}` };
     }
     legend = view === "forecast"
-      ? CAT_ORDER.filter(k => k !== "0").map(k => `<span><i class="sw ${CAT[k].cls}">${CAT[k].letter}</i>${CAT[k].label}</span>`).join("") + `<span><i class="obk">obs</i>Trigger observed</span><span><i class="dot"></i>Significant fire growth</span>`
+      ? CAT_ORDER.filter(k => k !== "0").map(k => `<span><i class="sw ${CAT[k].cls}">${CAT[k].letter}</i>${CAT[k].label}</span>`).join("") + `<span><i class="obk">obs</i>Trigger observed</span><span><i class="dot"></i>Significant fire</span>`
       : Object.keys(OUTC).map(k => `<span><i class="sw" style="background:${OUTC[k]};color:#fff">${OUTL[k]}</i>${k}</span>`).join("") + `<span><i class="sw" style="border:1.5px dashed var(--muted)"></i>Not verified</span>`;
   } else if (view === "starts") {
     title = `New fire starts on ${date ? fmtDay(date) : "–"} (with the Day ${lead} forecast${issuedTxt})`;
@@ -2838,7 +2892,7 @@ function renderMap() {
         tip: `<b>${s.psa}</b><br>${st ? `${st.n} new start${st.n === 1 ? "" : "s"}: ${st.l} lightning, ${st.h} human, ${st.o} other` : "Not counted for this day"}<br>Forecast: ${k ? CAT[k].label : "–"}${fireSet.get(s.psa + "|" + date) ? `<br>Fire: ${esc(fireSet.get(s.psa + "|" + date))}` : ""}` };
     }
     legend = [["0", 0], ["1–2", 1], ["3–5", 2], ["6–10", 3], ["11 or more", 4]].map(([l, i]) => `<span><i class="sw" style="background:${SEQ[i]}"></i>${l}</span>`).join("") +
-      `<span><i class="sw" style="border:1.5px dashed var(--muted)"></i>Not counted</span><span><i class="dot"></i>Significant fire growth</span>`;
+      `<span><i class="sw" style="border:1.5px dashed var(--muted)"></i>Not counted</span><span><i class="dot"></i>Significant fire</span>`;
   } else {
     const D = vizCtx("mp"), metric = $("mpMetric").value;
     title = `${$("mpMetric").selectedOptions[0].text}, Day ${lead}, ${fmtDay(D.o.from === "0000-01-01" ? (ISSUES[0] || todayMT()) : D.o.from)} to ${fmtDay(D.o.to > todayMT() ? todayMT() : D.o.to)}`;
@@ -3130,7 +3184,7 @@ function stRows(from, to) {
     if (r.date < from || r.date > to || recentDays.has(r.date)) continue;
     const m = meta.get(String(r.station_id)); if (!m) continue;
     out.push({ date: r.date, station_id: String(r.station_id), name: m.name, type: m.type || "RAWS", psa: m.psa, hours: r.hours, max_temp_f: r.max_temp_f,
-      min_rh: r.min_rh, max_wind_mph: r.max_wind_mph, max_gust_mph: r.max_gust_mph, erc: r.erc, bi: r.bi, typical_max_f: m.typical_max_f, triggers_hit: r.met });
+      min_rh: r.min_rh, max_wind_mph: r.max_wind_mph, max_gust_mph: r.max_gust_mph, erc: r.erc, bi: r.bi, typical_max_f: m.typical_max_f, triggers_hit: r.met, qc: r.qc || "" });
   }
   return out;
 }
@@ -3156,6 +3210,14 @@ function stIntro() {
       <li><b>RAWS hourly observations</b> (FEMS) from every RAWS inside each PSA: temperature, RH, sustained wind and gusts. The day runs midnight to midnight ${esc(tz)} time; &ldquo;afternoon&rdquo; is ${hr(aft.start)} to ${hr(aft.end)}.</li>
       <li><b>ASOS/AWOS airport observations</b> (Iowa Environmental Mesonet) inside each PSA${cfg.use_asos === false ? " are <b>turned off</b> for this GACC" : ", checked the same way as RAWS (temperature, RH, wind and gusts, converted to mph) and counted toward the stations needed. ASOS winds are 2-minute averages at about 33 ft, so they often run a little higher than RAWS 10-minute winds at 20 ft"}.</li>
       <li><b>ERC and BI</b> (NFDRS fuel model ${esc(cfg.erc_fuel_model || "Y")}): the daily maximum at each RAWS from FEMS (the same values as the FEMS fire danger tables). ASOS/AWOS sites have no ERC or BI.</li>
+      <li><b>Quality control:</b> before anything is checked, each station&rsquo;s hourly values are screened and bad ones removed, so they can&rsquo;t meet a trigger or show as a day&rsquo;s max or min.
+        <b>On its own:</b> sustained wind over 100 mph or gusts over 150 mph; a gust below the sustained wind; a gust more than 3&times; the sustained wind <i>and</i> 30+ mph above it (a failing gust sensor);
+        a one-hour spike 30+ mph (wind) or 40+ mph (gust) above both neighbouring hours; the same non-zero wind, or the same RH, for 12+ hours in a row (stuck sensor); temperature outside &minus;60 to 135&deg;F; RH under 1% or over 100%.
+        If half or more of a station&rsquo;s gusts fail in a day, all its gusts that day are dropped.
+        <b>Against the stations around it:</b> each station is compared with the stations within 50 miles that sit no more than 2,500 ft below it (so a ridge top isn&rsquo;t judged by valley sites), when at least 3 of them reported.
+        Hours are removed when the wind is over 2&times; (and 25+ mph above) the windiest neighbour, the gust over 1.75&times; (and 30+ mph above) the gustiest neighbour, or the RH 25+ points below the driest neighbour.
+        What was removed shows in the <b>Data removed (QC)</b> column, e.g. &ldquo;gust 7h&rdquo; or &ldquo;RH 9h (neighbours)&rdquo;.
+        Triggers also need the set number of stations in the PSA to meet them, so one bad station can&rsquo;t make a trigger day on its own.</li>
       <li><b>Every station&rsquo;s daily values are kept for good</b> (max temperature, min RH, max wind and gust, ERC, BI and the trigger it met), so the map and tables below work for any range back to 2023. Past years fill in as the backfill works through them.</li>
       <li>Each station is checked on its own. A PSA meets a trigger when at least <b>${sn.default ?? 2}</b> stations hit it (<b>${sn.small_psa_needed ?? 1}</b> in PSAs with ${sn.small_psa_station_count ?? 3} or fewer reporting stations).</li>
     </ul>
@@ -3185,8 +3247,8 @@ function sdCard(psaSel) {
     const sts = stRows(g.date, g.date).filter(r => r.psa === g.psa).sort((a, b) => (b.triggers_hit ? 1 : 0) - (a.triggers_hit ? 1 : 0) || a.name.localeCompare(b.name));
     if (!sts.length) return `<p class="note">No station-by-station values saved for this day yet (the backfill hasn't reached it).</p>`;
     const v = x => x === "" || x == null ? "–" : esc(x);
-    return `<table class="list"><tr><th>Station</th><th>Type</th><th class="num">Hours</th><th class="num">Max temp</th><th class="num">Typical max</th><th class="num">Min RH</th><th class="num">Max wind</th><th class="num">Max gust</th><th class="num">ERC</th><th class="num">BI</th><th>Met</th></tr>
-      ${sts.map(r => `<tr><td>${esc(r.name)}</td><td>${r.type === "ASOS" ? "ASOS/AWOS" : "RAWS"}</td><td class="num">${v(r.hours)}</td><td class="num">${v(r.max_temp_f)}</td><td class="num">${v(r.typical_max_f)}</td><td class="num">${v(r.min_rh)}</td><td class="num">${v(r.max_wind_mph)}</td><td class="num">${v(r.max_gust_mph)}</td><td class="num">${r.erc === "" ? "–" : Math.round(+r.erc)}</td><td class="num">${r.bi === "" ? "–" : Math.round(+r.bi)}</td><td><b>${esc(r.triggers_hit || "")}</b></td></tr>`).join("")}</table>`;
+    return `<table class="list"><tr><th>Station</th><th>Type</th><th class="num">Hours</th><th class="num">Max temp</th><th class="num">Typical max</th><th class="num">Min RH</th><th class="num">Max wind</th><th class="num">Max gust</th><th class="num">ERC</th><th class="num">BI</th><th>Met</th><th>Data removed (QC)</th></tr>
+      ${sts.map(r => `<tr><td>${esc(r.name)}</td><td>${r.type === "ASOS" ? "ASOS/AWOS" : "RAWS"}</td><td class="num">${v(r.hours)}</td><td class="num">${v(r.max_temp_f)}</td><td class="num">${v(r.typical_max_f)}</td><td class="num">${v(r.min_rh)}</td><td class="num">${v(r.max_wind_mph)}</td><td class="num">${v(r.max_gust_mph)}</td><td class="num">${r.erc === "" ? "–" : Math.round(+r.erc)}</td><td class="num">${r.bi === "" ? "–" : Math.round(+r.bi)}</td><td><b>${esc(r.triggers_hit || "")}</b></td><td class="note">${esc(r.qc || "")}</td></tr>`).join("")}</table>`;
   };
   const rows = lim.map(g => `<tr data-sd="${esc(g.k)}" style="cursor:pointer" class="${ST.sdOpen === g.k ? "st-open" : ""}"><td>${fmtDay(g.date)}, ${g.date.slice(0, 4)}</td><td><b>${esc(g.psa)}</b></td><td>${esc(g.f || "–")}</td><td>${esc(g.o || "–")}</td><td>${res(g)}</td></tr>` +
     (ST.sdOpen === g.k ? `<tr class="stdetail"><td colspan="5">${det(g)}</td></tr>` : "")).join("");
@@ -3278,7 +3340,7 @@ function renderStations() {
       <td><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${stColor(s.pct)};margin-right:6px"></span>${esc(s.name)}</td><td>${esc(s.station_id.replace(/^ASOS-/, ""))} <span class="note">${s.type === "ASOS" ? "ASOS/AWOS" : "RAWS"}</span></td><td>${esc(s.psa)}</td>
       <td class="num">${s.elev_ft ? Number(s.elev_ft).toLocaleString() : "–"}</td><td class="num">${s.nrep} / ${nd}</td><td>${s.last ? fmtDay(s.last) : "–"}</td>
       <td class="num">${esc(s.typical_max_f || "–")}</td><td class="num">${s.maxErc >= 0 ? Math.round(s.maxErc) : "–"}</td><td class="num">${s.maxBi >= 0 ? Math.round(s.maxBi) : "–"}</td>${autos.map(t => `<td class="num">${s.hits[t.letter] || 0}</td>`).join("")}</tr>` +
-    (ST.open === String(s.station_id) ? `<tr class="stdetail"><td colspan="${9 + autos.length}">${s.rs.length ? `<table class="list"><tr><th>Date</th><th class="num">Hours</th><th class="num">Max temp</th><th class="num">Min RH</th><th class="num">Max wind</th><th class="num">Max gust</th><th class="num">ERC</th><th class="num">BI</th><th>Met</th></tr>${[...s.rs].reverse().map(r => `<tr><td>${fmtDay(r.date)}</td><td class="num">${r.hours}</td><td class="num">${r.max_temp_f !== "" ? Math.round(+r.max_temp_f) + "°" : "–"}</td><td class="num">${r.min_rh !== "" ? Math.round(+r.min_rh) + "%" : "–"}</td><td class="num">${r.max_wind_mph !== "" ? Math.round(+r.max_wind_mph) : "–"}</td><td class="num">${r.max_gust_mph !== "" ? Math.round(+r.max_gust_mph) : "–"}</td><td class="num">${r.erc !== "" ? Math.round(+r.erc) : "–"}</td><td class="num">${(r.bi || "") !== "" ? Math.round(+r.bi) : "–"}</td><td>${esc(r.triggers_hit) || "–"}</td></tr>`).join("")}</table>` : `<p class="note" style="margin:6px 0 10px 18px">No reports in this range.</p>`}</td></tr>` : "")).join("");
+    (ST.open === String(s.station_id) ? `<tr class="stdetail"><td colspan="${9 + autos.length}">${s.rs.length ? `<table class="list"><tr><th>Date</th><th class="num">Hours</th><th class="num">Max temp</th><th class="num">Min RH</th><th class="num">Max wind</th><th class="num">Max gust</th><th class="num">ERC</th><th class="num">BI</th><th>Met</th><th>Data removed (QC)</th></tr>${[...s.rs].reverse().map(r => `<tr><td>${fmtDay(r.date)}</td><td class="num">${r.hours}</td><td class="num">${r.max_temp_f !== "" ? Math.round(+r.max_temp_f) + "°" : "–"}</td><td class="num">${r.min_rh !== "" ? Math.round(+r.min_rh) + "%" : "–"}</td><td class="num">${r.max_wind_mph !== "" ? Math.round(+r.max_wind_mph) : "–"}</td><td class="num">${r.max_gust_mph !== "" ? Math.round(+r.max_gust_mph) : "–"}</td><td class="num">${r.erc !== "" ? Math.round(+r.erc) : "–"}</td><td class="num">${(r.bi || "") !== "" ? Math.round(+r.bi) : "–"}</td><td>${esc(r.triggers_hit) || "–"}</td><td class="note">${esc(r.qc || "")}</td></tr>`).join("")}</table>` : `<p class="note" style="margin:6px 0 10px 18px">No reports in this range.</p>`}</td></tr>` : "")).join("");
   const stH = `<div class="card"><h2>Stations${psaSel ? " in " + psaSel : ""} (${list.length})</h2>
     <p class="note">Click a station to see its daily values. Wind in mph; temperature and RH are afternoon values. &ldquo;Typical max&rdquo; is what the Burn Environment temperature check compares against.</p>
     <div style="overflow-x:auto"><table class="list">${head}${rows}</table></div></div>`;
@@ -3414,10 +3476,11 @@ function renderGaccBar() {
 // 209 days with at least the GACC's minimum acres of growth reported for a single day (span_days 1; growth over a
 // multi-day gap in reports can't be placed on one day). Skips a day already counted for the same fire and PSA.
 function add209(c, cfg, fires, s209) {
-  const minA = +(cfg && cfg.fire_min_acres) || 100, have = new Set(fires.map(f => `${f.date}|${(f.psa || "").toUpperCase()}`));
+  const have = new Set(fires.map(f => `${f.date}|${(f.psa || "").toUpperCase()}`));
   const add = [];
   for (const rows of Object.values(s209)) for (const r of rows) {
-    if (r.gacc !== c || !r.psa || (r.type || "WF") !== "WF" || r.span_days !== "1" || !(+r.growth_acres >= minA)) continue;
+    const t = r.psa ? thrOf(r.psa) : null;          // the PSA's size threshold (number-of-fires PSAs use starts instead)
+    if (r.gacc !== c || !r.psa || (r.type || "WF") !== "WF" || r.span_days !== "1" || t.m !== "size" || !(+r.growth_acres >= t.v)) continue;
     const k = `${r.date}|${r.psa.toUpperCase()}`;
     if (have.has(k)) continue;
     have.add(k);
@@ -3442,6 +3505,7 @@ async function loadGacc(g) {
   // SIT-209 daily growth (data/sit209/fire_days_<Y>.csv, all GACCs in one file per year): past years only know each
   // fire's discovery day from NIFC, so 209-reported days with 100+ acres of growth in one day are added as fire days
   const s209 = Object.fromEntries(await Promise.all(yrs.filter(y => y < thisYear() + 1).map(async y => [y, await getCSV(`data/sit209/fire_days_${y}.csv`)])));
+  THR = new Map((await getCSV("data/psa_fire_thresholds.csv")).map(r => [r.psa.toUpperCase(), r]));
   const per = await Promise.all(codes.map(async c => {
     const H = HIST?.gaccs?.[c] || {}, hy = k => (H[k] || []).filter(y => yrs.includes(y));
     const hist = k => Promise.all(hy(k).map(y => getCSV(`data/${c}/history/${k}_${y}.csv`))).then(a => a.flat());
