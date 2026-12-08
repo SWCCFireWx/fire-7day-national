@@ -27,6 +27,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2025,
     2026
    ],
    "starts": [
@@ -51,6 +52,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2025,
     2026
    ],
    "starts": [
@@ -75,6 +77,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2025,
     2026
    ],
    "starts": [
@@ -99,6 +102,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2025,
     2026
    ],
    "starts": [
@@ -123,6 +127,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2025,
     2026
    ],
    "starts": [
@@ -147,6 +152,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2025,
     2026
    ],
    "starts": [
@@ -171,6 +177,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2025,
     2026
    ],
    "starts": [
@@ -195,6 +202,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2025,
     2026
    ],
    "starts": [
@@ -219,6 +227,7 @@
    ],
    "lightning_auto": true,
    "observed": [
+    2025,
     2026
    ],
    "starts": [
@@ -229,6 +238,11 @@
    ]
   }
  },
+ "lightning_base_done": [
+  2020,
+  2021,
+  2022
+ ],
  "note": "Past years. Updated by the Backfill past years workflow.",
  "starts_done": [
   2023,
@@ -236,52 +250,52 @@
   2025,
   2026
  ],
- "updated_utc": "2026-12-08T00:24:40Z",
+ "updated_utc": "2026-12-08T09:18:48Z",
  "weather": {
   "EA": {
    "before": "2026-10-24",
    "days": 1366,
-   "done": 131
+   "done": 341
   },
   "GB": {
    "before": "2026-10-24",
    "days": 1362,
-   "done": 131
+   "done": 341
   },
   "NC": {
    "before": "2026-10-24",
    "days": 1366,
-   "done": 131
+   "done": 341
   },
   "NR": {
    "before": "2026-10-24",
    "days": 1360,
-   "done": 131
+   "done": 338
   },
   "NW": {
    "before": "2026-10-24",
    "days": 1351,
-   "done": 131
+   "done": 341
   },
   "RM": {
    "before": "2026-10-24",
    "days": 1360,
-   "done": 131
+   "done": 341
   },
   "SA": {
    "before": "2026-10-24",
    "days": 1366,
-   "done": 131
+   "done": 341
   },
   "SC": {
    "before": "2026-10-24",
    "days": 1366,
-   "done": 124
+   "done": 334
   },
   "SW": {
    "before": "2026-10-24",
    "days": 1353,
-   "done": 124
+   "done": 334
   }
  },
  "years": [
