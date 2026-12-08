@@ -284,6 +284,8 @@
   .vd-above, .vd-below { color: var(--warn); font-weight: 600; }
   .chartwrap .ax.vd-within { fill: var(--good); }
   .chartwrap .ax.vd-above, .chartwrap .ax.vd-below { fill: var(--warn); }
+  .vd-unclear { color: var(--muted); font-weight: 600; }
+  .chartwrap .ax.vd-unclear { fill: var(--muted); }
   table.num tr.total td { font-weight: 600; border-top: 2px solid var(--line); }
   table.ct { border-collapse: separate; border-spacing: 4px; }
   table.ct th { font-size: 12.5px; }
@@ -895,12 +897,14 @@ const STR = new Map(), intern = v => { let x = STR.get(v); if (x === undefined) 
 const VALIDS = new Map();
 function parseHistFC(text) {
   // issue_date,lead_day,psa,dryness_code,trigger -> the same fields the nightly forecasts.csv rows have
+  // Some GACCs' archived High Risk areas carry no dryness level (code 0, read as "no data"): 1,085 of Northwest's
+  // 1,103, plus some in SA, GB, RM. The current service files High Risk under Moderate (3), so those get 3.
   const out = [], lines = text.split("\n");
   for (let i = 1; i < lines.length; i++) {
     const L = lines[i].trim(); if (!L) continue;
     const p = L.split(","), iss = intern(p[0]), lead = intern(p[1]), t = intern((p[4] || "").toUpperCase());
     let vs = VALIDS.get(iss); if (!vs) { vs = [0, 1, 2, 3, 4, 5, 6].map(n => intern(addDays(iss, n))); VALIDS.set(iss, vs); }
-    out.push({ issue_date: iss, lead_day: lead, valid_date: vs[+lead - 1], psa: intern(p[2]), dryness_code: intern(p[3]), trigger: t,
+    out.push({ issue_date: iss, lead_day: lead, valid_date: vs[+lead - 1], psa: intern(p[2]), dryness_code: t && p[3] === "0" ? "3" : intern(p[3]), trigger: t,
                high_risk: t ? (t === "L" ? "IGNITION" : "CRITICAL") : "", symbol: "" });
   }
   return out;
@@ -1157,11 +1161,23 @@ function renderScore() {
   // absolute probability for each level: the share of PSA-days forecast at that level that had the event,
   // checked against the target range for that level
   const isHR = k => !["1", "2", "3"].includes(k);
-  const pctD = x => !isFinite(x) ? "–" : x > 0 && x < 0.1 ? (x * 100).toFixed(1) + "%" : pct(x);   // one decimal under 10%
+  const pctD = x => !isFinite(x) ? "–" : x > 0 && x < 0.02 ? (x * 100).toFixed(2) + "%" : x > 0 && x < 0.1 ? (x * 100).toFixed(1) + "%" : pct(x);   // one decimal under 10%
   const ver = k => cat[k].f;
   const TARGET = k => k === "1" ? [0, 0.01, "under 1%"] : k === "2" ? [0.01, 0.05, "1–5%"] : k === "3" ? [0.05, 0.10, "5–10%"]
     : k === "L" ? [0.20, 1, "over 20%"] : [0.10, 0.20, "10–20%"];          // orange High Risk (W, B, R): 10-20%; red (L): over 20%
-  const verdict = (k, f) => { const [lo, hi] = TARGET(k); return f < lo ? "below" : f > hi || (hi === 1 && f < lo) ? "above" : "within"; };
+  // A level is only called above or below its target when the count is large enough to show it: the exact
+  // (Clopper-Pearson) 90% interval for the observed rate must miss the target range. Otherwise "too few to tell".
+  const lgam = z => { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+    let x = z, y = z, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let ser = 1.000000000190015; for (const v of c) ser += v / ++y; return -t + Math.log(2.5066282746310005 * ser / x); };
+  const binCdf = (x, n, p) => { if (x < 0) return 0; if (x >= n) return 1; if (p <= 0) return 1; if (p >= 1) return 0;
+    let sum = 0; for (let i = 0; i <= x; i++) sum += Math.exp(lgam(n + 1) - lgam(i + 1) - lgam(n - i + 1) + i * Math.log(p) + (n - i) * Math.log(1 - p)); return Math.min(1, sum); };
+  const solve = (fn, want) => { let lo = 0, hi = 1; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (fn(m) > want) lo = m; else hi = m; } return (lo + hi) / 2; };
+  const wilson = (x, n) => [x === 0 ? 0 : solve(p => binCdf(x - 1, n, p), 0.95), x === n ? 1 : solve(p => binCdf(x, n, p), 0.05)];
+  const verdict = (k, f) => { const [lo, hi] = TARGET(k), c = cat[k];
+    if (f >= lo && f <= hi) return "within";
+    const [wl, wh] = wilson(c.f, c.n);
+    return wh < lo ? "below" : wl > hi ? "above" : "unclear"; };
+  const VDTXT = { within: "on target", above: "above", below: "below", unclear: "too few to tell" };
   const rates = keys.map(k => cat[k].n ? cat[k].f / cat[k].n : 0);
   const maxR = Math.max(0.25, ...rates);
   const yStep = maxR > 0.6 ? 0.25 : maxR > 0.3 ? 0.1 : 0.05, yTop = Math.min(1, Math.ceil((maxR * 1.12) / yStep) * yStep);
@@ -1184,7 +1200,7 @@ function renderScore() {
     svg += `<text class="val" x="${cx}" y="${(c.n ? yt : base) - 8}" text-anchor="middle">${c.n ? pctD(f) : "–"}</text>`;
     svg += `<text class="ax" x="${cx}" y="${H - padB + 18}" text-anchor="middle">${SHORT[k][0]}</text><text class="ax" x="${cx}" y="${H - padB + 33}" text-anchor="middle">${SHORT[k][1]}</text>`;
     svg += `<text class="ax tgt" x="${cx}" y="${H - padB + 50}" text-anchor="middle">target ${TARGET(k)[2]}</text>`;
-    if (c.n) { const vd = verdict(k, f); svg += `<text class="ax vd vd-${vd}" x="${cx}" y="${H - padB + 64}" text-anchor="middle">${vd === "within" ? "on target" : vd}</text>`; }
+    if (c.n) { const vd = verdict(k, f); svg += `<text class="ax vd vd-${vd}" x="${cx}" y="${H - padB + 64}" text-anchor="middle">${VDTXT[vd]}</text>`; }
     svg += `<rect class="hit" x="${padL + slot * i}" y="${padT - 20}" width="${slot}" height="${ph + 20}"/></g>`;
   });
   svg += `</svg>`;
@@ -1193,7 +1209,7 @@ function renderScore() {
   let tn = 0, tf = 0;
   for (const k of keys) {
     const c = cat[k], f = c.n ? c.f / c.n : NaN, vd = c.n ? verdict(k, f) : ""; tn += c.n; tf += c.f;
-    tbl += `<tr><td><i class="sw ${CAT[k].cls}" style="margin-right:8px">${CAT[k].letter === "!" ? "!" : CAT[k].letter}</i>${CAT[k].label}</td><td>${c.n}</td><td>${c.f}</td><td><b>${pctD(f)}</b></td><td style="white-space:nowrap">${TARGET(k)[2]} <span class="vd vd-${vd}">${vd === "within" ? "&#10003;" : vd === "above" ? "above" : vd === "below" ? "below" : ""}</span></td></tr>`;
+    tbl += `<tr><td><i class="sw ${CAT[k].cls}" style="margin-right:8px">${CAT[k].letter === "!" ? "!" : CAT[k].letter}</i>${CAT[k].label}</td><td>${c.n}</td><td>${c.f}</td><td><b>${pctD(f)}</b></td><td style="white-space:nowrap">${TARGET(k)[2]} <span class="vd vd-${vd}">${vd === "within" ? "&#10003;" : vd ? VDTXT[vd] : ""}</span></td></tr>`;
   }
   tbl += `<tr class="total"><td>All categories</td><td>${tn}</td><td>${tf}</td><td>${pctD(tf / tn)}</td><td></td></tr></table>`;
 
@@ -1201,7 +1217,7 @@ function renderScore() {
     <p class="note">${esc(scopeName)}, ${lead ? `Day ${lead} forecasts` : "the latest forecast for each day (Day 1, or Day 2 or 3 of the last issuance on days a GACC didn&rsquo;t issue, such as weekends)"}. Each bar is the <b>probability</b> that ${esc(evWord)} happened in a PSA on a day forecast at that level
       (PSA-days with ${esc(evWord)} &divide; PSA-days forecast at that level). The shaded box is the target range:
       Little or No Risk under 1%, Low 1–5%, Moderate 5–10%, orange High Risk (Wind, Burn Environment, Recreation) 10–20%, and red High Risk (Lightning) over 20%.
-      Above the box means events happened more often than that level implies (under-forecasting); below means less often (over-forecasting).
+      Above the box means events happened more often than that level implies (under-forecasting); below means less often (over-forecasting). A level is marked above or below only when there are enough days to show it (the exact 90% confidence range for the rate misses the target); otherwise it says <b>too few to tell</b>. With a handful of High Risk days, one fire more or less moves the bar 10–25 points.
       <b>Lightning</b> also verifies on a <b>high lightning day</b> for the PSA (the ${lrule(GACC === "ALL" ? "" : GACC).win}-day total in the top ${100 - lrule(GACC === "ALL" ? "" : GACC).q}% of that PSA's lightning days), since many new starts can stretch initial attack even without large growth.</p>
     <div class="keyrow" style="margin-top:8px"><span><i class="ktband"></i>Target range</span></div>
     <div class="chartgrid probgrid"><div class="chartwrap" id="scChart">${svg}<div class="tip" id="scTip"></div></div>
