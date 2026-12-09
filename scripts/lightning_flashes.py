@@ -101,8 +101,17 @@ def run(first=FIRST_YEAR, deadline=None, idx=None):
     except Exception as e:
         print(f"Lightning flashes: NCEI file list unavailable ({e}); will try again next run")
         return
-    todo = [f for f in wanted(files, first) if seen.get(f) != files[f] or files[f] == "?"]
+    want = wanted(files, first)
+    todo = [f for f in want if seen.get(f) != files[f] or files[f] == "?"]
+
+    def status():                      # for the website's Data status tab
+        got = [f for f in want if f in seen]
+        months = [re.search(r"-(\d{4})(\d{2})?\.csv", f).groups() for f in got]
+        last = max((f"{y}-{m or '12'}" for y, m in months), default="")
+        idx["flashes_status"] = {"files": len(want), "read": len(got), "through_month": last,
+                                 "waiting": [f for f in want if f not in seen], "checked_utc": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime())}
     if not todo:
+        status()
         print("Lightning flashes: up to date")
         return
     psas = vw.load_psas()
@@ -138,6 +147,7 @@ def run(first=FIRST_YEAR, deadline=None, idx=None):
         if own:
             with open(idx_path, "w") as fh:
                 json.dump(idx, fh, indent=1, sort_keys=True)
+        status()
         print(f"Lightning flashes: {f}: {sum(per.values()):,} flashes in {len({p for _, p in per}):,} PSAs over {len(days)} days")
 
 

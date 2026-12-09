@@ -524,13 +524,15 @@ def mark_dryness(g, days):
     vw.write_csv(p, [{"date": d} for d in sorted(done)], ["date"])
 
 
-def dryness_pass(stations, codes, deadline, only=None):
+def dryness_pass(stations, codes, deadline, only=None, idx=None):
+    st = (idx if idx is not None else {}).setdefault("dryness", {})     # progress for the website's Data status tab
     for g in codes:
         if only and g != only:
             continue
         cfg, files = gaccs.load_config(g), ObsFiles(g)
         checked = {r["date"] for r in vw.read_csv(os.path.join(hdir(g), DRY_CHECKED))}
         todo = sorted(files.done() - checked, reverse=True)
+        st[g] = {"days": len(files.done()), "done": len(files.done()) - len(todo)}
         raws = [s for s in stations if gaccs.gacc_of(s["psa"]) == g and s.get("type", "RAWS") != "ASOS"]
         if not todo or not raws:
             continue
@@ -583,6 +585,7 @@ def dryness_pass(stations, codes, deadline, only=None):
                               "dl_raws": sum(1 for i in sids if i in st_rh[d] or i in erc.get(d, {}))})
             files.write({int(d[:4]) for d in days})
             mark_dryness(g, days)
+            st[g]["done"] += len(days)
         print(f"{g}: dryness values added for {len(todo)} days")
 
 
@@ -725,7 +728,7 @@ def main():
     if not args.skip_weather:
         backfill_weather(psas, idx, codes, deadline, only)
         try:
-            dryness_pass([{**s, "type": "RAWS"} for s in vw.load_raws(psas)], codes, deadline, only)
+            dryness_pass([{**s, "type": "RAWS"} for s in vw.load_raws(psas)], codes, deadline, only, idx)
         except Exception as e:
             print(f"Dryness values not added this run: {e}")
     save_index(idx, codes)

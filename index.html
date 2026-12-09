@@ -38,17 +38,18 @@
   #themeBtn:hover { border-color: var(--muted); }
   #themeBtn svg { width: 15px; height: 15px; }
   * { box-sizing: border-box; }
+  :root { --page: 1680px; }       /* page width: wide screens use most of the screen */
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 15px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
-  header { padding: 22px 16px 10px; max-width: 1180px; margin: 0 auto; }
+  header { padding: 22px 16px 10px; max-width: var(--page); margin: 0 auto; }
   h1 { font-size: 22px; margin: 0; font-weight: 600; letter-spacing: -.01em; }
   .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
-  nav { max-width: 1180px; margin: 8px auto 0; padding: 0 16px; display: flex; gap: 2px; flex-wrap: wrap;
+  nav { max-width: var(--page); margin: 8px auto 0; padding: 0 16px; display: flex; gap: 2px; flex-wrap: wrap;
         border-bottom: 1px solid var(--line); }
   nav button { background: none; border: 0; padding: 9px 9px; font: inherit; font-size: 14.5px; color: var(--muted);
                cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
   nav button.on { color: var(--ink); border-color: var(--accent); font-weight: 500; }
-  main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
+  main { max-width: var(--page); margin: 0 auto; padding: 18px 16px 60px; }
   section { display: none; } section.on { display: block; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
   .row { display: flex; gap: 10px 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
@@ -144,17 +145,17 @@
   .finfo { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; margin: 12px 0; }
   .finfo input { width: 100%; box-sizing: border-box; background: #fffbe6; color: #1f2420; }
   .contact { border-left: 4px solid var(--info); }
-  .internal { max-width: 1148px; margin: 4px auto 8px; padding: 8px 12px; border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  .internal { max-width: calc(var(--page) - 32px); margin: 4px auto 8px; padding: 8px 12px; border: 1px solid var(--line); border-left: 4px solid var(--accent);
               border-radius: 6px; background: var(--panel); font-size: 13px; color: var(--ink); }
-  @media (max-width: 1180px) { .internal { margin-left: 16px; margin-right: 16px; } }
-  .gbar { max-width: 1180px; margin: 4px auto 0; padding: 0 16px; display: flex; gap: 6px; flex-wrap: wrap; }
+  @media (max-width: 1680px) { .internal { margin-left: 16px; margin-right: 16px; } }
+  .gbar { max-width: var(--page); margin: 4px auto 0; padding: 0 16px; display: flex; gap: 6px; flex-wrap: wrap; }
   .gbar button { font: 600 13px "IBM Plex Sans", sans-serif; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
                  border-radius: 6px; padding: 6px 11px; cursor: pointer; }
   .gbar button small { font-weight: 400; color: var(--muted); margin-left: 4px; }
   .gbar button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .gbar button.on small { color: var(--bg); opacity: .75; }
   .gbar button:hover:not(.on) { border-color: var(--muted); }
-  .ybar { max-width: 1180px; margin: 8px auto 0; padding: 0 16px; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .ybar { max-width: var(--page); margin: 8px auto 0; padding: 0 16px; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
   .ybar[hidden] { display: none; }
   .ybar .ylab { font: 600 12px "IBM Plex Sans", sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-right: 4px; }
   .ybar button { font: 500 12.5px "IBM Plex Mono", ui-monospace, monospace; background: transparent; color: var(--ink); border: 1px solid var(--line);
@@ -164,7 +165,7 @@
   .ybar button:disabled { opacity: .45; cursor: not-allowed; }
   .ybar .yhint { font-size: 12px; color: var(--muted); margin-left: 6px; }
   .mapwrap { position: relative; max-width: 820px; }
-  .mapwrap.nat { max-width: 1100px; }
+  .mapwrap.nat { max-width: 1300px; }
   .mapwrap.nat g.psa path { stroke-width: .6; }
   .mapwrap svg { display: block; width: 100%; height: auto; }
   .mapwrap g.psa path { stroke: #1f2420; stroke-width: 1.1; stroke-opacity: .85; fill-opacity: .8; cursor: pointer; }
@@ -173,7 +174,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mapwrap svg { background: #2b2b2e; } }
   .mapwrap image { pointer-events: none; }
   .mapattr { font-size: 11px; color: var(--muted); text-align: right; margin-top: 3px; max-width: 820px; }
-  .mapwrap.nat + .legend + .mapattr, .mapattr.nat { max-width: 1100px; }
+  .mapwrap.nat + .legend + .mapattr, .mapattr.nat { max-width: 1300px; }
   .mapwrap g.psa path.nodata { fill: transparent; stroke-opacity: 1; stroke: var(--muted); stroke-dasharray: 3 3; stroke-width: 1; }
   .mapwrap g.psa:hover path, .mapwrap g.psa:focus path { stroke: var(--ink); stroke-width: 2.5; }
   .mapwrap g.psa:focus { outline: none; }
@@ -252,9 +253,9 @@
   .card h2 + .note { margin-top: 2px; }
   .chartgrid table.num td:first-child { white-space: nowrap; }
   .chartwrap { position: relative; margin: 14px 0 6px; }
-  .chartwrap svg { display: block; width: 100%; max-width: 640px; height: auto; overflow: visible; }
+  .chartwrap svg { display: block; width: 100%; max-width: 900px; height: auto; overflow: visible; }
   .ctl select, .ctl input { height: 34px; box-sizing: border-box; }
-  .chartgrid { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 8px 24px; align-items: center; }
+  .chartgrid { display: grid; grid-template-columns: minmax(0, 820px) minmax(0, 1fr); gap: 8px 24px; align-items: center; }
   .chartgrid table.num th, .chartgrid table.num td { padding-left: 8px; padding-right: 8px; }
   @media (max-width: 1100px) { .chartgrid { grid-template-columns: 1fr; } }
   .chartwrap .ax { fill: var(--muted); font: 12px "IBM Plex Sans", sans-serif; }
@@ -274,8 +275,8 @@
   .kgline { width: 22px; height: 0; border-top: 2px solid var(--s2); align-self: center; }
   .kdot { width: 22px; height: 0; border-top: 2px dotted var(--ink); opacity: .8; align-self: center; }
   .kdash { width: 22px; height: 0; border-top: 2px dashed var(--accent); align-self: center; }
-  .chartgrid.probgrid { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); }
-  @media (max-width: 1440px) { .chartgrid.probgrid { grid-template-columns: minmax(0, 720px); } }
+  .chartgrid.probgrid { grid-template-columns: minmax(0, 820px) minmax(0, 1fr); }
+  @media (max-width: 1500px) { .chartgrid.probgrid { grid-template-columns: minmax(0, 900px); } }
   .chartwrap .tband { fill: var(--ink); fill-opacity: .08; stroke: var(--ink); stroke-opacity: .45; stroke-dasharray: 4 3; }
   .ktband { width: 18px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); border: 1px dashed color-mix(in srgb, var(--ink) 50%, transparent); }
   .chartwrap .ax.tgt { font-size: 10.5px; }
@@ -286,6 +287,13 @@
   .chartwrap .ax.vd-above, .chartwrap .ax.vd-below { fill: var(--warn); }
   .banner-old { border: 1px solid var(--warn); border-left-width: 5px; background: color-mix(in srgb, var(--warn) 10%, transparent); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: 14px; }
   .banner-info { border: 1px solid var(--line); border-left: 5px solid var(--accent); background: var(--card); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: 14px; }
+  .dscards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 10px; }
+  .dscard { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .dscard .eyebrow { margin-bottom: 6px; }
+  .dsbar { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; margin: 4px 0; min-width: 120px; }
+  .dsbar i { display: block; height: 100%; }
+  .dsn { font-size: 13.5px; }
+  .dstbl td { vertical-align: middle; text-align: left; }
   .lgnav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .lgnav input[type=date] { width: auto; }
   .vtabs { display: flex; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; }
@@ -445,6 +453,7 @@
   <button data-tab="confirm">Confirm triggers</button>
   <button data-tab="criteria">Criteria</button>
   <button data-tab="export">Export</button>
+  <button data-tab="datastatus">Data status</button>
   <button data-tab="about">How it works</button>
 </nav>
 <main>
@@ -456,6 +465,10 @@
     <div class="ctl"><label for="lgPsa">PSA</label><select id="lgPsa"></select></div>
   </div>
   <div id="lgBody"></div>
+</section>
+
+<section id="datastatus">
+  <div id="dsBody"></div>
 </section>
 
 <section id="monthly">
@@ -2628,6 +2641,57 @@ function lightningMap(from, to, lead, Lf) {
     <div class="legend">${SEQ.map((c, i) => `<span><i class="sw" style="background:${c}"></i>${lbl(i)}</span>`).join("")}<span><i class="sw" style="background:transparent;border:1px dashed var(--line)"></i>none or not counted</span></div>`;
 }
 
+// ------------------------------------------------------------------ Data status: what the backfill has filled in and what's still to come
+let DS_209 = null;
+async function renderStatus() {
+  if (!$("datastatus").classList.contains("on")) return;
+  const H = HIST || {}, W = H.weather || {}, D = H.dryness || {}, F = H.flashes_status || null;
+  const codes = IDX.gaccs.map(g => g.code);
+  if (!DS_209) {           // which SIT-209 daily-growth years are loaded
+    const ys = []; for (let y = 2023; y <= +todayMT().slice(0, 4); y++) ys.push(y);
+    DS_209 = (await Promise.all(ys.map(async y => [y, (await getCSV(`data/sit209/fire_days_${y}.csv`)).length]))).filter(([, n]) => n > 0).map(([y]) => y);
+  }
+  const pctBar = (done, tot, extra = "") => {
+    if (!tot) return `<span class="note">&ndash;</span>`;
+    const p = Math.min(100, Math.round(100 * done / tot)), full = done >= tot;
+    return `<div class="dsbar" title="${done.toLocaleString("en-US")} of ${tot.toLocaleString("en-US")} days"><i style="width:${p}%;background:${full ? "var(--good)" : "var(--accent)"}"></i></div>
+      <span class="dsn">${full ? "Done" : `${p}% <span class="note">(${(tot - done).toLocaleString("en-US")} days to go)</span>`}${extra}</span>`;
+  };
+  const yrs = H.years || [], first = yrs.length ? Math.min(...yrs) : 2023;
+  const rows = codes.map(g => {
+    const w = W[g] || {}, d = D[g] || {}, gh = (H.gaccs || {})[g] || {};
+    const thrN = [...THR.values()].filter(r => r.gacc === g && r.method).length, psaN = PSAS.filter(p => gaccOf(p) === g).length || [...THR.values()].filter(r => r.gacc === g).length;
+    const dryN = [...DRY.keys()].filter(p => gaccOf(p) === g && hasDry(p)).length;
+    const noWx = !w.days;
+    return `<tr><td style="text-align:left"><b>${g}</b> <span class="note">${esc(gName(g))}</span></td>
+      <td>${noWx ? `<span class="note">Not checked (no PSA boundaries)</span>` : pctBar(w.done || 0, w.days || 0)}</td>
+      <td>${noWx ? "" : w.station_redo ? `<span class="dsn">${w.station_redo.toLocaleString("en-US")} days to re-pull</span>` : `<span class="dsn">Done</span>`}</td>
+      <td>${noWx ? "" : d.days ? pctBar(d.done || 0, d.days || 0) : `<span class="note">Not started</span>`}</td>
+      <td>${(gh.flashes || []).length ? `<span class="dsn">${gh.flashes[0]}&ndash;${gh.flashes[gh.flashes.length - 1]}</span>` : `<span class="note">${g === "AK" ? "Not covered" : "Not yet"}</span>`}</td>
+      <td><span class="dsn">${(gh.starts || []).length ? `${gh.starts[0]}&ndash;${gh.starts[gh.starts.length - 1]}` : "&ndash;"}</span></td>
+      <td>${dryN ? `<span class="dsn">${dryN} of ${psaN} PSAs</span>` : `<span class="note">Not provided</span>`}</td>
+      <td>${thrN ? `<span class="dsn">${thrN} of ${psaN} PSAs</span>` : `<span class="note">Not provided</span>`}</td></tr>`;
+  }).join("");
+  const tw = codes.reduce((a, g) => a + ((W[g] || {}).days || 0), 0), dw = codes.reduce((a, g) => a + ((W[g] || {}).done || 0), 0);
+  const td = codes.reduce((a, g) => a + ((D[g] || {}).days || 0), 0), dd = codes.reduce((a, g) => a + ((D[g] || {}).done || 0), 0);
+  const redo = codes.reduce((a, g) => a + ((W[g] || {}).station_redo || 0), 0);
+  const fl = F ? (F.read >= F.files ? `Done through ${F.through_month}` : `${F.read} of ${F.files} NOAA files read${F.through_month ? `, through ${F.through_month}` : ""}`) : "Not started";
+  const upd = H.updated_utc ? new Date(H.updated_utc).toLocaleString("en-US", { timeZone: "America/Denver", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " MT" : "never";
+  $("dsBody").innerHTML = `<div class="card"><h2>Data status</h2>
+    <p class="note">What the <b>Backfill past years</b> action has filled in for ${first} on, and what&rsquo;s still to come. It runs every hour on its own (or start it from GitHub Actions); each run picks up where the last one stopped. Last backfill save: <b>${upd}</b>. The nightly check keeps the current days up to date separately.</p>
+    <div class="dscards">
+      <div class="dscard"><div class="eyebrow">Station weather (FEMS RAWS + ASOS/AWOS)</div>${pctBar(dw, tw)}</div>
+      <div class="dscard"><div class="eyebrow">Station values re-pull (quality check)</div><span class="dsn">${redo ? `${redo.toLocaleString("en-US")} days to go` : "Done"}</span></div>
+      <div class="dscard"><div class="eyebrow">Dryness values (FEMS fuel moisture, ERC, BI, RH, temp)</div>${td ? pctBar(dd, td) : `<span class="note">Not started yet</span>`}</div>
+      <div class="dscard"><div class="eyebrow">Lightning flashes (NOAA NLDN)</div><span class="dsn">${esc(fl)}</span>${F && F.waiting && F.waiting.length ? `<div class="note">Waiting: ${F.waiting.slice(0, 4).map(esc).join(", ")}${F.waiting.length > 4 ? "&hellip;" : ""}</div>` : ""}<div class="note">NOAA posts each month about 5 days after it ends.</div></div>
+      <div class="dscard"><div class="eyebrow">Fire starts (NIFC)</div><span class="dsn">${(H.starts_done || []).length ? `Years done: ${H.starts_done.join(", ")}` : "Not started"}</span></div>
+      <div class="dscard"><div class="eyebrow">SIT-209 daily growth</div><span class="dsn">${DS_209.length ? `Loaded: ${DS_209.join(", ")}` : "None loaded"}</span>${DS_209.length ? `<div class="note">Missing: ${[...Array(+todayMT().slice(0, 4) - 2022).keys()].map(i => 2023 + i).filter(y => !DS_209.includes(y)).join(", ") || "none"} (run Import SIT-209 when a year&rsquo;s file is out)</div>` : ""}</div>
+    </div></div>
+    <div class="card"><h2>By GACC</h2>
+    <div class="scroll"><table class="num dstbl"><tr><th style="text-align:left">GACC</th><th>Station weather</th><th>Station values re-pull</th><th>Dryness values (FEMS)</th><th>Lightning flashes</th><th>Fire starts</th><th>Dryness thresholds</th><th>Sig. fire thresholds</th></tr>${rows}</table></div>
+    <p class="note">Percentages count the past days that had a forecast in effect (days a GACC didn&rsquo;t issue, like most weekends, are covered by the latest forecast). Alaska has no PSA boundaries in the current product, so its weather and lightning can&rsquo;t be checked.</p></div>`;
+}
+
 // ------------------------------------------------------------------ Lightning tab: a daily map, then the chart and range map
 let LG = { day: "", by: "flashes", init: false };
 const LG_BINS = { flashes: [1, 11, 101, 501, 2001], starts: [1, 2, 4, 7, 11] };
@@ -2703,7 +2767,7 @@ function lgDayMap() {
     </div>
     <p class="summary" style="margin:8px 0">${flashOK ? `<b>${totF.toLocaleString("en-US")}</b> cloud-to-ground flashes &middot; ` : ""}<b>${totS}</b> new lightning start${totS === 1 ? "" : "s"}${totH ? ` (${totH} holdover${totH === 1 ? "" : "s"})` : ""} &middot; <b>${highN}</b> PSA${highN === 1 ? "" : "s"} on a high lightning day</p>
     ${flashOK ? "" : `<p class="note">NOAA&rsquo;s flash counts don&rsquo;t cover this day yet${FLASH_LAST ? ` (they run through ${fmtDay(FLASH_LAST)}, ${FLASH_LAST.slice(0, 4)})` : ""}, so the map is shaded by new lightning starts.</p>`}
-    <div class="chartgrid probgrid"><div>
+    <div class="chartgrid probgrid" style="align-items:start"><div>
       <div class="mapwrap ${nat ? "nat" : ""}" id="lgMap">${svg}<div class="tip" id="lgMapTip"></div></div>
       <div class="mapattr ${nat ? "nat" : ""}">Map tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors</div>
       <div class="legend">${legend}<span><i class="sw" style="background:transparent;border:2.5px solid var(--red)"></i>High lightning day</span><span><i class="sw" style="background:var(--red);color:#fff;font-size:9px;text-align:center">L</i>Lightning forecast</span></div>
@@ -3811,6 +3875,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   b.classList.add("on"); $(b.dataset.tab).classList.add("on");
   if (b.dataset.tab === "stations") loadStations();
   if (b.dataset.tab === "lightning") renderLightning();
+  if (b.dataset.tab === "datastatus") renderStatus();
   try { localStorage.setItem("tab", b.dataset.tab); } catch {}
 });
 
@@ -3952,7 +4017,7 @@ async function loadGacc(g) {
   try { const vm = localStorage.getItem("verMode"); if (vm === "fire" || vm === "wx") $("obsDef").value = vm; } catch {}
   renderIssue(); renderEvolution(); renderWeather(); renderScore(); renderMonthly(); bindMonthly(); $("moMonth").onchange = () => { renderMonthly(); bindMonthly(); };
   ST.g = null; if ($("stations").classList.contains("on")) loadStations();
-  LG.init = false; renderLightning();
+  LG.init = false; renderLightning(); renderStatus();
 }
 
 (async () => {
