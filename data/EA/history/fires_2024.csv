@@ -1,115 +1,232 @@
 date,psa,fire_name,acres,cause,notes,source_id,total_acres
+2024-02-12,EA06,Lincoln,32,Undetermined,"past year: new fire, 32 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WIWIS-FIRE121729,32
+2024-02-12,EA09,Formanek,62,,"past year: new fire, 62 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-IAPLR-000001,62
+2024-02-15,EA13,Cave,50,Human,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000040,50
+2024-02-18,EA13,Tabor,32,Undetermined,"past year: new fire, 32 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000047,32
+2024-02-19,EA13,Jim Tom,30,Human,"past year: new fire, 30 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000057,30
+2024-02-20,EA05,Sunset,50,Human,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WIWIS-FIRE121743,50
+2024-02-20,EA14,Diswood,53,Human,"past year: new fire, 53 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-ILSHF-240055,53
+2024-02-21,EA13,Bascomb,60,Human,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000073,60
 2024-02-24,EA13,Green,327,Undetermined,"past year: new fire, 327 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000096,327
 2024-02-24,EA13,Rueter,188,Undetermined,"past year: new fire, 188 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000094,188
 2024-02-25,EA01,Mckinley,270,Undetermined,"past year: new fire, 270 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-000260,270
 2024-02-25,EA03,Farmstead Rd,162,Human,"past year: new fire, 162 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3SS-000254,162
+2024-02-25,EA14,Goldeneye,50,Human,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-ILILS-240075,50
+2024-02-25,EA14,Hickstown,63,Human,"past year: new fire, 63 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-ILSHF-240073,63
+2024-02-26,EA05,Muddy Boot,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3XS-000289,50
 2024-02-26,EA12,2290,144,Human,"past year: new fire, 144 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000120,144
 2024-02-26,EA13,Shoal,150,Human,"past year: new fire, 150 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000111,150
 2024-02-26,EA13,South Fork,741,Human,"past year: new fire, 741 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000121,741
 2024-02-27,EA13,Graveyard Hollow,191,Undetermined,"past year: new fire, 191 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000124,191
 2024-02-27,EA13,Pilot Knob Wildfire,116,Undetermined,"past year: new fire, 116 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOPNR-000001,116
+2024-02-27,EA14,Degognia,30,Undetermined,"past year: new fire, 30 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-ILSHF-240082,30
 2024-02-28,EA13,Barn Log,227,Undetermined,"past year: new fire, 227 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000135,227
 2024-02-28,EA13,Beason Hollow,650,Undetermined,"past year: new fire, 650 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000132,650
+2024-02-29,EA13,Oak Grove 2,32,Undetermined,"past year: new fire, 32 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000142,32
 2024-03-03,EA02,Doran WMA,2087,Undetermined,"past year: new fire, 2,087 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1GS-000359,2087
 2024-03-03,EA02,Snake Trail,1594,Undetermined,"past year: new fire, 1,594 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3XS-000358,1594
+2024-03-04,EA01,Rl 003,70,Undetermined,"past year: new fire, 70 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MNRLA-000006,70
+2024-03-06,EA01,Ch 75,57,Human,"past year: new fire, 57 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1GS-000445,57
+2024-03-08,EA02,Nygard,30,Human,"past year: new fire, 30 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3XS-000461,30
 2024-03-09,EA01,Lincoln,204,Human,"past year: new fire, 204 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-000516,204
+2024-03-09,EA03,LF IA Junkyard 464,41,Human,"past year: new fire, 41 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3VS-000464,41
+2024-03-09,EA03,LOC Mille Lacs,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3VS-000462,50
 2024-03-10,EA01,Acorn Hill,100,Undetermined,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1FS-000519,100
+2024-03-10,EA03,Cedarbrook,60,Undetermined,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN2KS-000609,60
 2024-03-11,EA09,E49,100,,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-IASFA-F5124003,100
 2024-03-11,EA13,Steam Hollow,190,Human,"past year: new fire, 190 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000189,190
 2024-03-12,EA17,Bull Creek,155,Undetermined,"past year: new fire, 155 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000143,155
+2024-03-13,EA14,Reid Chapel,32,Undetermined,"past year: new fire, 32 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-ILSHF-240139,32
 2024-03-13,EA17,24Wr000167,236,Undetermined,"past year: new fire, 236 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-VAVAS-24WR00167,236
 2024-03-13,EA17,Little Slate Creek,287,Undetermined,"past year: new fire, 287 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000142,287
+2024-03-14,EA02,Otter Tail Line,30,Human,"past year: new fire, 30 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3VS-000655,30
+2024-03-14,EA02,Underwood,60,Human,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1GS-000651,60
 2024-03-16,EA02,Mound Springs,343,Undetermined,"past year: new fire, 343 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3XS-000769,343
+2024-03-16,EA03,Denger Lake,55,Undetermined,"past year: new fire, 55 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3VS-000692,55
+2024-03-16,EA13,Farris,52,Undetermined,"past year: new fire, 52 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOOZP-000219,52
 2024-03-17,EA13,Little Barren,259,Undetermined,"past year: new fire, 259 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000222,259
+2024-03-17,EA13,Shenanigans,93,Undetermined,"past year: new fire, 93 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000230,93
+2024-03-18,EA01,Goat,50,Human,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1GS-000748,50
 2024-03-18,EA01,Kruger,103,Undetermined,"past year: new fire, 103 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1GS-000741,103
+2024-03-18,EA02,Hay Bale,47,Undetermined,"past year: new fire, 47 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1GS-000798,47
 2024-03-19,EA03,Dirty 8,385,Human,"past year: new fire, 385 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3VS-000764,385
 2024-03-19,EA03,Fleming,215,Undetermined,"past year: new fire, 215 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN2KS-000766,215
+2024-03-19,EA13,Madison,30,Human,"past year: new fire, 30 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000250,30
+2024-03-20,EA15,Jackson 01 - Fishville Rd,51,Human,"past year: new fire, 51 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIMIS-380001,51
 2024-03-20,EA16,Chauncey,427,Undetermined,"past year: new fire, 427 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000137,427
 2024-03-20,EA16,Smokehouse Fork,300,Undetermined,"past year: new fire, 300 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000134,300
 2024-03-20,EA17,Dove Hollow,2950,Undetermined,"past year: new fire, 2,950 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000141,2950
 2024-03-20,EA17,Grace Mountain,600,Human,"past year: new fire, 600 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000132,600
 2024-03-20,EA17,Laeger Old 52,127,Undetermined,"past year: new fire, 127 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000140,127
 2024-03-20,EA17,Spring Run,500,Human,"past year: new fire, 500 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000133,500
+2024-03-21,EA01,Round Lake South,35,Undetermined,"past year: new fire, 35 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN2KS-000828,35
 2024-03-21,EA13,Bates,338,Human,"past year: new fire, 338 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000264,338
 2024-03-21,EA16,Anderson Branch,275,Human,"past year: new fire, 275 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-S202450078,275
+2024-03-22,EA01,Rl 012 Sayersville,60,Undetermined,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MNRLA-000018,60
 2024-03-22,EA13,Rail Road,250,Undetermined,"past year: new fire, 250 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000277,250
+2024-03-23,EA01,Hilltop,36,Human,"past year: new fire, 36 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1BS-000874,36
+2024-03-23,EA01,West Thief Lk,31,Human,"past year: new fire, 31 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-000875,31
 2024-03-23,EA13,Diamond,100,Human,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000289,100
 2024-03-23,EA13,Mayfield,182,Human,"past year: new fire, 182 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000285,182
 2024-03-24,EA13,Bethel,240,Human,"past year: new fire, 240 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000291,240
+2024-03-24,EA13,Hominy,55,Undetermined,"past year: new fire, 55 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000295,55
+2024-03-24,EA14,Millstone,86,Human,"past year: new fire, 86 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-ILSHF-240229,86
+2024-03-25,EA16,Rocky Fork Creek,91,Undetermined,"past year: new fire, 91 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-OHOHS-000160,91
+2024-03-28,EA13,Crossing Hollow,56,Human,"past year: new fire, 56 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000306,56
+2024-03-30,EA13,Marie,60,Human,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000314,60
+2024-03-31,EA13,605,77,Undetermined,"past year: new fire, 77 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000321,77
 2024-04-01,EA13,Gobbler,232,Human,"past year: new fire, 232 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000323,232
 2024-04-01,EA13,Renault,938,Human,"past year: new fire, 938 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMOS-000327,938
+2024-04-02,EA01,Pure,69,Undetermined,"past year: new fire, 69 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1BS-000956,69
 2024-04-02,EA05,Upper Iowa River Wildfire,465,Undetermined,"past year: new fire, 465 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-IAMGR-000001,465
 2024-04-02,EA23,Fd080016,135,Human,"past year: new fire, 135 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD080016,135
+2024-04-04,EA01,Pembina,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-000984,50
 2024-04-04,EA12,Bar K,119,Human,"past year: new fire, 119 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000332,119
+2024-04-05,EA01,Soler,38,Undetermined,"past year: new fire, 38 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-001006,38
+2024-04-05,EA02,Yager Slough,64,Undetermined,"past year: new fire, 64 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-IAWTR-IA-WTR,64
 2024-04-05,EA13,446,511,Undetermined,"past year: new fire, 511 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000339,511
+2024-04-05,EA13,Pyatt,31,Human,"past year: new fire, 31 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000341,31
+2024-04-06,EA01,Boy River,53,Undetermined,"past year: new fire, 53 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MNCPF-001062,53
+2024-04-06,EA01,Life,57,Undetermined,"past year: new fire, 57 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1BS-001016,57
+2024-04-06,EA01,Nature Lake,45,Undetermined,"past year: new fire, 45 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN2JS-001055,45
+2024-04-06,EA01,Oylen,70,Human,"past year: new fire, 70 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1GS-001042,70
 2024-04-06,EA02,Mamre,148,Undetermined,"past year: new fire, 148 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MNLFR-001048,148
 2024-04-06,EA02,Plover II,250,Human,"past year: new fire, 250 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN4XS-001228,250
 2024-04-06,EA13,Backbone,450,Human,"past year: new fire, 450 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000343,450
+2024-04-07,EA13,Fishtrap,80,Undetermined,"past year: new fire, 80 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000356,80
 2024-04-07,EA13,Parker,140,Human,"past year: new fire, 140 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000355,140
+2024-04-08,EA08,St Clair - St Clair Island 2,64,Human,"past year: new fire, 64 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIMIS-740002,64
+2024-04-08,EA13,Bill Deckard,30,Undetermined,"past year: new fire, 30 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000364,30
+2024-04-08,EA13,Cougar,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000366,50
 2024-04-08,EA13,Eclipse,128,Undetermined,"past year: new fire, 128 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000362,128
 2024-04-08,EA13,Totality,474,Undetermined,"past year: new fire, 474 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000360,474
+2024-04-08,EA13,Zion,40,Undetermined,"past year: new fire, 40 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMOS-000359,40
 2024-04-09,EA11,Jackson 02 - Brooklyn Rd,178,Human,"past year: new fire, 178 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIMIS-380002,178
+2024-04-10,EA03,73,30,Human,"past year: new fire, 30 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN2PS-001156,30
+2024-04-11,EA13,Lost Creek,81,Undetermined,"past year: new fire, 81 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000377,81
+2024-04-13,EA01,North Oiland Church,64,Human,"past year: new fire, 64 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-001232,64
+2024-04-13,EA01,Pow Wow,67,Human,"past year: new fire, 67 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MNMNA-001256,67
 2024-04-13,EA02,Coleman Slough,135,Undetermined,"past year: new fire, 135 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MNBNR-001318,135
 2024-04-13,EA02,Talcot,212,Human,"past year: new fire, 212 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3XS-001282,212
 2024-04-13,EA04,Smith Bridge,191,Human,"past year: new fire, 191 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WIWIS-FIRE122189,191
 2024-04-13,EA05,West Newton,139,Human,"past year: new fire, 139 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3XS-001269,139
 2024-04-13,EA13,Minninghaw,288,Undetermined,"past year: new fire, 288 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000381,288
 2024-04-14,EA01,Copley,172,Human,"past year: new fire, 172 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1BS-001336,172
+2024-04-14,EA01,Sinnott,40,Human,"past year: new fire, 40 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-001370,40
+2024-04-14,EA05,White Clay Lake,47,Undetermined,"past year: new fire, 47 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WIWIS-FIRE122214,47
+2024-04-14,EA07,Barothy Rd,40,Human,"past year: new fire, 40 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIHMF-240107,40
+2024-04-14,EA13,Devils Backbone 2,89,Human,"past year: new fire, 89 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000402,89
 2024-04-14,EA13,Spring,126,Human,"past year: new fire, 126 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000392,126
+2024-04-15,EA01,Cougar,34,Undetermined,"past year: new fire, 34 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MNDLR-001394,34
+2024-04-15,EA01,Ross Woodlands 2,45,Undetermined,"past year: new fire, 45 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1FS-001433,45
+2024-04-15,EA17,Gray Cliff,40,Undetermined,"past year: new fire, 40 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000224,40
+2024-04-17,EA13,Astoria,43,Undetermined,"past year: new fire, 43 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000410,43
+2024-04-20,EA03,Platte Lake,36,Undetermined,"past year: new fire, 36 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1FS-001506,36
+2024-04-20,EA13,Savage,96,Undetermined,"past year: new fire, 96 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000423,96
+2024-04-21,EA01,Cheerio,48,Human,"past year: new fire, 48 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1BS-001563,48
+2024-04-21,EA01,Golden Properties,35,Undetermined,"past year: new fire, 35 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-001549,35
 2024-04-21,EA01,Polk,137,Human,"past year: new fire, 137 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1BS-001564,137
+2024-04-22,EA01,Rl 068 Outlet,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MNRLA-000073,50
+2024-04-22,EA07,Arenac 01,41,Human,"past year: new fire, 41 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIMIS-060002,41
+2024-04-22,EA13,Cedar,85,Undetermined,"past year: new fire, 85 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMOS-000438,85
+2024-04-23,EA13,Adams,40,Human,"past year: new fire, 40 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000444,40
+2024-04-23,EA23,Savery Road,32,Human,"past year: new fire, 32 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD020035,32
 2024-04-24,EA24,County Line Wildfire,510,Undetermined,"past year: new fire, 510 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000265,510
+2024-04-25,EA01,Deer Park,89,Human,"past year: new fire, 89 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-001741,89
+2024-04-25,EA01,Horse Biscuit,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-001727,50
 2024-04-25,EA01,almost home,486,Undetermined,"past year: new fire, 486 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-001782,486
+2024-04-25,EA23,Snowball,40,Undetermined,"past year: new fire, 40 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000284,40
+2024-04-26,EA01,Rusty Kettle,35,Human,"past year: new fire, 35 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1BS-001793,35
 2024-04-27,EA05,County D,226,Human,"past year: new fire, 226 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WIWIS-FIRE122438,226
+2024-04-27,EA23,Buck Hill 24,39,Human,"past year: new fire, 39 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD040015,39
+2024-05-01,EA07,Arenac 02 - Stewart Rd,48,Human,"past year: new fire, 48 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIMIS-060003,48
+2024-05-04,EA23,Fd02Rx05,55,Human,"past year: new fire, 55 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD02RX05,55
 2024-05-05,EA01,Otter Lake,150,Human,"past year: new fire, 150 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1GS-001899,150
+2024-05-09,EA01,Drainage,55,Human,"past year: new fire, 55 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1GS-001995,55
+2024-05-09,EA03,Kacer Road,54,Human,"past year: new fire, 54 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN2PS-001987,54
+2024-05-10,EA01,North Airport,46,Undetermined,"past year: new fire, 46 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-002026,46
 2024-05-10,EA03,Deer St,160,Human,"past year: new fire, 160 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN2KS-002011,160
 2024-05-11,EA01,Excel,213,Undetermined,"past year: new fire, 213 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-002046,213
 2024-05-11,EA01,Lightning 7,249,Natural,"past year: new fire, 249 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-002063,249
+2024-05-14,EA07,Grand Traverse 01 - Brown Bridge,36,Human,"past year: new fire, 36 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIMIS-280001,36
 2024-05-15,EA03,Fry,209,Human,"past year: new fire, 209 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MNSUF-002180,209
+2024-06-24,EA24,Fairview,30,Human,"past year: new fire, 30 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000399,30
 2024-07-05,EA24,Tea Time Hill,4300,Undetermined,"past year: new fire, 4,300 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000415,4300
 2024-07-16,EA24,Whip-poor-will,1167,Human,"past year: new fire, 1,167 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000423,1167
+2024-08-12,EA01,Moose 25,35,Human,"past year: new fire, 35 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-002623,35
+2024-08-28,EA13,Big Spring,30,Undetermined,"past year: new fire, 30 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000561,30
 2024-09-09,EA13,Bunker,139,Undetermined,"past year: new fire, 139 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000573,139
 2024-09-09,EA24,Fischer's Pit,189,Human,"past year: new fire, 189 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000539,189
+2024-09-10,EA03,Wood Lake,35,Undetermined,"past year: new fire, 35 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MNSUF-002733,35
 2024-09-11,EA13,Section 36,225,Undetermined,"past year: new fire, 225 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000574,225
 2024-09-11,EA16,Stone Branch,336,Human,"past year: new fire, 336 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000964,336
+2024-09-13,EA23,Spring Pond 3,95,Human,"past year: new fire, 95 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD05068,95
+2024-09-17,EA14,Unit 4,30,Human,"past year: new fire, 30 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-ILSHF-240423,30
 2024-10-03,EA01,Polonia,225,Undetermined,"past year: new fire, 225 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-002940,225
+2024-10-03,EA11,M60,45,,"past year: new fire, 45 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-INBOR-000003,45
 2024-10-06,EA08,Bay 01 - Corn Chopper,111,Human,"past year: new fire, 111 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIMIS-090001,111
+2024-10-07,EA08,Midland 10 - Turtle Pond,30,Natural,"past year: new fire, 30 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIMIS-560012,30
+2024-10-08,EA03,Bogus Lake,53,Natural,"past year: new fire, 53 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MNSUF-003137,53
 2024-10-12,EA12,Cane Hollow,295,Undetermined,"past year: new fire, 295 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000603,295
+2024-10-15,EA24,Maryann Forge,35,Undetermined,"past year: new fire, 35 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000771,35
+2024-10-16,EA02,Nora,56,Human,"past year: new fire, 56 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1GS-003234,56
+2024-10-16,EA02,PDT Lake,70,Human,"past year: new fire, 70 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1GS-003233,70
 2024-10-17,EA02,Dairy,178,Human,"past year: new fire, 178 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN4XS-003253,178
 2024-10-17,EA02,Twin Forks,245,Undetermined,"past year: new fire, 245 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-IAWTR-000001,245
 2024-10-17,EA03,Evergreen Forest,167,Undetermined,"past year: new fire, 167 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3SS-003247,167
 2024-10-18,EA01,Hunters Moon,1505,Undetermined,"past year: new fire, 1,505 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN1DS-003256,1505
 2024-10-18,EA01,Rl 134,117,Undetermined,"past year: new fire, 117 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MNRLA-000148,117
+2024-10-18,EA03,Jewett,90,Undetermined,"past year: new fire, 90 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN2KS-003261,90
 2024-10-18,EA04,Summit Lake,328,Natural,"past year: new fire, 328 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIOTF-240430,328
 2024-10-18,EA05,Puchyan,646,Human,"past year: new fire, 646 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WIWIS-FIRE122813,646
+2024-10-18,EA06,TQ Cabin,42,Human,"past year: new fire, 42 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIMIS-480012,42
+2024-10-19,EA23,Microwave,77,Undetermined,"past year: new fire, 77 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000770,77
+2024-10-20,EA04,Bass Lake,34,Human,"past year: new fire, 34 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WIWIS-FIRE122864,34
 2024-10-20,EA05,Mountain Road,199,Undetermined,"past year: new fire, 199 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WIWIS-FIRE122848,199
+2024-10-21,EA13,Pea Vine,60,Undetermined,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMOS-000616,60
 2024-10-21,EA23,Curry 2024,102,Human,"past year: new fire, 102 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD080073,102
 2024-10-21,EA23,Hawthorne,127,Undetermined,"past year: new fire, 127 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-CTCTS-000167,127
+2024-10-22,EA04,Burning Road,42,Human,"past year: new fire, 42 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIMIS-020004,42
+2024-10-22,EA06,Fox,63,Human,"past year: new fire, 63 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIMIS-020005,63
+2024-10-22,EA06,Lard Lake,79,Human,"past year: new fire, 79 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIHIF-240442,79
 2024-10-22,EA17,Landville #2,536,Human,"past year: new fire, 536 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000963,536
+2024-10-23,EA12,Tt,40,Undetermined,"past year: new fire, 40 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMOS-000619,40
+2024-10-23,EA12,Washburn,60,Undetermined,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMOS-000621,60
+2024-10-24,EA03,Thirteen Lake,90,Human,"past year: new fire, 90 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN2KS-003329,90
 2024-10-26,EA23,CainHill,141,Human,"past year: new fire, 141 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD05090,141
 2024-10-26,EA24,Industrial Parkway,192,Undetermined,"past year: new fire, 192 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000787,192
 2024-10-27,EA23,Middleton Pond,243,Human,"past year: new fire, 243 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD050093,243
+2024-10-27,EA23,Pappas,34,Human,"past year: new fire, 34 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD040063,34
 2024-10-28,EA13,Sugar,1611,Undetermined,"past year: new fire, 1,611 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000628,1611
 2024-10-28,EA16,Hill Branch of Hobet,280,Undetermined,"past year: new fire, 280 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000835,280
+2024-10-29,EA02,Salisbury Hill,60,Undetermined,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MN3XS-003381,60
 2024-10-29,EA13,Liberty,212,Undetermined,"past year: new fire, 212 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000643,212
 2024-10-29,EA13,Pigeon Roost,536,Undetermined,"past year: new fire, 536 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000638,536
 2024-10-29,EA13,Turley 2,200,Undetermined,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000640,200
+2024-10-29,EA21,Morgan Road Fire,73,,"past year: new fire, 73 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-VTVTS-2024070,73
 2024-10-29,EA23,Old Forest,134,Human,"past year: new fire, 134 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD05097,134
+2024-10-30,EA13,Embree,76,Undetermined,"past year: new fire, 76 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000650,76
 2024-10-30,EA13,Hines 2,299,Undetermined,"past year: new fire, 299 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000655,299
 2024-10-30,EA16,RT 52 Rebel Mart,366,Human,"past year: new fire, 366 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000937,366
 2024-10-30,EA16,Stollings,120,Undetermined,"past year: new fire, 120 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000866,120
 2024-10-30,EA16,Whitman,791,Undetermined,"past year: new fire, 791 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000862,791
 2024-10-30,EA17,Milburn Branch,727,Undetermined,"past year: new fire, 727 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000860,727
+2024-10-31,EA13,Dry Creek,31,Undetermined,"past year: new fire, 31 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000664,31
 2024-10-31,EA16,Argus Mine,133,Human,"past year: new fire, 133 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000927,133
 2024-10-31,EA16,Leet,211,Undetermined,"past year: new fire, 211 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000870,211
 2024-10-31,EA17,Cane Fork,155,Human,"past year: new fire, 155 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000928,155
 2024-10-31,EA17,Four Mile of Kellys Creek,663,Undetermined,"past year: new fire, 663 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000867,663
+2024-10-31,EA23,Bradway,44,Human,"past year: new fire, 44 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD11018,44
 2024-10-31,EA23,Craigmeur Lookout,170,Human,"past year: new fire, 170 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000819,170
 2024-10-31,EA24,Halloween,140,Undetermined,"past year: new fire, 140 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000818,140
 2024-11-01,EA16,Shuff Hollow,293,Undetermined,"past year: new fire, 293 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000871,293
+2024-11-01,EA23,Fitzgerald,55,Undetermined,"past year: new fire, 55 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD100024,55
 2024-11-01,EA24,Corls Road,191,Human,"past year: new fire, 191 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-PAPAS-000826,191
 2024-11-02,EA17,Tom Bailey,559,Human,"past year: new fire, 559 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000856,559
 2024-11-02,EA23,Blue Mountain,577,Undetermined,"past year: new fire, 577 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-PAAPP-000839,577
 2024-11-02,EA23,Gap,577,Human,"past year: new fire, 577 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-PAPAS-000829,577
+2024-11-02,EA23,Moose Meadow,85,Human,"past year: new fire, 85 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD110019,85
+2024-11-03,EA13,Y Road,36,Human,"past year: new fire, 36 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MOMTF-000667,36
 2024-11-03,EA16,166 Little Harts Creek,170,Undetermined,"past year: new fire, 170 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000873,170
 2024-11-03,EA16,Right Fork of Laurel Creek,1088,Undetermined,"past year: new fire, 1,088 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000922,1088
 2024-11-03,EA16,Sycamore Mountain,127,Human,"past year: new fire, 127 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000956,127
@@ -120,15 +237,20 @@ date,psa,fire_name,acres,cause,notes,source_id,total_acres
 2024-11-05,EA16,Newsome Ridge,796,Undetermined,"past year: new fire, 796 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000923,796
 2024-11-05,EA17,Highland,210,Human,"past year: new fire, 210 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVNRP-000840,210
 2024-11-05,EA17,Laurel Fork/Coal Fork,662,Undetermined,"past year: new fire, 662 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000910,662
+2024-11-06,EA16,Spruce Creek,34,Undetermined,"past year: new fire, 34 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000920,34
 2024-11-06,EA17,Cane Fork of Cabin Creek 2,756,Undetermined,"past year: new fire, 756 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000909,756
 2024-11-06,EA17,North Side of Coal Fork,733,Undetermined,"past year: new fire, 733 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000916,733
 2024-11-06,EA24,Shotgun,350,Human,"past year: new fire, 350 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000853,350
+2024-11-07,EA11,Michiana,30,Human,"past year: new fire, 30 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MIMIS-120001,30
 2024-11-07,EA16,Minway Surface Mine,204,Human,"past year: new fire, 204 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000953,204
 2024-11-07,EA16,Right Fork Complex,12023,Undetermined,"past year: new fire, 12,023 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000919,12023
 2024-11-07,EA16,Rockhouse,1893,Undetermined,"past year: new fire, 1,893 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVWVS-000912,1893
+2024-11-07,EA23,Stonewall,43,Human,"past year: new fire, 43 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVAPP-240003,43
 2024-11-07,EA24,Bethany Run,360,Undetermined,"past year: new fire, 360 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000857,360
 2024-11-07,EA24,Pheasant Run,133,Undetermined,"past year: new fire, 133 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NJNJS-000864,133
+2024-11-08,EA17,Douthards Creek,44,Human,"past year: new fire, 44 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-WVMOF-000875,44
 2024-11-08,EA19,Huntingdon Pike,295,Undetermined,"past year: new fire, 295 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-PAPAS-000879,295
+2024-11-08,EA23,Braintree Brush,45,Human,"past year: new fire, 45 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD040087,45
 2024-11-08,EA23,Jennings Creek,200,Undetermined,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NYNYS-000184,200
 2024-11-08,EA23,Mount Gilead,440,Human,"past year: new fire, 440 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD05120,440
 2024-11-08,EA23,Whitehouse,400,Undetermined,"past year: new fire, 400 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-NYNYS-000183,400
@@ -144,3 +266,4 @@ date,psa,fire_name,acres,cause,notes,source_id,total_acres
 2024-11-17,EA23,Thomas Road,494,Human,"past year: new fire, 494 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD050140,494
 2024-11-17,EA23,Thomas Road,517,Human,"past year: new fire, 517 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD050150,517
 2024-11-18,EA23,Butternut,1675,Human,"past year: new fire, 1,675 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD120021,1675
+2024-11-18,EA23,Houghtons Path,41,Human,"past year: new fire, 41 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2024-MAMAS-FD040103,41

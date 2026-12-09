@@ -3,9 +3,13 @@ date,psa,fire_name,acres,cause,notes,source_id,total_acres
 2026-01-04,SW13,Colonias,140,Undetermined,"past year: new fire, 140 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000018,140
 2026-01-19,SW02,Havasu,3868,Human,"past year: new fire, 3,868 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZHVR-000050,3868
 2026-02-01,SW13,Chupilote,300,Undetermined,"past year: new fire, 300 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000039,300
+2026-02-06,SW13,Welch,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000044,50
+2026-02-07,SW13,Beagle 2726,54,Human,"past year: new fire, 54 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000054,54
 2026-02-07,SW13,Leche,3366,Human,"past year: new fire, 3,366 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000045,3366
 2026-02-07,SW13,Roberts,117,Human,"past year: new fire, 117 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000036,117
 2026-02-09,SW13,352,2674,Undetermined,"past year: new fire, 2,674 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000046,2674
+2026-02-11,SW10,Chupainas,52,Undetermined,"past year: new fire, 52 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000050,52
+2026-02-17,SW13,Brockman,82,Human,"past year: new fire, 82 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000069,82
 2026-02-17,SW13,Smith,3797,Undetermined,"past year: new fire, 3,797 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000052,3797
 2026-02-28,SW14N,458,111,Human,"past year: new fire, 111 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000072,111
 2026-03-03,SW10,Helen,1132,Undetermined,"past year: new fire, 1,132 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000058,1132
@@ -17,21 +21,30 @@ date,psa,fire_name,acres,cause,notes,source_id,total_acres
 2026-03-12,SW13,Encino,224,Human,"past year: new fire, 224 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN6S-000099,224
 2026-03-12,SW13,Vonds,489,Human,"past year: new fire, 489 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000084,489
 2026-03-18,SW14N,North Sycamore,125,Human,"past year: new fire, 125 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000121,125
+2026-03-19,SW14N,Jackson Assist,60,Human,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000123,60
+2026-03-20,SW13,Mesa,51,Human,"past year: new fire, 51 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000131,51
 2026-03-24,SW09,Unified,300,Undetermined,"past year: new fire, 300 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN6S-000145,300
+2026-03-25,SW04,Upper Fruitland 3,75,Human,"past year: new fire, 75 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZNAA-000028,75
+2026-03-25,SW13,Tierra Blanca,55,Undetermined,"past year: new fire, 55 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000095,55
 2026-03-26,SW12,Sago,282,Human,"past year: new fire, 282 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMMEA-000143,282
 2026-03-27,SW13,Old 66,3668,Undetermined,"past year: new fire, 3,668 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000099,3668
 2026-03-30,SW11,South Transmission,250,Undetermined,"past year: new fire, 250 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN6S-000155,250
 2026-03-30,SW13,Northcutt,300,Undetermined,"past year: new fire, 300 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000103,300
+2026-03-30,SW13,Perch,58,Undetermined,"past year: new fire, 58 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000102,58
 2026-04-01,SW14N,206 235,158,Human,"past year: new fire, 158 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000163,158
 2026-04-02,SW12,Cave,458,Human,"past year: new fire, 458 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000166,458
+2026-04-06,SW13,Foote,60,Human,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000119,60
 2026-04-08,SW13,Hc 1,1415,Human,"past year: new fire, 1,415 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000120,1415
+2026-04-09,SW13,Horn,66,Undetermined,"past year: new fire, 66 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000122,66
+2026-04-10,SW13,La Vaca,61,Natural,"past year: new fire, 61 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000123,61
 2026-04-10,SW14N,Road 12 & U,355,Human,"past year: new fire, 355 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000210,355
 2026-04-14,SW13,Encino 2,566,Undetermined,"past year: new fire, 566 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN6S-000181,566
-2026-04-20,SW08,Hummingbird,5716,Natural,"past year: new fire, 5,716 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMGNF-000155,5716
+2026-04-20,SW08,Hummingbird,5712,Natural,"past year: new fire, 5,712 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMGNF-000155,5712
 2026-04-22,SW10,Tusas,233,Undetermined,"past year: new fire, 233 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000147,233
 2026-04-24,SW13,Broadview,127,Human,"past year: new fire, 127 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000156,127
 2026-04-25,SW13,Huntley,111,Undetermined,"past year: new fire, 111 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000160,111
 2026-04-26,SW11,Clines,100,Human,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN6S-000203,100
+2026-04-26,SW14N,Sanday,75,Human,"past year: new fire, 75 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000288,75
 2026-04-28,SW13,Sparks,6000,Undetermined,"past year: new fire, 6,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000168,6000
 2026-04-29,SW10,Crow Creek,1200,Human,"past year: new fire, 1,200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000185,1200
 2026-05-01,SW05,Dane,215,Human,"past year: new fire, 215 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZCOF-000422,215
@@ -40,9 +53,12 @@ date,psa,fire_name,acres,cause,notes,source_id,total_acres
 2026-05-07,SW06N,Horseshoe,233,Human,"past year: new fire, 233 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZTNF-000535,233
 2026-05-08,SW08,Six Mile,341,Undetermined,"past year: new fire, 341 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMCIF-000228,341
 2026-05-10,SW01,Slide Canyon,152,Undetermined,"past year: new fire, 152 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZKNF-000333,152
+2026-05-10,SW08,Steeple,66,Natural,"past year: new fire, 66 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZASF-000157,66
+2026-05-11,SW02,WKN - Jones,86,Human,"past year: new fire, 86 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZA4S-260453,86
 2026-05-12,SW13,Overpass,140,Human,"past year: new fire, 140 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN6S-000238,140
 2026-05-12,SW14N,Watts,201,Human,"past year: new fire, 201 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000333,201
 2026-05-13,SW14N,Road T,150,Human,"past year: new fire, 150 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000339,150
+2026-05-14,SW06S,Yaqui,60,Undetermined,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZCOP-000190,60
 2026-05-14,SW12,Seven Cabins,31860,Human,"past year: new fire, 31,860 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMLNF-000335,31860
 2026-05-14,SW13,Haywood Multiple,144,Natural,"past year: new fire, 144 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000337,144
 2026-05-14,SW13,Line,30144,Undetermined,"past year: new fire, 30,144 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000191,30144
@@ -53,19 +69,28 @@ date,psa,fire_name,acres,cause,notes,source_id,total_acres
 2026-05-16,SW13,Black Mesa Trail,400,Natural,"past year: new fire, 400 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000231,400
 2026-05-21,SW13,Antelope,320,Undetermined,"past year: new fire, 320 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000216,320
 2026-05-21,SW13,Trigg,2000,Undetermined,"past year: new fire, 2,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000215,2000
+2026-05-22,SW14N,Musick Lightning,75,Natural,"past year: new fire, 75 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000391,75
 2026-05-23,SW03,Mittry,184,Human,"past year: new fire, 184 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZCRD-000397,184
 2026-05-23,SW13,Round Table,100,Undetermined,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000220,100
+2026-05-25,SW06S,Rucker,88,Undetermined,"past year: new fire, 88 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZCNF-000214,88
+2026-05-25,SW11,Pedernal,61,Natural,"past year: new fire, 61 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN6S-000266,61
 2026-05-25,SW14N,Cato,142,Natural,"past year: new fire, 142 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMROD-000389,142
 2026-05-25,SW14N,Woody Multiple,1575,Natural,"past year: new fire, 1,575 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000405,1575
 2026-05-30,SW14N,Brantley 2,712,Human,"past year: new fire, 712 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMCAD-000409,712
+2026-06-01,SW14N,McCASLAND ROAD,57,Natural,"past year: new fire, 57 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000422,57
 2026-06-03,SW06S,Benton,202,Undetermined,"past year: new fire, 202 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZCNF-000234,202
 2026-06-06,SW13,Kizer One,211,Natural,"past year: new fire, 211 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000438,211
 2026-06-08,SW05,Papa,118,Human,"past year: new fire, 118 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZCOF-000681,118
-2026-06-09,SW08,Bear,7769,Natural,"past year: new fire, 7,769 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMGNF-000307,7769
+2026-06-09,SW08,Bear,7764,Natural,"past year: new fire, 7,764 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMGNF-000307,7764
 2026-06-13,SW06S,Box,145,Undetermined,"past year: new fire, 145 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZSAP-000262,145
 2026-06-14,SW06S,Table Mountain,103,Natural,"past year: new fire, 103 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZCNF-000270,103
+2026-06-15,SW06N,Long Canyon,60,Natural,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZTNF-000833,60
 2026-06-15,SW06N,Sycamore,11939,Natural,"past year: new fire, 11,939 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZTNF-000839,11939
+2026-06-15,SW10,Bernal Trail,62,Natural,"past year: new fire, 62 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000307,62
+2026-06-16,SW01,Grandview,50,Natural,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZA1S-260723,50
+2026-06-16,SW04,Pine River,55,Natural,"past year: new fire, 55 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMFAD-000312,55
 2026-06-16,SW07,Rio,167,Natural,"past year: new fire, 167 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMSNF-000285,167
+2026-06-18,SW06S,Mud Springs,60,Human,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN3S-000340,60
 2026-06-19,SW05,Pocket,27393,Undetermined,"past year: new fire, 27,393 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZCOF-000781,27393
 2026-06-20,SW05,Flat,134,Natural,"past year: new fire, 134 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZFTA-000426,134
 2026-06-20,SW06N,Hellsgate,245,Natural,"past year: new fire, 245 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZTNF-000890,245
@@ -74,6 +99,7 @@ date,psa,fire_name,acres,cause,notes,source_id,total_acres
 2026-06-21,SW08,Sacaton,9861,Natural,"past year: new fire, 9,861 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMGNF-000354,9861
 2026-06-23,SW11,Canyon Venado,919,Undetermined,"past year: new fire, 919 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN6S-000349,919
 2026-06-24,SW07,McCauley Springs,712,Undetermined,"past year: new fire, 712 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMSNF-000312,712
+2026-06-25,SW13,Tivis,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000484,50
 2026-06-26,SW01,Cliff Spring,170,Natural,"past year: new fire, 170 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZGCP-000578,170
 2026-06-26,SW03,HRQ - Dobbins,110,Human,"past year: new fire, 110 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZA4S-260828,110
 2026-06-26,SW06N,Steamboat,1576,Human,"past year: new fire, 1,576 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZGID-000321,1576
@@ -81,10 +107,14 @@ date,psa,fire_name,acres,cause,notes,source_id,total_acres
 2026-06-27,SW01,Butte,245,Natural,"past year: new fire, 245 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZKNF-000588,245
 2026-06-27,SW05,Spring,110,Human,"past year: new fire, 110 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZA1S-260845,110
 2026-06-27,SW06N,Gold,145,Natural,"past year: new fire, 145 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZA4S-260846,145
+2026-06-28,SW13,San Hilario,51,Undetermined,"past year: new fire, 51 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000334,51
 2026-07-02,SW08,Kline,193,Human,"past year: new fire, 193 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN3S-000389,193
 2026-07-05,SW13,Uhaul,950,Human,"past year: new fire, 950 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000406,950
 2026-07-07,SW13,Trabejo Creek,550,Undetermined,"past year: new fire, 550 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000420,550
 2026-07-08,SW13,Limestone,120,Natural,"past year: new fire, 120 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000368,120
+2026-07-08,SW13,Mock Road,57,Natural,"past year: new fire, 57 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMCIF-000407,57
+2026-07-08,SW13,Royce Road,67,Natural,"past year: new fire, 67 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000425,67
+2026-07-09,SW10,Elias,50,Natural,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000427,50
 2026-07-10,SW13,Perro Canyon,200,Undetermined,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000372,200
 2026-07-18,SW12,Long Ridge,352,Natural,"past year: new fire, 352 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000565,352
 2026-07-23,SW13,Hughes Canyon,200,Undetermined,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000402,200
@@ -93,48 +123,75 @@ date,psa,fire_name,acres,cause,notes,source_id,total_acres
 2026-07-25,SW06S,Brandenburg,186,Natural,"past year: new fire, 186 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZA3S-261121,186
 2026-07-25,SW13,Rendia,117,Undetermined,"past year: new fire, 117 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000411,117
 2026-07-26,SW08,Johnson,402,Natural,"past year: new fire, 402 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMGNF-000506,402
+2026-07-26,SW10,Birthday,70,Natural,"past year: new fire, 70 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000552,70
 2026-07-27,SW10,Rayado Mesa,934,Natural,"past year: new fire, 934 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000560,934
+2026-07-27,SW13,T O East,75,Natural,"past year: new fire, 75 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000564,75
 2026-07-28,SW13,Shell City,136,Natural,"past year: new fire, 136 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000426,136
 2026-07-28,SW13,Slash,158,Undetermined,"past year: new fire, 158 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000420,158
+2026-07-29,SW13,57,50,Natural,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000587,50
+2026-07-29,SW13,Apple Tree Road,50,Natural,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000604,50
+2026-07-29,SW13,Pino,50,Natural,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000428,50
 2026-07-31,SW07,L Bar Ranch,145,Natural,"past year: new fire, 145 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN6S-000499,145
 2026-08-01,SW07,Frio,152,Natural,"past year: new fire, 152 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN6S-000506,152
 2026-08-03,SW06N,Butte,670,Natural,"past year: new fire, 670 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZSCA-001192,670
 2026-08-03,SW13,Rocky Hills,480,Natural,"past year: new fire, 480 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000442,480
 2026-08-04,SW10,Frijoles,15956,Natural,"past year: new fire, 15,956 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMSNF-000444,15956
+2026-08-04,SW13,K14,70,Natural,"past year: new fire, 70 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMCIF-000511,70
+2026-08-05,SW10,Beacon,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000451,50
+2026-08-07,SW06S,Finger Ridge,67,Natural,"past year: new fire, 67 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZCNF-000487,67
 2026-08-08,SW11,Eshelman,600,Undetermined,"past year: new fire, 600 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN6S-000525,600
 2026-08-09,SW02,Weaver,213,Natural,"past year: new fire, 213 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZA5S-261275,213
 2026-08-09,SW03,Foster,252,Human,"past year: new fire, 252 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZCRD-000895,252
 2026-08-09,SW13,K18,283,Undetermined,"past year: new fire, 283 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMCIF-000524,283
+2026-08-10,SW06N,Battleship,55,Natural,"past year: new fire, 55 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZTNF-001229,55
+2026-08-11,SW07,Diamante,86,Natural,"past year: new fire, 86 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMTAD-000664,86
+2026-08-13,SW14N,Kizer Estate,51,Natural,"past year: new fire, 51 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000646,51
+2026-08-14,SW13,Dash,55,Undetermined,"past year: new fire, 55 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000472,55
+2026-08-15,SW13,Blackwater,66,Natural,"past year: new fire, 66 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000637,66
 2026-08-15,SW14N,Cato 2,2080,Natural,"past year: new fire, 2,080 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMROD-000632,2080
 2026-08-15,SW14N,Tower 2,160,Natural,"past year: new fire, 160 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMCAD-000633,160
+2026-08-16,SW14N,Sandy Hill,78,Natural,"past year: new fire, 78 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000653,78
 2026-08-17,SW08,Paddy Creek,668,Natural,"past year: new fire, 668 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZFTA-000812,668
 2026-08-18,SW06N,Bluebird,299,Natural,"past year: new fire, 299 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZTNF-001265,299
 2026-08-19,SW12,Sunset,145,Natural,"past year: new fire, 145 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMLNF-000654,145
+2026-08-19,SW13,Sanders,50,Natural,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000685,50
 2026-08-19,SW14N,Cooper,575,Natural,"past year: new fire, 575 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000659,575
+2026-08-19,SW14N,Miller,50,Natural,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000675,50
+2026-08-20,SW06N,Smith,62,Natural,"past year: new fire, 62 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZPMA-001281,62
 2026-08-20,SW14N,Howard 2,136,Natural,"past year: new fire, 136 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000671,136
 2026-08-20,SW14N,Kizer Davis,130,Natural,"past year: new fire, 130 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000670,130
 2026-08-21,SW11,Whiskey,542,Natural,"past year: new fire, 542 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMCIF-000540,542
 2026-08-21,SW13,Claudill,100,Natural,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000683,100
+2026-08-21,SW14N,Craig Hill,50,Natural,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000684,50
 2026-08-21,SW14N,Elida Multiple,116,Natural,"past year: new fire, 116 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000682,116
 2026-08-21,SW14N,Mathers,100,Natural,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMROD-000668,100
+2026-08-21,SW14N,Quemado,75,Natural,"past year: new fire, 75 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000667,75
 2026-08-23,SW02,Campwood,1215,Natural,"past year: new fire, 1,215 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZA5S-261347,1215
 2026-08-23,SW10,Laughlin,786,Natural,"past year: new fire, 786 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000723,786
 2026-08-23,SW10,Laughlin,786,Natural,"past year: new fire, 786 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-27-2057027,786
+2026-08-23,SW13,66 Creek,87,Undetermined,"past year: new fire, 87 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000525,87
 2026-08-23,SW13,Mesa Rica,144,Undetermined,"past year: new fire, 144 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000528,144
 2026-08-23,SW13,Rabbit Ear East,1700,Natural,"past year: new fire, 1,700 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000724,1700
 2026-08-24,SW13,May,280,Natural,"past year: new fire, 280 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000735,280
+2026-08-25,SW07,Cruces Basin,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMCAF-000739,50
 2026-08-26,SW07,Mogote Ridge,152,Natural,"past year: new fire, 152 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMCAF-000747,152
 2026-08-26,SW14N,Moore Multiple,130,Natural,"past year: new fire, 130 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000692,130
+2026-08-27,SW05,Turkey Track,70,Natural,"past year: new fire, 70 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZFTA-000872,70
 2026-08-28,SW01,Mount Emma,368,Natural,"past year: new fire, 368 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZGCP-000949,368
+2026-08-28,SW10,L.O.E.,64,Natural,"past year: new fire, 64 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000544,64
 2026-08-28,SW13,4V,1000,Natural,"past year: new fire, 1,000 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000549,1000
+2026-08-29,SW06N,Cox Springs,50,Natural,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-AZTNF-001318,50
 2026-08-29,SW13,4V North,120,Natural,"past year: new fire, 120 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000550,120
 2026-09-01,SW13,Arroyo Chorro,391,Human,"past year: new fire, 391 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000557,391
+2026-09-01,SW14N,Sidekick,52,Natural,"past year: new fire, 52 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000703,52
+2026-09-02,SW10,Santa Fe Trail,60,Human,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000563,60
 2026-09-02,SW13,Fowl,822,Natural,"past year: new fire, 822 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000562,822
 2026-09-03,SW13,Kothman,2749,Undetermined,"past year: new fire, 2,749 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000568,2749
 2026-09-03,SW14N,Cotton Draw,106,Human,"past year: new fire, 106 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMCAD-000708,106
 2026-09-05,SW14N,Darlene West,250,Natural,"past year: new fire, 250 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000715,250
 2026-09-06,SW13,Black Burn,275,Natural,"past year: new fire, 275 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000574,275
 2026-09-06,SW13,Corralitos,266,Natural,"past year: new fire, 266 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000575,266
+2026-09-07,SW13,Murtle,90,Natural,"past year: new fire, 90 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000782,90
 2026-09-08,SW13,Berlier,135,Natural,"past year: new fire, 135 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN6S-000576,135
 2026-09-09,SW13,Christino,200,Natural,"past year: new fire, 200 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN2S-000787,200
 2026-09-09,SW13,Flanklin,107,Natural,"past year: new fire, 107 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000580,107
@@ -144,4 +201,5 @@ date,psa,fire_name,acres,cause,notes,source_id,total_acres
 2026-09-10,SW14N,Teal,491,Human,"past year: new fire, 491 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000731,491
 2026-09-12,SW12,Monument,572,Natural,"past year: new fire, 572 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000732,572
 2026-09-13,SW12,Sugarsand,125,Natural,"past year: new fire, 125 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000747,125
+2026-09-13,SW13,Oden North,60,Natural,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN4S-000595,60
 2026-09-13,SW14N,Red Dirt,150,Natural,"past year: new fire, 150 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2026-NMN5S-000745,150

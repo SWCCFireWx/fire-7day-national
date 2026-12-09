@@ -3,64 +3,98 @@ date,psa,fire_name,acres,cause,notes,source_id,total_acres
 2025-01-07,SC08,Palisades,23448,Undetermined,"past year: new fire, 23,448 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CALFD-000738,23448
 2025-01-07,SC09,Hurst,799,Undetermined,"past year: new fire, 799 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CALFD-0003294,799
 2025-01-09,SC08,Kenneth,1052,Undetermined,"past year: new fire, 1,052 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAVNC-003155,1052
+2025-01-21,SC08,Lilac 2,80,Undetermined,"past year: new fire, 80 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASDU-001473,80
 2025-01-22,SC09,Hughes,10425,Undetermined,"past year: new fire, 10,425 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAANF-250270,10425
 2025-01-23,SC08,Border 2,6625,Undetermined,"past year: new fire, 6,625 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASDU-001643,6625
 2025-01-29,SC06,Rosa,105,Undetermined,"past year: new fire, 105 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASLU-001697,105
 2025-03-30,SC16,Silver,1611,Undetermined,"past year: new fire, 1,611 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CABDU-004961,1611
+2025-04-24,SC12,Church,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-066591,50
 2025-04-25,SC05,Reef,335,Undetermined,"past year: new fire, 335 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-008451,335
+2025-05-01,SC11,Felipe,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASDU-010662,50
 2025-05-06,SC05,Springs,1817,Undetermined,"past year: new fire, 1,817 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CATUU-000554,1817
+2025-05-08,SC05,Scarlet,66,Undetermined,"past year: new fire, 66 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-009347,66
+2025-05-10,SC06,Pozo,81,Undetermined,"past year: new fire, 81 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASLU-007405,81
 2025-05-13,SC04,L7A 2,120,Undetermined,"past year: new fire, 120 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAMMU-010613,120
 2025-05-13,SC04,Robinson,120,Undetermined,"past year: new fire, 120 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAMMU-010578,120
+2025-05-14,SC04,Duck,68,Undetermined,"past year: new fire, 68 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CATCU-006169,68
 2025-05-14,SC05,Acres,636,Undetermined,"past year: new fire, 636 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAMMU-010666,636
+2025-05-15,SC08,Baxter,60,Undetermined,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-078067,60
+2025-05-16,SC08,Academy,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASDU-011927,50
 2025-05-17,SC06,Idria,330,Undetermined,"past year: new fire, 330 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CABEU-003030,330
 2025-05-17,SC06,Nella,535,Undetermined,"past year: new fire, 535 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAMMU-010913,535
 2025-05-18,SC03,Democrat,895,Undetermined,"past year: new fire, 895 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASQF-000408,895
 2025-05-19,SC03,Jaw,4327,Undetermined,"past year: new fire, 4,327 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CACDD-008099,4327
 2025-05-20,SC05,Cunningham,201,Undetermined,"past year: new fire, 201 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAMMU-011204,201
+2025-05-20,SC05,Mission,54,Undetermined,"past year: new fire, 54 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAMMU-011216,54
 2025-05-20,SC08,Crossing,126,Undetermined,"past year: new fire, 126 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-080668,126
 2025-05-22,SC01,Inn,728,Undetermined,"past year: new fire, 728 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CABID-000733,728
 2025-05-26,SC04,Run,420,Undetermined,"past year: new fire, 420 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAMMU-011718,420
+2025-05-28,SC05,Belmont,75,Undetermined,"past year: new fire, 75 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-010971,75
 2025-05-30,SC08,Henderson,256,Undetermined,"past year: new fire, 256 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASDU-013069,256
 2025-05-30,SC14,Eureka,214,Undetermined,"past year: new fire, 214 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAJTP-008653,214
+2025-06-02,SC04,Rector,84,Undetermined,"past year: new fire, 84 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-011371,84
 2025-06-02,SC05,Rose,713,Undetermined,"past year: new fire, 713 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-011353,713
+2025-06-03,SC04,Ford,80,Undetermined,"past year: new fire, 80 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-011421,80
 2025-06-10,SC10,Ranch,4293,Undetermined,"past year: new fire, 4,293 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CACDD-009149,4293
 2025-06-10,SC11,Cahuilla,188,Undetermined,"past year: new fire, 188 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-092159,188
 2025-06-11,SC04,Rocky,137,Undetermined,"past year: new fire, 137 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CATUU-000777,137
 2025-06-11,SC06,Little,592,Undetermined,"past year: new fire, 592 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CABEU-003510,592
 2025-06-12,SC06,Firestone,483,Undetermined,"past year: new fire, 483 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-012214,483
 2025-06-13,SC05,Dogs,4407,Undetermined,"past year: new fire, 4,407 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAKRN-027855,4407
+2025-06-14,SC05,Eldorado,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-012335,50
 2025-06-14,SC06,Bitter,1651,Undetermined,"past year: new fire, 1,651 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASLU-009510,1651
 2025-06-17,SC08,Monte,1051,Undetermined,"past year: new fire, 1,051 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASDU-014328,1051
+2025-06-18,SC08,Rider,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-096710,50
+2025-06-19,SC05,Coal,90,Undetermined,"past year: new fire, 90 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-012725,90
+2025-06-19,SC08,Hawick,51,Undetermined,"past year: new fire, 51 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASDU-014490,51
 2025-06-20,SC04,Camino,387,Undetermined,"past year: new fire, 387 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CATCU-008154,387
 2025-06-22,SC05,Benito,430,Undetermined,"past year: new fire, 430 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-012968,430
 2025-06-24,SC05,Monterey,180,Undetermined,"past year: new fire, 180 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-013121,180
 2025-06-25,SC06,Dias,852,Undetermined,"past year: new fire, 852 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-013167,852
+2025-06-26,SC04,Red,54,Undetermined,"past year: new fire, 54 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAMMU-014291,54
 2025-06-26,SC04,Saddle,206,Undetermined,"past year: new fire, 206 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CATUU-000874,206
+2025-06-28,SC06,Chance,52,Undetermined,"past year: new fire, 52 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASLU-010310,52
+2025-06-28,SC08,Smiley,83,Undetermined,"past year: new fire, 83 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CABDU-009723,83
 2025-06-28,SC10,Bdu/Lake,489,Undetermined,"past year: new fire, 489 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CABDF-009924,489
 2025-06-28,SC10,Lake,485,Undetermined,"past year: new fire, 485 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CABDU-009727,485
 2025-06-29,SC08,Mindy,109,Undetermined,"past year: new fire, 109 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-102585,109
 2025-06-29,SC11,Wolf,2387,Undetermined,"past year: new fire, 2,387 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-102551,2387
 2025-06-30,SC08,Juniper,756,Undetermined,"past year: new fire, 756 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-103049,756
+2025-07-02,SC05,Heart,60,Undetermined,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-013804,60
 2025-07-02,SC06,Madre,80786,Undetermined,"past year: new fire, 80,786 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CALPF-001817,80786
+2025-07-03,SC04,Elwood,57,Undetermined,"past year: new fire, 57 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-013867,57
 2025-07-05,SC05,Zediker,164,Undetermined,"past year: new fire, 164 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-014096,164
+2025-07-06,SC04,Flume,73,Undetermined,"past year: new fire, 73 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASQF-000888,73
+2025-07-07,SC08,Nichols,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-107165,50
+2025-07-07,SC08,Pyrite,77,Undetermined,"past year: new fire, 77 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-107385,77
+2025-07-10,SC11,Springs 3,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASDU-015914,50
 2025-07-12,SC05,Scavenger,162,Undetermined,"past year: new fire, 162 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-014583,162
 2025-07-13,SC02,Max,426,Human,"past year: new fire, 426 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASNF-001139,426
 2025-07-15,SC03,Fay,648,Human,"past year: new fire, 648 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAKRN-032853,648
 2025-07-16,SC11,Bradford Branch,1072,Undetermined,"past year: new fire, 1,072 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-112151,1072
 2025-07-16,SC11,Dale,1096,Undetermined,"past year: new fire, 1,096 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-112140,1096
+2025-07-18,SC04,Blue,62,Undetermined,"past year: new fire, 62 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CATUU-000996,62
+2025-07-23,SC11,Mitchell,50,Undetermined,"past year: new fire, 50 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-115964,50
+2025-07-25,SC12,Shady,52,Undetermined,"past year: new fire, 52 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-116955,52
 2025-07-26,SC04,Boneyard 2,226,Undetermined,"past year: new fire, 226 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CATCU-010148,226
 2025-08-01,SC09,Gifford,131612,Undetermined,"past year: new fire, 131,612 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CALPF-002181,131612
+2025-08-02,SC06,Donovan,51,Undetermined,"past year: new fire, 51 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASLU-012515,51
 2025-08-04,SC10,Gold,1079,Undetermined,"past year: new fire, 1,079 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CABDF-011350,1079
 2025-08-04,SC11,Rosa,1671,Undetermined,"past year: new fire, 1,671 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-122253,1671
 2025-08-07,SC06,Panoche,423,Undetermined,"past year: new fire, 423 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CABEU-004650,423
 2025-08-07,SC09,Canyon,5370,Undetermined,"past year: new fire, 5,370 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAVNC-068268,5370
+2025-08-08,SC11,Runner,88,Undetermined,"past year: new fire, 88 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASDU-017880,88
 2025-08-09,SC03,Richbar,158,Human,"past year: new fire, 158 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASQF-001222,158
 2025-08-14,SC05,Alpaugh,550,Undetermined,"past year: new fire, 550 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CACND-001566,550
 2025-08-14,SC09,Lac-282478,591,Undetermined,"past year: new fire, 591 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CALAC-282478,591
 2025-08-14,SC09,Lac-283143,481,Undetermined,"past year: new fire, 481 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CALAC-283143,481
 2025-08-22,SC03,Little,2506,Human,"past year: new fire, 2,506 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASQF-001327,2506
+2025-08-23,SC08,De Portola Rd / Pauba Rd,55,Undetermined,"past year: new fire, 55 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-132958,55
+2025-08-23,SC08,Vail,55,Undetermined,"past year: new fire, 55 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-132956,55
 2025-08-24,SC03,Garnet,59844,Natural,"past year: new fire, 59,844 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASNF-001684,59844
+2025-08-25,SC03,Aberdeen,91,Undetermined,"past year: new fire, 91 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAINF-001907,91
 2025-09-02,SC04,1-3,250,Undetermined,"past year: new fire, 250 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAMMU-020061,250
+2025-09-02,SC04,1-3,95,Undetermined,"past year: new fire, 95 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CATCU-012149,95
 2025-09-02,SC04,1-4,4451,Undetermined,"past year: new fire, 4,451 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAMMU-020063,4451
 2025-09-02,SC04,2-2,3462,Undetermined,"past year: new fire, 3,462 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CATCU-012043,3462
 2025-09-02,SC04,2-3,285,Undetermined,"past year: new fire, 285 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CATCU-012044,285
@@ -74,12 +108,19 @@ date,psa,fire_name,acres,cause,notes,source_id,total_acres
 2025-09-02,SC05,Marmon,2248,Undetermined,"past year: new fire, 2,248 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-018813,2248
 2025-09-02,SC05,Moraga,315,Undetermined,"past year: new fire, 315 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAMMU-020037,315
 2025-09-02,SC06,Salt,25643,Undetermined,"past year: new fire, 25,643 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-018739,25643
+2025-09-05,SC08,Lodge,75,Undetermined,"past year: new fire, 75 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASDU-019844,75
 2025-09-05,SC08,Pyrite,450,Undetermined,"past year: new fire, 450 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-140858,450
+2025-09-06,SC08,Crump,55,Undetermined,"past year: new fire, 55 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CARRU-141293,55
+2025-09-14,SC05,Madera,64,Undetermined,"past year: new fire, 64 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAMMU-020969,64
 2025-09-19,SC05,Solar,418,Undetermined,"past year: new fire, 418 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAFKU-020154,418
 2025-09-25,SC04,2-2,3463,Undetermined,"past year: new fire, 3,463 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CATCU-013141,3463
+2025-09-30,SC04,Paloma,86,Undetermined,"past year: new fire, 86 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAMMU-022176,86
 2025-10-04,SC06,Alma,107,Undetermined,"past year: new fire, 107 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASLU-016251,107
 2025-10-09,SC11,Rancho 3,105,Undetermined,"past year: new fire, 105 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASDU-021952,105
+2025-10-12,SC14,Black Rock,72,Undetermined,"past year: new fire, 72 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAJTP-013828,72
 2025-10-27,SC01,Sage,260,Natural,"past year: new fire, 260 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAINF-002507,260
 2025-10-29,SC02,Bummer,295,Natural,"past year: new fire, 295 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASTF-002489,295
 2025-11-02,SC02,Gianelli,374,Natural,"past year: new fire, 374 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASTF-002514,374
+2025-11-02,SC11,Scissors 2,68,Undetermined,"past year: new fire, 68 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASDU-023522,68
+2025-11-08,SC08,Border 18,62,Undetermined,"past year: new fire, 62 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CASDU-023915,62
 2025-11-13,SC01,Pack,1974,Undetermined,"past year: new fire, 1,974 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2025-CAINF-002630,1974
