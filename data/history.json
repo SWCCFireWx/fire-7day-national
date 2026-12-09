@@ -280,60 +280,60 @@
   2025,
   2026
  ],
- "updated_utc": "2026-12-09T06:51:57Z",
+ "updated_utc": "2026-12-09T22:25:17Z",
  "weather": {
   "EA": {
    "before": "2026-10-24",
    "days": 1391,
-   "done": 1174,
+   "done": 1363,
    "station_redo": 0
   },
   "GB": {
    "before": "2026-10-24",
    "days": 1385,
-   "done": 1170,
+   "done": 1359,
    "station_redo": 0
   },
   "NC": {
    "before": "2026-10-24",
    "days": 1390,
-   "done": 1174,
+   "done": 1363,
    "station_redo": 0
   },
   "NR": {
    "before": "2026-10-24",
    "days": 1383,
-   "done": 1167,
+   "done": 1356,
    "station_redo": 0
   },
   "NW": {
    "before": "2026-10-24",
    "days": 1376,
-   "done": 1174,
+   "done": 1356,
    "station_redo": 0
   },
   "RM": {
    "before": "2026-10-24",
    "days": 1384,
-   "done": 1168,
+   "done": 1350,
    "station_redo": 0
   },
   "SA": {
    "before": "2026-10-24",
    "days": 1390,
-   "done": 1174,
+   "done": 1356,
    "station_redo": 0
   },
   "SC": {
    "before": "2026-10-24",
    "days": 1390,
-   "done": 1167,
+   "done": 1356,
    "station_redo": 0
   },
   "SW": {
    "before": "2026-10-24",
    "days": 1378,
-   "done": 1155,
+   "done": 1344,
    "station_redo": 0
   }
  },
