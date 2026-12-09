@@ -73,7 +73,7 @@ def load_index():
 
 
 def save_index(idx, codes):
-    idx["gaccs"] = {g: {k: years_of(g, k) for k in ("forecasts", "observed", "starts", "fires")} |
+    idx["gaccs"] = {g: {k: years_of(g, k) for k in ("forecasts", "observed", "starts", "fires", "flashes")} |
                     {"lightning_auto": os.path.exists(os.path.join(gaccs.gacc_dir(g), "history", "lightning_auto.csv"))}
                     for g in codes if os.path.isdir(os.path.join(gaccs.gacc_dir(g), "history"))}
     idx["years"] = sorted({y for v in idx["gaccs"].values() for y in v["forecasts"]})
@@ -269,6 +269,34 @@ def percentile(vals, q):
     return v[k]
 
 
+HO = {"gap": 3, "back": 14, "max": 2}      # the same holdover rule as the website (index.html, setStarts)
+
+
+def without_holdovers(days, flashes=None, flash_last=""):
+    """{date: lightning starts} with holdovers set to 0 (fires found days after their storm), as on the website.
+    Where NOAA flash counts ({date: flashes}) cover the day: no flashes from HO gap days before to the day after,
+    but some within HO back days. Otherwise: HO max or fewer starts, none in the HO gap days before, some within
+    HO back days."""
+    out = dict(days)
+    for ds, n in days.items():
+        if not n:
+            continue
+        d0 = date.fromisoformat(ds)
+        if flashes is not None and flash_last and (d0 + timedelta(days=1)).isoformat() <= flash_last:
+            fl = lambda i: flashes.get((d0 - timedelta(days=i)).isoformat(), 0)
+            if not any(fl(i) for i in range(-1, HO["gap"] + 1)) and any(fl(i) for i in range(HO["gap"] + 1, HO["back"] + 1)):
+                out[ds] = 0
+            continue
+        if n > HO["max"]:
+            continue
+        at = lambda i: days.get((d0 - timedelta(days=i)).isoformat(), 0)
+        if any(at(i) for i in range(1, HO["gap"] + 1)):
+            continue
+        if any(at(i) for i in range(HO["gap"] + 1, HO["back"] + 1)):
+            out[ds] = 0
+    return out
+
+
 def lightning_baseline(codes):
     """Each PSA's cutoffs for a 'high lightning day', set once per fire season from the seasons before it.
 
@@ -292,8 +320,15 @@ def lightning_baseline(codes):
                     per[r["psa"]][r["date"]] = int(float(r.get("lightning") or 0))
                 except ValueError:
                     pass
+        flashes, flash_last = defaultdict(dict), ""
+        for f in sorted(os.listdir(h)) if os.path.isdir(h) else []:
+            if f.startswith("flashes_"):
+                for r in vw.read_csv(os.path.join(h, f)):
+                    flashes[r["psa"]][r["date"]] = int(float(r.get("flashes") or 0))
+                    flash_last = max(flash_last, r["date"])
         rows = []
         for psa, days in sorted(per.items()):
+            days = without_holdovers(days, flashes.get(psa, {}), flash_last)
             by_year = defaultdict(list)                # year -> window totals on lightning days
             for ds in days:
                 d0 = date.fromisoformat(ds)
@@ -379,25 +414,38 @@ def asos_week(d0, d1, tz, ids):
     return {d: {k: [v[x] for x in sorted(v)] for k, v in st.items()} for d, st in per.items()}
 
 
-def nfdr_week(d0, d1, ids, fuel_model):
-    """({day: {station: erc}}, {day: {station: bi}}): daily max ERC and BI from FEMS."""
+def nfdr_week(d0, d1, ids, fuel_model, fm_out=None):
+    """({day: {station: erc}}, {day: {station: bi}}): daily max ERC and BI from FEMS.
+    fm_out, when given, collects {day: {station: [fm10, fm100, fm1000]}} daily minimum fuel moistures."""
     a, b = d0.isoformat(), d1.isoformat()
 
     def rows_for(mode, c):
         if mode == "minmax":
             v = {"startDate": a, "endDate": b, "stationIds": c, "fuelModels": fuel_model, "hasHistoricData": "ALL", "perPage": 5000}
-            rows = vw.paged(lambda p: vw.NFDR_MINMAX, "nfdrMinMax", v)
+            rows = vw.paged(lambda p: vw._q(vw.NFDR_MINMAX), "nfdrMinMax", v)
             return [(r.get("station_id"), str(r.get("summary_date") or "")[:10], r.get("energy_release_component_max"),
-                     r.get("burning_index_max")) for r in rows if vw._observed(r)]
+                     r.get("burning_index_max"), (r.get("ten_hr_tl_fuel_moisture_min"), r.get("hun_hr_tl_fuel_moisture_min"),
+                                                  r.get("thou_hr_tl_fuel_moisture_min"))) for r in rows if vw._observed(r)]
         v = {"fuelModels": fuel_model, "startDateRange": a, "endDateRange": b, "stationIds": c,
              "hasHistoricData": "ALL", "dateTimeFormat": "LocalStationTime", "perPage": 5000}
-        rows = vw.paged(lambda p: vw.NFDR_HOURLY, "nfdrsObs", v)
+        rows = vw.paged(lambda p: vw._q(vw.NFDR_HOURLY), "nfdrsObs", v)
         return [(r.get("station_id"), str(r.get("observation_time_lst") or "")[:10], r.get("energy_release_component"),
-                 r.get("burning_index")) for r in rows if vw._observed(r)]
+                 r.get("burning_index"), (r.get("ten_hr_tl_fuel_moisture"), r.get("hun_hr_tl_fuel_moisture"),
+                                          r.get("thou_hr_tl_fuel_moisture"))) for r in rows if vw._observed(r)]
+
+    def rows_for_fm(mode, c):            # FEMS may refuse the fuel moisture fields: then ERC/BI only
+        try:
+            return rows_for(mode, c)
+        except Exception as e:
+            if vw._nfdr.get("nofm") or "fuel_moisture" not in str(e):
+                raise
+            vw._nfdr["nofm"] = True
+            print(f"FEMS refused the fuel moisture fields ({str(e)[:200]}); continuing with ERC/BI only")
+            return rows_for(mode, c)
 
     def chunk(c):
         if vw._nfdr["mode"]:
-            return rows_for(vw._nfdr["mode"], c)
+            return rows_for_fm(vw._nfdr["mode"], c)
         last = None
         for mode in ("minmax", "hourly"):
             try:
@@ -412,10 +460,12 @@ def nfdr_week(d0, d1, ids, fuel_model):
     chunks = [",".join(str(x) for x in ids[i:i + 60]) for i in range(0, len(ids), 60)]
     with ThreadPoolExecutor(4) as ex:
         for rows in ex.map(chunk, chunks):
-            for sid, day, e_, b_ in rows:
+            for sid, day, e_, b_, fm_ in rows:
                 if not (a <= day <= b):
                     continue
                 sid = str(sid)
+                if fm_out is not None:
+                    vw.add_fm(fm_out.setdefault(day, {}), sid, fm_)
                 v = vw.num(e_)
                 if v is not None and 0 <= v < 200:
                     erc[day][sid] = max(erc[day].get(sid, v), v)
@@ -459,6 +509,81 @@ class ObsFiles:
         for y in years:
             out = [r for d in sorted(self.rows[y]) for r in sorted(self.rows[y][d], key=lambda x: x["psa"])]
             vw.write_csv(os.path.join(hdir(self.g), f"observed_{y}.csv"), out, vw.OUT_COLS)
+
+
+# ------------------------------------------------------------------ dryness values for days already checked
+# Days checked before the dryness levels were added have no PSA dryness averages. This pass asks FEMS again for
+# those days (RAWS only, one GACC-week at a time): fuel moistures, ERC and BI (fuel model Y), and the hourly
+# temperature and RH, quality-checked the same way as the weather check, for each RAWS's min RH and min temperature.
+DRY_CHECKED = "dryness_checked.csv"
+
+
+def mark_dryness(g, days):
+    p = os.path.join(hdir(g), DRY_CHECKED)
+    done = {r["date"] for r in vw.read_csv(p)} | set(days)
+    vw.write_csv(p, [{"date": d} for d in sorted(done)], ["date"])
+
+
+def dryness_pass(stations, codes, deadline, only=None):
+    for g in codes:
+        if only and g != only:
+            continue
+        cfg, files = gaccs.load_config(g), ObsFiles(g)
+        checked = {r["date"] for r in vw.read_csv(os.path.join(hdir(g), DRY_CHECKED))}
+        todo = sorted(files.done() - checked, reverse=True)
+        raws = [s for s in stations if gaccs.gacc_of(s["psa"]) == g and s.get("type", "RAWS") != "ASOS"]
+        if not todo or not raws:
+            continue
+        print(f"{g}: {len(todo)} checked days to add dryness values to")
+        ids = sorted({str(s["station_id"]) for s in raws})
+        by_psa = defaultdict(list)
+        for s in raws:
+            by_psa[s["psa"]].append(str(s["station_id"]))
+        weeks = defaultdict(list)
+        for d in todo:
+            dd = date.fromisoformat(d)
+            weeks[dd - timedelta(days=dd.weekday())].append(d)
+        for wk in sorted(weeks, reverse=True):
+            if time.time() > deadline:
+                print("Out of time for dryness values this run; the next run picks up here.")
+                return
+            days = weeks[wk]
+            d0, d1 = date.fromisoformat(min(days)), date.fromisoformat(max(days))
+            fm = {}
+            try:
+                erc, bi = nfdr_week(d0, d1, ids, cfg.get("erc_fuel_model", "Y"), fm)
+                hourly = raws_week(d0, d1, ZoneInfo(cfg.get("timezone", "America/Denver")), ids)
+            except Exception as e:
+                print(f"{g} {d0}..{d1}: FEMS dryness values unavailable ({str(e)[:200]}); will try again next run")
+                continue
+            st_rh, st_t = defaultdict(dict), defaultdict(dict)
+            for d in days:
+                for sid, hours in (hourly.get(d) or {}).items():
+                    clean, _ = vw.qc_hours(hours)
+                    t = [h[1] for h in clean if h[1] is not None]
+                    aft = cfg.get("afternoon_hours") or {"start": 10, "end": 20}      # min RH: afternoon, as in the weather check
+                    rh = [h[2] for h in clean if h[2] is not None and aft["start"] <= h[0] <= aft["end"]]
+                    if t:
+                        st_t[d][str(sid)] = min(t)
+                    if rh:
+                        st_rh[d][str(sid)] = min(rh)
+
+            def avg(vs):
+                vs = [v for v in vs if v is not None]
+                return round(sum(vs) / len(vs), 1) if vs else ""
+            for d in days:
+                for r in files.rows[int(d[:4])].get(d, []):
+                    sids = by_psa.get(r["psa"], [])
+                    f = fm.get(d, {})
+                    r.update({"dl_fm10": avg((f.get(i) or [None] * 3)[0] for i in sids),
+                              "dl_fm100": avg((f.get(i) or [None] * 3)[1] for i in sids),
+                              "dl_fm1000": avg((f.get(i) or [None] * 3)[2] for i in sids),
+                              "dl_erc": avg(erc.get(d, {}).get(i) for i in sids), "dl_bi": avg(bi.get(d, {}).get(i) for i in sids),
+                              "dl_rhmin": avg(st_rh[d].get(i) for i in sids), "dl_tmin": avg(st_t[d].get(i) for i in sids),
+                              "dl_raws": sum(1 for i in sids if i in st_rh[d] or i in erc.get(d, {}))})
+            files.write({int(d[:4]) for d in days})
+            mark_dryness(g, days)
+        print(f"{g}: dryness values added for {len(todo)} days")
 
 
 def backfill_weather(psas, idx, codes, deadline, only=None):
@@ -515,17 +640,18 @@ def backfill_weather(psas, idx, codes, deadline, only=None):
                     f_asos = ex.submit(asos_week, d0, d1, tz, asos_ids) if asos_ids else None
                     try:
                         raws = raws_week(d0, d1, tz, ids)
-                        erc, bi = nfdr_week(d0, d1, ids, cfg.get("erc_fuel_model", "Y"))
+                        fm = {}
+                        erc, bi = nfdr_week(d0, d1, ids, cfg.get("erc_fuel_model", "Y"), fm)
                     except Exception as e:
                         if d0 == d1:
                             raise
                         # FEMS may not like a week at once: fall back to one day at a time, like the nightly run
                         print(f"{g} {d0}..{d1}: week request failed ({str(e)[:160]}); trying day by day")
-                        raws, erc, bi = {}, defaultdict(dict), defaultdict(dict)
+                        raws, erc, bi, fm = {}, defaultdict(dict), defaultdict(dict), {}
                         for ds in days:
                             dd = date.fromisoformat(ds)
                             raws.update(raws_week(dd, dd, tz, ids))
-                            e1, b1 = nfdr_week(dd, dd, ids, cfg.get("erc_fuel_model", "Y"))
+                            e1, b1 = nfdr_week(dd, dd, ids, cfg.get("erc_fuel_model", "Y"), fm)
                             erc.update(e1); bi.update(b1)
                     try:
                         asos, asos_ok = (f_asos.result(), True) if f_asos else ({}, True)
@@ -545,7 +671,7 @@ def backfill_weather(psas, idx, codes, deadline, only=None):
                 continue
             by_day = {}
             for ds in days:
-                saved = {"raws": raws.get(ds, {}), "asos": asos.get(ds, {}), "erc": erc.get(ds, {}), "bi": bi.get(ds, {}),
+                saved = {"raws": raws.get(ds, {}), "asos": asos.get(ds, {}), "erc": erc.get(ds, {}), "bi": bi.get(ds, {}), "fm": fm.get(ds, {}),
                          "missing": [k for k, v in (("raws", raws.get(ds)), ("erc", erc.get(ds))) if not v] + ([] if asos_ok else ["asos"])}
                 rows, srows = vw.evaluate(g, cfg, date.fromisoformat(ds), saved, g_st, psas)
                 for r in rows:
@@ -555,6 +681,7 @@ def backfill_weather(psas, idx, codes, deadline, only=None):
                 todo.remove(ds)
             files[g].write({int(d[:4]) for d in days})
             kept = vw.save_station_days(hdir(g), by_day)
+            mark_dryness(g, by_day)                    # these days have their dryness values now
             prog[g]["done"] += sum(1 for d in days if d not in redo.get(g, ()))
             prog[g]["station_redo"] = len(redo[g] - set(by_day)); redo[g] -= set(by_day)
             met = sum(1 for ds in days for r in files[g].rows[int(ds[:4])][ds] if r["observed"])
@@ -589,8 +716,18 @@ def main():
         lightning_baseline(codes)
     except Exception as e:
         print(f"Lightning baseline not updated: {e}")
+    try:                                        # NOAA cloud-to-ground lightning by PSA (up to 15 minutes a run)
+        import lightning_flashes
+        lightning_flashes.run(lightning_flashes.FIRST_YEAR, min(deadline, time.time() + 15 * 60), idx)
+        save_index(idx, codes)
+    except Exception as e:
+        print(f"Lightning flashes not updated this run: {e}")
     if not args.skip_weather:
         backfill_weather(psas, idx, codes, deadline, only)
+        try:
+            dryness_pass([{**s, "type": "RAWS"} for s in vw.load_raws(psas)], codes, deadline, only)
+        except Exception as e:
+            print(f"Dryness values not added this run: {e}")
     save_index(idx, codes)
     w = idx.get("weather") or {}
     tot, done = sum(v.get("days", 0) for v in w.values()), sum(v.get("done", 0) for v in w.values())

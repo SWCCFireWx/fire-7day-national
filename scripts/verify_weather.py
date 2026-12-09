@@ -56,11 +56,14 @@ FEMS_GQL = "https://fems.fs2c.usda.gov/api/climatology/graphql"
 REFRESH_DAYS = 30
 
 ST_KEEP_DAYS = 120   # days of per-station results kept in data/<GACC>/station_obs.csv (the website's Weather data tab)
-ST_COLS = ["date", "station_id", "name", "type", "psa", "hours", "max_temp_f", "min_rh", "max_wind_mph", "max_gust_mph",
+ST_COLS = ["date", "station_id", "name", "type", "psa", "hours", "max_temp_f", "min_temp_f", "min_rh", "max_wind_mph", "max_gust_mph",
            "erc", "bi", "typical_max_f", "triggers_hit", "qc"]
 OUT_COLS = ["date", "psa", "criteria_set", "raws_reporting", "asos_reporting", "stations_needed", "observed",
             "trigger_hits", "hit_stations", "max_temp_f", "min_rh", "max_wind_mph",
-            "max_gust_mph", "erc", "erc_stations", "bi", "bi_stations", "dry_stations", "sources_missing", "checked_at_utc"]
+            "max_gust_mph", "erc", "erc_stations", "bi", "bi_stations", "dry_stations", "sources_missing", "checked_at_utc",
+            "dl_fm10", "dl_fm100", "dl_fm1000", "dl_erc", "dl_bi", "dl_rhmin", "dl_tmin", "dl_raws"]
+# dl_*: the PSA averages the dryness level is checked against (mean of its reporting RAWS, fuel model Y):
+# lowest 10/100/1000-hr fuel moisture, max ERC and BI, min RH and min temperature of the day
 
 
 # ------------------------------------------------------------------ http
@@ -387,14 +390,16 @@ NFDR_MINMAX = """query NfdrMinMax($startDate: Date!, $endDate: Date, $stationIds
   nfdrMinMax(startDate: $startDate, endDate: $endDate, stationIds: $stationIds, fuelModels: $fuelModels,
     hasHistoricData: $hasHistoricData, page: $page, per_page: $perPage) {
     _metadata { page page_count total_count }
-    data { station_id summary_date nfdr_type energy_release_component_max burning_index_max } } }"""
+    data { station_id summary_date nfdr_type energy_release_component_max burning_index_max
+           ten_hr_tl_fuel_moisture_min hun_hr_tl_fuel_moisture_min thou_hr_tl_fuel_moisture_min } } }"""
 NFDR_HOURLY = """query NfdrsObs($fuelModels: String!, $startDateRange: Date, $endDateRange: Date, $stationIds: String,
   $hasHistoricData: TriState, $dateTimeFormat: DateTimeFormat, $page: Int, $perPage: Int) {
   nfdrsObs(fuelModels: $fuelModels, startDateRange: $startDateRange, endDateRange: $endDateRange,
     stationIds: $stationIds, hasHistoricData: $hasHistoricData, dateTimeFormat: $dateTimeFormat,
     page: $page, per_page: $perPage) {
     _metadata { page page_count total_count }
-    data { station_id observation_time_lst nfdr_type energy_release_component burning_index } } }"""
+    data { station_id observation_time_lst nfdr_type energy_release_component burning_index
+           ten_hr_tl_fuel_moisture hun_hr_tl_fuel_moisture thou_hr_tl_fuel_moisture } } }"""
 _nfdr = {"mode": None, "off": None}     # which query works; why ERC/BI is off for this run
 
 
@@ -403,22 +408,60 @@ def _observed(r):
     return not t.startswith("F")         # skip forecast rows
 
 
+_FM_FIELDS = ("ten_hr_tl_fuel_moisture_min hun_hr_tl_fuel_moisture_min thou_hr_tl_fuel_moisture_min",
+              "ten_hr_tl_fuel_moisture hun_hr_tl_fuel_moisture thou_hr_tl_fuel_moisture")
+
+
+def _q(qs):
+    """The query without fuel moisture fields once FEMS has refused them (ERC/BI still work)."""
+    if _nfdr.get("nofm"):
+        for f in _FM_FIELDS:
+            qs = qs.replace(f, "")
+    return qs
+
+
 def _nfdr_rows(mode, d, chunk, fuel_model):
+    try:
+        return _nfdr_rows1(mode, d, chunk, fuel_model)
+    except Exception as e:
+        if _nfdr.get("nofm") or "fuel_moisture" not in str(e):
+            raise
+        _nfdr["nofm"] = True
+        print(f"FEMS refused the fuel moisture fields ({str(e)[:200]}); continuing with ERC/BI only")
+        return _nfdr_rows1(mode, d, chunk, fuel_model)
+
+
+def _nfdr_rows1(mode, d, chunk, fuel_model):
     if mode == "minmax":
         v = {"startDate": d.isoformat(), "endDate": d.isoformat(), "stationIds": chunk,
              "fuelModels": fuel_model, "hasHistoricData": "ALL", "perPage": 5000}
-        rows = paged(lambda p: NFDR_MINMAX, "nfdrMinMax", v)
-        return [(r.get("station_id"), r.get("energy_release_component_max"), r.get("burning_index_max"))
+        rows = paged(lambda p: _q(NFDR_MINMAX), "nfdrMinMax", v)
+        return [(r.get("station_id"), r.get("energy_release_component_max"), r.get("burning_index_max"),
+                 (r.get("ten_hr_tl_fuel_moisture_min"), r.get("hun_hr_tl_fuel_moisture_min"), r.get("thou_hr_tl_fuel_moisture_min")))
                 for r in rows if _observed(r) and str(r.get("summary_date") or d.isoformat())[:10] == d.isoformat()]
     v = {"fuelModels": fuel_model, "startDateRange": d.isoformat(), "endDateRange": d.isoformat(),
          "stationIds": chunk, "hasHistoricData": "ALL", "dateTimeFormat": "LocalStationTime", "perPage": 5000}
-    rows = paged(lambda p: NFDR_HOURLY, "nfdrsObs", v)
-    return [(r.get("station_id"), r.get("energy_release_component"), r.get("burning_index"))
+    rows = paged(lambda p: _q(NFDR_HOURLY), "nfdrsObs", v)
+    return [(r.get("station_id"), r.get("energy_release_component"), r.get("burning_index"),
+             (r.get("ten_hr_tl_fuel_moisture"), r.get("hun_hr_tl_fuel_moisture"), r.get("thou_hr_tl_fuel_moisture")))
             for r in rows if _observed(r) and str(r.get("observation_time_lst") or d.isoformat())[:10] == d.isoformat()]
 
 
+FM_LAST = {}     # {id: [fm10, fm100, fm1000]} daily minimums from the last fetch_erc call
+
+
+def add_fm(fm, sid, vals):
+    """Keep each station's lowest 10-, 100- and 1000-hr fuel moisture for the day."""
+    cur = fm.setdefault(str(sid), [None, None, None])
+    for i, v in enumerate(vals or ()):
+        x = num(v)
+        if x is not None and 0 < x < 100:
+            cur[i] = x if cur[i] is None else min(cur[i], x)
+
+
 def fetch_erc(d, ids, fuel_model):
-    """Daily max ERC and BI per RAWS: ({id: erc}, {id: bi})."""
+    """Daily max ERC and BI per RAWS: ({id: erc}, {id: bi}). Fuel moistures go to FM_LAST."""
+    FM_LAST.clear()
     if _nfdr["off"]:
         raise RuntimeError(_nfdr["off"])
     out, bi = {}, {}
@@ -440,8 +483,9 @@ def fetch_erc(d, ids, fuel_model):
                 _nfdr["off"] = "FEMS ERC/BI unavailable this run (" + " | ".join(errs)[:400] + ")"
                 print(_nfdr["off"])
                 raise RuntimeError(_nfdr["off"])
-        for sid, e_, b_ in rows:
+        for sid, e_, b_, fm_ in rows:
             sid = str(sid)
+            add_fm(FM_LAST, sid, fm_)
             v = num(e_)
             if v is not None and 0 <= v < 200:
                 out[sid] = max(out.get(sid, v), v)
@@ -679,6 +723,18 @@ def evaluate(g, cfg, d, saved, stations, psas):
         b = sorted(bis[str(m["station_id"])] for m, _, _ in sts if str(m["station_id"]) in bis)
         med = lambda a: "" if not a else round((a[len(a) // 2] + a[(len(a) - 1) // 2]) / 2, 1)
         n_asos = sum(1 for m, _, _ in sts if m.get("type") == "ASOS")
+        fms = saved.get("fm") or {}
+        raws = [(m, hours, s_) for m, hours, s_ in sts if m.get("type") != "ASOS"]
+
+        def avg(vs):
+            vs = [v for v in vs if v is not None]
+            return round(sum(vs) / len(vs), 1) if vs else ""
+        fmv = lambda i: avg((fms.get(str(m["station_id"])) or [None, None, None])[i] for m, _, _ in raws)
+        tmins = [min((h[1] for h in hours if h[1] is not None), default=None) for _, hours, _ in raws]
+        dl = {"dl_fm10": fmv(0), "dl_fm100": fmv(1), "dl_fm1000": fmv(2),
+              "dl_erc": avg(ercs.get(str(m["station_id"])) for m, _, _ in raws),
+              "dl_bi": avg(bis.get(str(m["station_id"])) for m, _, _ in raws),
+              "dl_rhmin": avg(s_["minrh"] for _, _, s_ in raws), "dl_tmin": avg(tmins), "dl_raws": len(raws)}
         rows.append({
             "date": d.isoformat(), "psa": psa, "criteria_set": set_name, "raws_reporting": n - n_asos, "asos_reporting": n_asos, "stations_needed": need,
             "observed": observed, "trigger_hits": ";".join(counts), "hit_stations": " | ".join(names),
@@ -687,12 +743,13 @@ def evaluate(g, cfg, d, saved, stations, psas):
             "erc": med(e), "erc_stations": len(e), "bi": med(b), "bi_stations": len(b),
             "dry_stations": sum(1 for v in vals("minrh") if v < float(cfg.get("dry_rh_context", 20))),
             "sources_missing": " ".join(saved.get("missing", [])),
-            "checked_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "checked_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **dl,
         })
         for m, hours, sm in sts:
             sid = str(m["station_id"])
             st_rows.append({"date": d.isoformat(), "station_id": sid, "name": m.get("name", ""), "type": m.get("type") or "RAWS", "psa": psa,
                             "hours": len(hours), "max_temp_f": "" if sm["maxt"] is None else sm["maxt"],
+                            "min_temp_f": min((h[1] for h in hours if h[1] is not None), default=""),
                             "min_rh": "" if sm["minrh"] is None else sm["minrh"],
                             "max_wind_mph": "" if sm["maxws"] is None else sm["maxws"],
                             "max_gust_mph": "" if sm["maxg"] is None else sm["maxg"],
@@ -708,7 +765,7 @@ def evaluate(g, cfg, d, saved, stations, psas):
 #   data/<GACC>/station_days/<YYYY-MM>.csv           nightly check
 #   data/<GACC>/history/station_days/<YYYY-MM>.csv   backfill (days before the nightly check started)
 # Station name, type, PSA and typical max come from data/<GACC>/stations.csv.
-SD_COLS = ["date", "station_id", "hours", "max_temp_f", "min_rh", "max_wind_mph", "max_gust_mph", "erc", "bi", "met", "qc"]
+SD_COLS = ["date", "station_id", "hours", "max_temp_f", "min_temp_f", "min_rh", "max_wind_mph", "max_gust_mph", "erc", "bi", "met", "qc"]
 SD_CHECKED = "station_checked_qc.csv"  # dates whose station values are saved after the quality check (some days have none)
 
 
@@ -724,7 +781,7 @@ def _r(v, nd=0):
 
 def compact_station_row(r):
     return {"date": r["date"], "station_id": r["station_id"], "hours": r.get("hours", ""),
-            "max_temp_f": _r(r.get("max_temp_f")), "min_rh": _r(r.get("min_rh")), "max_wind_mph": _r(r.get("max_wind_mph")),
+            "max_temp_f": _r(r.get("max_temp_f")), "min_temp_f": _r(r.get("min_temp_f")), "min_rh": _r(r.get("min_rh")), "max_wind_mph": _r(r.get("max_wind_mph")),
             "max_gust_mph": _r(r.get("max_gust_mph")), "erc": _r(r.get("erc")), "bi": _r(r.get("bi")), "met": r.get("triggers_hit", ""),
             "qc": r.get("qc", "")}
 
@@ -832,7 +889,7 @@ def main():
                      or ("asos" in (r.get("sources_missing") or "").split() and age(r["date"]) <= 7))}
             todo = sorted(set(todo) | retry)
             no_qc = bool(st_results) and "qc" not in next(iter(st_results.values()))[0]   # saved before the quality check
-            if not os.path.exists(st_path) or no_qc or (existing and ("haines" in existing[0] or "asos_reporting" not in existing[0])):
+            if not os.path.exists(st_path) or no_qc or (existing and ("haines" in existing[0] or "asos_reporting" not in existing[0] or "dl_erc" not in existing[0])):
                 # first run with station results, results made with the old Haines check, or before ASOS/BI: redo every saved day
                 todo = sorted(set(todo) | {f[:-8] for f in os.listdir(raw_dir) if f.endswith(".json.gz")})
         g_st = [s for s in stations if s.get("gacc") == g]
@@ -853,11 +910,12 @@ def main():
                     except Exception as e:
                         print(f"{g} {ds} ASOS/AWOS backfill: {e}")
                 no_nfdr = "bi" not in saved or "erc" in saved.get("missing", []) or not saved.get("erc")
-                if ids and no_nfdr and (today - d).days <= 30 and not _nfdr["off"]:   # ERC/BI missing; FEMS keeps recent days
+                no_fm = "fm" not in saved                                    # saved before fuel moistures were kept
+                if ids and (no_nfdr and (today - d).days <= 30 or no_fm and (today - d).days <= 90) and not _nfdr["off"]:   # ERC/BI/fuel moisture missing
                     try:
                         erc, bi = fetch_erc(d, ids, cfg.get("erc_fuel_model", "Y"))
                         if erc or bi or "bi" not in saved:
-                            saved["erc"], saved["bi"] = erc, bi
+                            saved["erc"], saved["bi"], saved["fm"] = erc, bi, dict(FM_LAST)
                             saved["missing"] = [m for m in saved.get("missing", []) if m != "erc"]
                             changed = True
                     except Exception as e:
@@ -887,7 +945,7 @@ def main():
                         saved["asos"] = {}
                         missing.append("asos")
                 try:
-                    saved["erc"], saved["bi"] = fetch_erc(d, ids, cfg.get("erc_fuel_model", "Y"))
+                    saved["erc"], saved["bi"] = fetch_erc(d, ids, cfg.get("erc_fuel_model", "Y")); saved["fm"] = dict(FM_LAST)
                 except Exception as e:
                     if _nfdr["off"] != str(e):
                         print(f"{g} {ds} ERC/BI: {e}")

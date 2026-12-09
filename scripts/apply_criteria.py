@@ -223,6 +223,57 @@ def save_thresholds(g, given, author):
     return []
 
 
+DRY_PATH = os.path.join(gaccs.DATA, "psa_dryness_thresholds.csv")
+DRY_COLS = ["psa", "gacc", "fm_param", "fuel_model", "fm_low", "fm_mod", "erc_low", "erc_mod", "tmin_low", "tmin_mod",
+            "bi_low", "bi_mod", "rhmin_low", "rhmin_mod", "source", "updated", "notes"]
+DRY_IDX = {"fm": True, "erc": False, "bi": False, "tmin": False, "rhmin": True}     # True: drier when lower
+
+
+def save_dryness(g, given, author):
+    """Dryness breakpoints for this GACC's PSAs (data/psa_dryness_thresholds.csv); returns summary lines."""
+    if not isinstance(given, dict):
+        return []
+    import csv
+    cur = {}
+    if os.path.exists(DRY_PATH):
+        with open(DRY_PATH, newline="") as fh:
+            cur = {r["psa"].upper(): r for r in csv.DictReader(fh)}
+    changed = []
+    for psa, v in given.items():
+        psa = str(psa).strip().upper()
+        if gaccs.gacc_of(psa) != g or not re.fullmatch(r"[A-Z0-9]{3,8}", psa) or not isinstance(v, dict):
+            fail(f"{psa} isn't a {g} PSA.")
+        row = {"psa": psa, "gacc": g, "fuel_model": (cur.get(psa) or {}).get("fuel_model") or "Y",
+               "fm_param": str(v.get("fm_param") or "").upper(), "notes": text(v.get("notes"), 200)}
+        if row["fm_param"] not in ("", "10-HR", "100-HR", "1000-HR"):
+            fail(f"{psa}: the fuel moisture size must be 10-HR, 100-HR or 1000-HR.")
+        for k, lower in DRY_IDX.items():
+            lo = number(v.get(k + "_low"), -50, 1000, f"{psa} {k} Low") if v.get(k + "_low") not in ("", None) else None
+            mo = number(v.get(k + "_mod"), -50, 1000, f"{psa} {k} Moderate") if v.get(k + "_mod") not in ("", None) else None
+            if (lo is None) != (mo is None):
+                fail(f"{psa}: enter both the Low and Moderate value for {k.upper()}, or neither.")
+            if lo is not None and (lo <= mo if lower else lo >= mo):
+                fail(f"{psa} {k.upper()}: Low should be {'higher' if lower else 'lower'} than Moderate.")
+            fmt = lambda x: "" if x is None else (int(x) if x == int(x) else x)
+            row[k + "_low"], row[k + "_mod"] = fmt(lo), fmt(mo)
+        if row["fm_low"] != "" and not row["fm_param"]:
+            fail(f"{psa}: pick the fuel moisture size for its fuel moisture breakpoints.")
+        old = cur.get(psa, {})
+        keys = ["fm_param", "notes"] + [k + s_ for k in DRY_IDX for s_ in ("_low", "_mod")]
+        if all(str(old.get(k, "")) == str(row[k]) for k in keys):
+            continue
+        row.update({"source": f"Changed on the website by @{author}", "updated": date.today().isoformat()})
+        cur[psa] = row
+        changed.append(psa)
+    if changed:
+        with open(DRY_PATH, "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=DRY_COLS, lineterminator="\n", extrasaction="ignore")
+            w.writeheader()
+            w.writerows(sorted(cur.values(), key=lambda r: r["psa"]))
+        return ["- Dryness thresholds changed: " + ", ".join(changed)]
+    return []
+
+
 def main():
     body = os.environ.get("ISSUE_BODY", "")
     author = os.environ.get("ISSUE_AUTHOR", "").strip()
@@ -344,6 +395,7 @@ def main():
 
     add, rem = save_confirmed(g, sub, {t["letter"] for st in sets.values() for t in st["triggers"]})
     thr_lines = save_thresholds(g, sub.get("psa_fire_thresholds"), author)
+    thr_lines += save_dryness(g, sub.get("psa_dryness_thresholds"), author)
 
     cfg.update({"criteria_sets": sets, "schedule": sched, "typical_peak_max_f": dict(sorted(tpm.items())),
                 "typical_max": typical, "erc_fuel_model": fm,

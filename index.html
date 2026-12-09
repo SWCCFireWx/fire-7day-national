@@ -284,6 +284,17 @@
   .vd-above, .vd-below { color: var(--warn); font-weight: 600; }
   .chartwrap .ax.vd-within { fill: var(--good); }
   .chartwrap .ax.vd-above, .chartwrap .ax.vd-below { fill: var(--warn); }
+  .banner-old { border: 1px solid var(--warn); border-left-width: 5px; background: color-mix(in srgb, var(--warn) 10%, transparent); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: 14px; }
+  .banner-info { border: 1px solid var(--line); border-left: 5px solid var(--accent); background: var(--card); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: 14px; }
+  .lgnav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .lgnav input[type=date] { width: auto; }
+  .vtabs { display: flex; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; }
+  .vtabs button { flex: 1 1 260px; text-align: left; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: 600 15px "IBM Plex Sans", sans-serif; cursor: pointer; }
+  .vtabs button small { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .vtabs button.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .drytbl td, .drytbl th { text-align: center; padding: 4px 8px; }
+  .drytbl td.dl-y, .drytbl th.dl-y { background: color-mix(in srgb, #ffff00 22%, transparent); }
+  .drytbl td.dl-b, .drytbl th.dl-b { background: color-mix(in srgb, #c79d07 30%, transparent); }
   .thrgrid { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
   .thrgrid span { white-space: nowrap; }
   .vd-unclear { color: var(--muted); font-weight: 600; }
@@ -428,6 +439,7 @@
   <button data-tab="weather">Weather check</button>
   <button data-tab="stations">Weather data</button>
   <button data-tab="score">Verification</button>
+  <button data-tab="lightning">Lightning</button>
   <button data-tab="monthly">Monthly summary</button>
   <button data-tab="analysis">Analysis</button>
   <button data-tab="confirm">Confirm triggers</button>
@@ -436,6 +448,15 @@
   <button data-tab="about">How it works</button>
 </nav>
 <main>
+
+<section id="lightning">
+  <div class="card controls">
+    <div class="ctl"><label for="lgFrom">From</label><input type="date" id="lgFrom"></div>
+    <div class="ctl"><label for="lgTo">To</label><input type="date" id="lgTo"></div>
+    <div class="ctl"><label for="lgPsa">PSA</label><select id="lgPsa"></select></div>
+  </div>
+  <div id="lgBody"></div>
+</section>
 
 <section id="monthly">
   <div class="row moctl"><label for="moMonth">Month</label><select id="moMonth"></select></div>
@@ -501,7 +522,7 @@
       <option value="csi">Skill (CSI)</option><option value="pod">Events caught (POD)</option><option value="far">False alarm ratio</option><option value="bias">Bias</option><option value="events">Number of events</option><option value="yes">Number of yes forecasts</option></select></div>
     <div class="ctl" data-mp="season"><label for="mpFrom">From</label><input id="mpFrom" type="date"></div>
     <div class="ctl" data-mp="season"><label for="mpTo">To</label><input id="mpTo" type="date"></div>
-      <div class="ctl" data-mp="outcome season"><label for="mpObs">Verify against</label><select id="mpObs"><option value="fire">Significant fire (each PSA&rsquo;s threshold)</option><option value="wx">Observed High Risk weather</option><option value="either">Fire or High Risk weather</option></select></div>
+      <div class="ctl" data-mp="outcome season"><label for="mpObs">Verify against</label><select id="mpObs"><option value="fire" selected>Significant fire (each PSA&rsquo;s threshold)</option><option value="wx">Trigger conditions (High Risk weather/fuels)</option><option value="either">Either</option></select></div>
       <div class="ctl"><label for="mpLead">Forecast</label><select id="mpLead"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option><option value="4">Day 4</option><option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option></select></div>
       <div class="ctl" data-mp="outcome season"><label for="mpYes">A &ldquo;yes&rdquo; forecast is</label><select id="mpYes"><option value="hr" selected>High Risk only (W, B or L)</option><option value="hrvd">High Risk or Moderate Risk</option></select></div>
       <div class="ctl" id="mpAcresCtl" data-mp="outcome season"><label for="mpAcres">Same size for every PSA</label><span><input id="mpAcres" type="number" min="0" value="" placeholder="PSA" style="width:90px"> <span class="note">acres (blank = each PSA&rsquo;s threshold)</span></span></div>
@@ -540,12 +561,15 @@
 </section>
 
 <section id="score">
+  <div class="vtabs" id="verTabs" role="tablist">
+    <button type="button" data-vm="fire" class="on" role="tab">Fire outcome<small>Did significant fire follow the forecast?</small></button>
+    <button type="button" data-vm="wx" role="tab">Weather and fuel conditions<small>Did the observed dryness and High Risk conditions match the forecast?</small></button>
+  </div>
   <div class="card controls">
-    <div class="ctl"><label for="obsDef">Verify against</label>
+    <div class="ctl" style="display:none"><label for="obsDef">Verify against</label>
       <select id="obsDef">
-        <option value="fire">Significant fire (each PSA&rsquo;s threshold)</option>
-        <option value="wx">Observed High Risk weather</option>
-        <option value="either">Fire or High Risk weather</option>
+        <option value="fire" selected>Significant fire</option>
+        <option value="wx">Trigger conditions</option>
       </select></div>
     <div class="ctl"><label for="scLead">Forecast</label>
       <select id="scLead">
@@ -553,7 +577,7 @@
         <option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option>
         <option value="4">Day 4</option><option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option>
       </select></div>
-    <div class="ctl"><label for="evtDef">A &ldquo;yes&rdquo; forecast is</label>
+    <div class="ctl" id="evtCtl"><label for="evtDef">A &ldquo;yes&rdquo; forecast is</label>
       <select id="evtDef">
         <option value="hr" selected>High Risk only (W, B or L)</option>
         <option value="hrvd">High Risk or Moderate Risk</option>
@@ -569,7 +593,7 @@
 
 <section id="analysis">
   <div class="card controls">
-      <div class="ctl"><label for="anObs">Verify against</label><select id="anObs"><option value="fire">Significant fire (each PSA&rsquo;s threshold)</option><option value="wx">Observed High Risk weather</option><option value="either">Fire or High Risk weather</option></select></div>
+      <div class="ctl"><label for="anObs">Verify against</label><select id="anObs"><option value="fire" selected>Significant fire (each PSA&rsquo;s threshold)</option><option value="wx">Trigger conditions (High Risk weather/fuels)</option><option value="either">Either</option></select></div>
       <div class="ctl"><label for="anLead">Forecast</label><select id="anLead"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option><option value="4">Day 4</option><option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option></select></div>
       <div class="ctl"><label for="anYes">A &ldquo;yes&rdquo; forecast is</label><select id="anYes"><option value="hr" selected>High Risk only (W, B or L)</option><option value="hrvd">High Risk or Moderate Risk</option></select></div>
       <div class="ctl" id="anAcresCtl"><label for="anAcres">Same size for every PSA</label><span><input id="anAcres" type="number" min="0" value="" placeholder="PSA" style="width:90px"> <span class="note">acres (blank = each PSA&rsquo;s threshold)</span></span></div>
@@ -666,6 +690,11 @@
     <p class="note">What counts as a significant fire day in each PSA when verifying. <b>Size</b>: a fire of at least that many acres (a new fire&rsquo;s size on its discovery day, or that much growth in a day). <b>Number</b>: at least that many new fire starts in the PSA that day. Starting values are the documented <i>National PSA 7-Day and MS thresholds</i>; change one here if the GACC updates its analysis. <b>GACC default</b> uses 100 acres.</p>
     <div class="scroll" id="thrEdit"></div>
   </div>
+  <div class="sub-card" id="dryCard">
+    <h2>Dryness thresholds</h2>
+    <p class="note">The breakpoints this GACC uses for green, yellow (Low) and brown (Moderate) in each PSA. Fill in the indices a PSA uses and leave the rest blank. Fuel moisture and min RH: Low is the higher number. ERC, BI and min temperature: Low is the lower number.</p>
+    <div class="scroll" id="dryEdit"></div>
+  </div>
   <div class="sub-card">
     <h2>Typical peak-season max temperature</h2>
     <p class="note">Used by any trigger with a &ldquo;max temp above typical&rdquo; condition. By default it's estimated from each station's elevation; enter a value for a PSA to override.</p>
@@ -710,7 +739,7 @@
     <h3>Verification</h3>
     <div class="row">
       <div class="ctl"><label for="exObs">Verify against</label>
-        <select id="exObs"><option value="fire">Significant fire (each PSA&rsquo;s threshold)</option><option value="wx">Observed High Risk weather</option><option value="either">Fire or High Risk weather</option></select></div>
+        <select id="exObs"><option value="fire" selected>Significant fire (each PSA&rsquo;s threshold)</option><option value="wx">Trigger conditions (High Risk weather/fuels)</option><option value="either">Either</option></select></div>
       <div class="ctl"><label for="exLead">Forecast</label>
         <select id="exLead"><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option><option value="4">Day 4</option><option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option></select></div>
       <div class="ctl"><label for="exYes">A &ldquo;yes&rdquo; forecast is</label>
@@ -798,6 +827,9 @@
     <h3>Significant fires (automatic)</h3>
     <p>The 7-Day product forecasts the chance of a new large fire or significant growth on existing fires on a given day, so fires are counted by the day they grew, not the day they started. Every night (about 3 am) the site reads the size of every active wildfire from the national WFIGS incident feed (NIFC) and compares it with the night before. Fire growth is recorded in <code>data/&lt;GACC&gt;/fires.csv</code> for that day, in the PSA where it started (that GACC's time zone), down to the GACC's smallest PSA threshold. A new fire counts its whole size on the day it was discovered. One fire can count on many days.</p>
     <p><b>Significant fire thresholds.</b> Each PSA is verified against its documented threshold from the <i>National PSA 7-Day and MS thresholds</i> table, kept in <code>data/psa_fire_thresholds.csv</code>. Most PSAs use a <b>size</b>: a day counts when a fire there reached that many acres (a new fire's size on its discovery day, or that much growth in a day). Some Eastern Area and Alaska PSAs use a <b>number</b>: a day counts when the PSA had at least that many new fire starts. A PSA with no documented threshold uses 100 acres. Thresholds can be changed on the <b>Criteria</b> tab, or by editing the CSV on GitHub; changes apply to every year on the next load. To check against one size for every PSA instead, enter it under <b>Same size for every PSA</b> on the Verification tab.</p>
+    <p><b>Dryness levels.</b> The Verification tab&rsquo;s <b>Weather and fuel conditions</b> view checks green, yellow and brown forecasts against each GACC&rsquo;s dryness breakpoints (<code>data/psa_dryness_thresholds.csv</code>, also on the Criteria tab). Each day, every PSA gets the average of its reporting RAWS (NFDRS fuel model Y) for the indices it uses: the day&rsquo;s lowest 10-, 100- or 1000-hour fuel moisture, highest ERC and BI, and lowest RH and temperature. Past the yellow value is Low Risk; past the brown value is Moderate Risk. When a PSA uses two indices, both must reach a level. A GACC without breakpoints isn&rsquo;t checked this way until it provides them. The thresholds were set in 2026; forecasts in earlier seasons were made against different ones.</p>
+    <p><b>Lightning holdovers.</b> NIFC dates a fire by when it was found, so a lightning start that smoulders for days and is found later (often when wind wakes it up) would land in a later lightning window. A day&rsquo;s lightning starts are flagged as <b>holdovers</b> when there are 2 or fewer, the PSA had no lightning starts in the 3 days before, and it did have some within the 14 days before. Holdovers are left out of the lightning counts and the high lightning day cutoffs, and show as grey bars on the Lightning chart. The fire itself still counts as a significant fire on the day it grows past the PSA&rsquo;s threshold. Where NOAA&rsquo;s cloud-to-ground lightning counts cover the day (below), holdovers are judged from real lightning instead: a lightning start is a holdover when the PSA had no flashes from 3 days before it was found through the day after, but did have flashes in the 14 days before. Days not covered yet use the estimate, which can also flag an isolated new strike a week after a storm.</p>
+    <p><b>Lightning flashes.</b> Daily cloud-to-ground flash counts per PSA come from NOAA NCEI&rsquo;s public summaries of the National Lightning Detection Network (0.1&deg; tiles, lower 48 only), from 2020 on. NCEI publishes each month about 5 days after it ends, so the most recent weeks aren&rsquo;t covered yet. Counts are by UTC day, so an evening storm in the West can fall on the next day. TheyThey appear in the Lightning chart&rsquo;s hover details.rsquo;re on the <b>Lightning</b> tab: a daily map shaded by flashes (or by new lightning starts for days not covered yet), with high lightning days outlined and Lightning forecasts marked, plus the running-total chart and the map of starts for any date range.</p>
     <p>Sizes are only as current as the incident reports, so a late report can shift growth to the next day, and growth can only be measured from the first night this ran. Use <b>Fire growth of at least ___ acres</b> on the Verification tab to look at bigger days only. Prescribed fires are left out. You can still add a day by hand (<code>date,psa,fire_name,acres,cause,notes</code>, acres grown that day); hand-typed rows are never changed. To leave one out, type <code>exclude</code> in its notes.</p>
 
     <h3>Verification stats</h3>
@@ -913,6 +945,67 @@ function sigFireSet(minA) {
   if (!all) for (const [k, v] of startsMap) { const t = thrOf(k.split("|")[0]); if (t.m === "number" && v.n >= t.v) s.add(k); }
   return s;
 }
+// What counts as "it happened" for one forecast (r) on PSA-day k:
+//   fire   = a significant fire (each PSA's threshold); a Lightning forecast also on a high lightning day
+//   wx     = trigger weather: a High Risk forecast needs its own trigger observed (W needs W), any other forecast
+//            is missed when any trigger was observed, the same way the Weather data tab's Trigger days list reads
+//   either = trigger weather or a significant fire (the default)
+function makeEv(mode, fireObs) {
+  const obsL = new Map(OBS.map(o => [o.psa + "|" + o.date, (o.observed || "").toUpperCase()]));
+  return (r, k) => {
+    const T = (trigOf(r) || "").toUpperCase(), ol = obsL.get(k) || "", lsd = T.includes("L") && LSURGE.has(k);
+    const wx = T ? ([...T].some(c => ol.includes(c)) || lsd) : ol.length > 0;
+    const fire = fireObs.has(k) || lsd;
+    return mode === "fire" ? fire : mode === "wx" ? wx : (fire || wx);
+  };
+}
+// Dryness levels (green / yellow / brown) observed in a PSA: each GACC's breakpoints in data/psa_dryness_thresholds.csv,
+// checked against the PSA's daily averages over its RAWS (dl_* columns of observed.csv). When a PSA uses two
+// indices, both must reach a level for it to count ("both must reach it"). Fuel moisture and min RH are drier when
+// lower; ERC, BI and min temperature are drier when higher. Breakpoints in the wrong order for their index are
+// left out and flagged on the Criteria tab.
+let DRY = new Map();
+const DRY_IDX = [
+  { k: "fm", name: "Fuel moisture", col: t => ({ "10-HR": "dl_fm10", "100-HR": "dl_fm100", "1000-HR": "dl_fm1000" }[(t.fm_param || "").toUpperCase()]), lower: true, unit: "%" },
+  { k: "erc", name: "ERC", col: () => "dl_erc", lower: false, unit: "" },
+  { k: "bi", name: "BI", col: () => "dl_bi", lower: false, unit: "" },
+  { k: "tmin", name: "Min temperature", col: () => "dl_tmin", lower: false, unit: "°F" },
+  { k: "rhmin", name: "Min RH", col: () => "dl_rhmin", lower: true, unit: "%" },
+];
+// the indices a PSA uses, each with its breakpoints, or a problem note when they can't be used
+function dryIdx(psa) {
+  const t = DRY.get(String(psa).toUpperCase());
+  if (!t) return [];
+  const out = [];
+  for (const d of DRY_IDX) {
+    const lo = t[d.k + "_low"], mo = t[d.k + "_mod"];
+    if (lo === "" || lo == null || mo === "" || mo == null || !isFinite(+lo) || !isFinite(+mo)) continue;
+    const col = d.col(t);
+    const ok = col && (d.lower ? +lo > +mo : +lo < +mo);
+    out.push({ ...d, label: d.k === "fm" ? `${(t.fm_param || "").toUpperCase()} fuel moisture` : d.name, colName: col, low: +lo, mod: +mo,
+      bad: !col ? "fuel moisture size not set" : ok ? "" : `breakpoints in the wrong order (${d.lower ? "Low should be higher than Moderate" : "Low should be lower than Moderate"})` });
+  }
+  return out;
+}
+const hasDry = psa => dryIdx(psa).some(x => !x.bad);
+// observed dryness level for a PSA-day: 1 green, 2 yellow, 3 brown; null when no index value is available
+let OBSROW = new Map();
+function obsDryness(psa, date) {
+  const o = OBSROW.get(psa + "|" + date); if (!o) return null;
+  let lvl = null, parts = [];
+  for (const x of dryIdx(psa)) {
+    if (x.bad) continue;
+    const v = o[x.colName]; if (v === "" || v == null || !isFinite(+v)) continue;
+    const val = +v, l = x.lower ? (val <= x.mod ? 3 : val <= x.low ? 2 : 1) : (val >= x.mod ? 3 : val >= x.low ? 2 : 1);
+    parts.push({ ...x, val, lvl: l });
+    lvl = lvl == null ? l : Math.min(lvl, l);             // both must reach it: the less dry index decides
+  }
+  return lvl == null ? null : { lvl, parts };
+}
+const DRY_NAME = { 1: "Little or No Risk (green)", 2: "Low Risk (yellow)", 3: "Moderate Risk (brown)" };
+const THR_YEAR = 2026;      // the significant fire and dryness thresholds in use were set this year
+const thrBanner = from => from && from < THR_YEAR + "-01-01" ? `<div class="banner-old"><b>Thresholds changed in ${THR_YEAR}.</b> The significant fire and dryness thresholds used here are the ${THR_YEAR} values. Forecasts before ${THR_YEAR} were made against different thresholds, so verification of earlier seasons may not reflect how those forecasts were made.</div>` : "";
+const noDryMsg = name => `<div class="banner-info">Dryness thresholds for <b>${esc(name)}</b> haven&rsquo;t been provided yet, so Little or No Risk, Low Risk and Moderate Risk days can&rsquo;t be checked against fuel and weather conditions here. High Risk triggers are still checked against their weather criteria. Once the GACC supplies its breakpoints, these days are checked automatically.</div>`;
 let FIREG = new Set();   // GACCs with fire records (Alaska has none: no PSA boundaries to place fires in)
 let FC = [], FIRES = [], OBS = [], CONF = [], CFG = null, CFGS = {}, IDX = { gaccs: [] }, GACC = "", ISSUES = [], PSAS = [];
 // past years (data/<GACC>/history/, listed in data/history.json) load one year at a time, or all at once for one GACC
@@ -1127,7 +1220,9 @@ function renderScore() {
   renderScoreTabs();
   const psaSel = SC_PSA;
   const out = $("scoreBody");
-  const def = $("evtDef").value, obsDef = $("obsDef").value, lead = +$("scLead").value;
+  const obsDef = $("obsDef").value, def = obsDef === "wx" ? "hr" : $("evtDef").value, lead = +$("scLead").value;
+  $("evtCtl").style.display = obsDef === "wx" ? "none" : "";   // trigger conditions are defined for High Risk only
+  document.querySelectorAll("#verTabs button").forEach(b => b.classList.toggle("on", b.dataset.vm === obsDef));
   const minA = +$("minAcres").value || 0;
   const from = $("scoreFrom").value || "0000", to = $("scoreTo").value || "9999";
   const today = todayMT();
@@ -1137,10 +1232,11 @@ function renderScore() {
   const wxObs = new Set(OBS.filter(o => o.observed).map(o => o.psa + "|" + o.date));
   const wxChecked = new Set(OBS.map(o => o.psa + "|" + o.date));
   const isEvent = k => obsDef === "fire" ? fireObs.has(k) : obsDef === "wx" ? wxObs.has(k) : (fireObs.has(k) || wxObs.has(k));
+  const evOf = makeEv(obsDef, fireObs), evFire = makeEv("fire", fireObs);
   const yes = r => trigOf(r) ? true : (def === "hrvd" && r.dryness_code === "3");
 
   const scoredAll = FC.filter(r => r.valid_date < today && r.valid_date >= from && r.valid_date <= to && r.dryness_code !== "0"
-    && (obsDef === "wx" || FIREG.has(gaccOf(r.psa))) && (obsDef === "fire" || wxChecked.has(r.psa + "|" + r.valid_date)));
+    && (obsDef === "wx" || FIREG.has(gaccOf(r.psa))) && (obsDef !== "wx" || wxChecked.has(r.psa + "|" + r.valid_date)));
   if (lead === 0) scoredAll.push(...latestOf(scoredAll));
   const isG = psaSel.startsWith("G:"), selG = isG ? psaSel.slice(2) : "";
   const scored = !psaSel ? scoredAll : scoredAll.filter(r => isG ? gaccOf(r.psa) === selG : r.psa === psaSel);
@@ -1150,17 +1246,21 @@ function renderScore() {
   if (!scored.length) {
     out.innerHTML = `<div class="card"><div class="empty">Nothing to verify yet. ${obsDef === "fire" ? "Verification appears once archived forecast days are in the past." : "Weather verification appears once past forecast days have been checked against observations."}</div></div>`; return;
   }
-  const evWord = { fire: "a significant fire", wx: "High Risk weather", either: "a significant fire or High Risk weather" }[obsDef];
-  const evShort = { fire: "Fire", wx: "High Risk weather", either: "Fire or HR weather" }[obsDef];
+  const evWord = { fire: "a significant fire", wx: "its trigger conditions met", either: "its trigger weather or a significant fire" }[obsDef];
+  const evShort = obsDef === "wx" ? "Matched" : "Fire";   // the probability table counts significant fires unless checking weather only
 
   // ---- tallies
+  const DRYX = { 1: { 1: 0, 2: 0, 3: 0 }, 2: { 1: 0, 2: 0, 3: 0 }, 3: { 1: 0, 2: 0, 3: 0 } };   // forecast level x observed dryness
   const L = {}; for (let l = 0; l <= 7; l++) L[l] = { a: 0, b: 0, c: 0, d: 0 };
   const cat = {}; CAT_ORDER.concat(["WB"]).forEach(k => cat[k] = { n: 0, f: 0 });
   for (const r of scored) {
-    const k = r.psa + "|" + r.valid_date, ev = isEvent(k), o = ev || (trigOf(r) === "L" && LSURGE.has(k)), f = yes(r), s = L[+r.lead_day];
-    if (o && !ev) s.lx = (s.lx || 0) + 1;
+    const k = r.psa + "|" + r.valid_date, o = evOf(r, k), f = yes(r), s = L[+r.lead_day];
     if (f && o) s.a++; else if (f) s.b++; else if (o) s.c++; else s.d++;
-    if (+r.lead_day === lead) { const c = cat[keyOf(r)]; if (c) { c.n++; if (o) c.f++; } }
+    // the probability chart is always the chance of a significant fire (the product's targets), unless checking weather only
+    if (+r.lead_day === lead) { const kk = keyOf(r), c = cat[kk]; if (c) {
+      if (obsDef === "wx" && ["1", "2", "3"].includes(kk)) {         // dryness levels: the observed level must match
+        const od = obsDryness(r.psa, r.valid_date); if (od) { c.n++; if (od.lvl === +kk) c.f++; DRYX[kk][od.lvl]++; }
+      } else { c.n++; if (obsDef === "wx" ? o : evFire(r, k)) c.f++; } } }
   }
   const pct = x => isFinite(x) ? Math.round(x * 100) + "%" : "–";
   const num = x => isFinite(x) ? x.toFixed(2) : "–";
@@ -1175,14 +1275,22 @@ function renderScore() {
   const scope = onePsa
     ? `<b>${days.length}</b> day${days.length === 1 ? "" : "s"} checked for <b>${psaSel}</b>`
     : `${isG ? `<b>${esc(gName(selG))}</b>: ` : ""}<b>${days.length}</b> day${days.length === 1 ? "" : "s"} checked &times; <b>${nPsa}</b> PSAs = <b>${S.a + S.b + S.c + S.d}</b> PSA forecasts`;
-  let h = `<div class="card"><p class="summary">
+  const dryPsas = scored.filter(r => +r.lead_day === lead).map(r => r.psa);
+  const dryNone = obsDef === "wx" && dryPsas.length && !dryPsas.some(p => hasDry(p));
+  let h = thrBanner(from) + (dryNone ? noDryMsg(psaSel && !isG ? psaSel : isG ? gName(selG) : GACC === "ALL" ? "these GACCs" : gName(GACC)) : "") + `<div class="card"><p class="summary">
     ${scope} (${fmtDay(days[0])}${days.length > 1 ? " to " + fmtDay(days[days.length - 1]) : ""}, ${lead ? `Day ${lead} forecast` : "latest forecast for each day"}).<br>
     ${yesLabel} was forecast on <b>${yesN}</b> ${yesN === 1 ? u1 : U}; <b>${S.a}</b> had ${evWord}${yesN ? ` (<b>${pct(S.a / yesN)}</b> verified)` : ""}.
-    ${evWord[0].toUpperCase() + evWord.slice(1)} occurred on <b>${evN}</b> ${evN === 1 ? u1 : U}${evN ? `; <b>${S.a}</b> of those were forecast (<b>${pct(X.pod)}</b> caught)` : ""}${S.lx ? ` (counting ${S.lx} high lightning day${S.lx === 1 ? "" : "s"} under a Lightning forecast, which verify Lightning too)` : ""}.
+    ${{ fire: "A significant fire occurred", wx: "Trigger conditions were met", either: "Trigger weather or a significant fire occurred" }[obsDef]} on <b>${evN}</b> ${evN === 1 ? u1 : U}${evN ? `; <b>${S.a}</b> of those were forecast (<b>${pct(X.pod)}</b> caught)` : ""}.
   </p></div>`;
 
-  // ---- 2. bar chart + table by issued category
-  const keys = CAT_ORDER.filter(k => k !== "0").concat(cat.WB.n ? ["WB"] : []);
+  if (obsDef === "either") {
+    const lr = scored.filter(r => +r.lead_day === lead), unc = lr.filter(r => !wxChecked.has(r.psa + "|" + r.valid_date)).length;
+    h += `<p class="note" style="margin:-4px 0 12px">A forecast is verified when <b>its trigger&rsquo;s weather was observed at stations</b> (a Wind forecast needs Wind) <b>or a significant fire</b> happened (each PSA&rsquo;s threshold); Lightning also on a high lightning day. A day without a High Risk forecast is a miss when any trigger&rsquo;s weather was observed or a significant fire happened, the same way the Weather data tab&rsquo;s Trigger days list reads.${unc ? ` Weather for <b>${unc.toLocaleString("en-US")}</b> of these ${lr.length.toLocaleString("en-US")} ${U} hasn&rsquo;t been checked yet (the backfill is still filling in past years), so they&rsquo;re checked against significant fire only for now.` : ""}</p>`;
+  }
+  {
+  // ---- 2. bar chart + table by issued category (trigger conditions: every level but Little or No Risk, no targets)
+  const WXM = obsDef === "wx";
+  const keys = CAT_ORDER.filter(k => k !== "0" && !(WXM && ["1", "2", "3"].includes(k) && !cat[k].n)).concat(cat.WB.n ? ["WB"] : []);
   const FILL = CATCOLOR;
   // absolute probability for each level: the share of PSA-days forecast at that level that had the event,
   // checked against the target range for that level
@@ -1214,40 +1322,57 @@ function renderScore() {
   const slot = (W - padL - padR) / keys.length, bw = Math.min(64, slot * 0.56);
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${LEADNM(lead)}: probability of ${esc(evWord)} for each forecast level, with target ranges">`;
   for (let f = 0; f <= yTop + 1e-9; f += yStep) svg += `<line class="${f ? "grid" : "base"}" x1="${padL}" x2="${W - padR}" y1="${y(f)}" y2="${y(f)}"/><text class="ax" x="${padL - 8}" y="${y(f) + 4}" text-anchor="end">${Math.round(f * 100)}%</text>`;
-  svg += `<text class="ax" x="0" y="${padT - 14}">Probability of ${obsDef === "fire" ? "significant fire" : "the event"}</text>`;
+  svg += `<text class="ax" x="0" y="${padT - 14}">${obsDef === "wx" ? "Forecasts matched by observed conditions" : "Probability of significant fire"}</text>`;
   keys.forEach((k, i) => {
     const c = cat[k], cx = padL + slot * i + slot / 2, x0 = cx - bw / 2, base = y(0), r = 4, [lo, hi] = TARGET(k);
     // target range: shaded box behind the bar
     const tx = padL + slot * i + 3, tw = slot - 6, ty = y(hi), th = Math.max(2, y(lo) - y(hi));
-    svg += `<rect class="tband" x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="3"/>`;
+    if (!WXM) svg += `<rect class="tband" x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="3"/>`;
     const f = c.n ? ver(k) / c.n : 0, hh = Math.min(f, yTop) / yTop * ph, yt = base - hh, rr = Math.min(r, hh);
     svg += `<g class="col" tabindex="0" data-k="${k}">`;
     if (c.n && hh > 0) svg += `<path class="seg" fill="${FILL[k]}" d="M${x0},${base} V${yt + rr} Q${x0},${yt} ${x0 + rr},${yt} H${x0 + bw - rr} Q${x0 + bw},${yt} ${x0 + bw},${yt + rr} V${base} Z"/>`;
     svg += `<text class="val" x="${cx}" y="${(c.n ? yt : base) - 8}" text-anchor="middle">${c.n ? pctD(f) : "–"}</text>`;
     svg += `<text class="ax" x="${cx}" y="${H - padB + 18}" text-anchor="middle">${SHORT[k][0]}</text><text class="ax" x="${cx}" y="${H - padB + 33}" text-anchor="middle">${SHORT[k][1]}</text>`;
-    svg += `<text class="ax tgt" x="${cx}" y="${H - padB + 50}" text-anchor="middle">target ${TARGET(k)[2]}</text>`;
-    if (c.n) { const vd = verdict(k, f); svg += `<text class="ax vd vd-${vd}" x="${cx}" y="${H - padB + 64}" text-anchor="middle">${VDTXT[vd]}</text>`; }
+    if (!WXM) svg += `<text class="ax tgt" x="${cx}" y="${H - padB + 50}" text-anchor="middle">target ${TARGET(k)[2]}</text>`;
+    if (c.n && !WXM) { const vd = verdict(k, f); svg += `<text class="ax vd vd-${vd}" x="${cx}" y="${H - padB + 64}" text-anchor="middle">${VDTXT[vd]}</text>`; }
     svg += `<rect class="hit" x="${padL + slot * i}" y="${padT - 20}" width="${slot}" height="${ph + 20}"/></g>`;
   });
   svg += `</svg>`;
 
-  let tbl = `<table class="num"><tr><th>Issued as</th><th>${onePsa ? "Days" : "PSA forecasts"}</th><th>${esc(evShort)}</th><th>Probability</th><th>Target</th></tr>`;
+  let tbl = `<table class="num"><tr><th>Issued as</th><th>${onePsa ? "Days" : "PSA forecasts"}</th><th>${esc(evShort)}</th><th>${WXM ? "Share matched" : "Probability"}</th>${WXM ? "" : "<th>Target</th>"}</tr>`;
   let tn = 0, tf = 0;
   for (const k of keys) {
-    const c = cat[k], f = c.n ? c.f / c.n : NaN, vd = c.n ? verdict(k, f) : ""; tn += c.n; tf += c.f;
-    tbl += `<tr><td><i class="sw ${CAT[k].cls}" style="margin-right:8px">${CAT[k].letter === "!" ? "!" : CAT[k].letter}</i>${CAT[k].label}</td><td>${c.n}</td><td>${c.f}</td><td><b>${pctD(f)}</b></td><td style="white-space:nowrap">${TARGET(k)[2]} <span class="vd vd-${vd}">${vd === "within" ? "&#10003;" : vd ? VDTXT[vd] : ""}</span></td></tr>`;
+    const c = cat[k], f = c.n ? c.f / c.n : NaN, vd = c.n && !WXM ? verdict(k, f) : ""; tn += c.n; tf += c.f;
+    tbl += `<tr><td><i class="sw ${CAT[k].cls}" style="margin-right:8px">${CAT[k].letter === "!" ? "!" : CAT[k].letter}</i>${CAT[k].label}</td><td>${c.n}</td><td>${c.f}</td><td><b>${pctD(f)}</b></td>${WXM ? "" : `<td style="white-space:nowrap">${TARGET(k)[2]} <span class="vd vd-${vd}">${vd === "within" ? "&#10003;" : vd ? VDTXT[vd] : ""}</span></td>`}</tr>`;
   }
-  tbl += `<tr class="total"><td>All categories</td><td>${tn}</td><td>${tf}</td><td>${pctD(tf / tn)}</td><td></td></tr></table>`;
+  tbl += `<tr class="total"><td>${WXM ? "All shown" : "All categories"}</td><td>${tn}</td><td>${tf}</td><td>${pctD(tf / tn)}</td>${WXM ? "" : "<td></td>"}</tr></table>`;
 
-  h += `<div class="card"><h2>Probability of ${esc(evWord)} for each forecast level</h2>
-    <p class="note">${esc(scopeName)}, ${lead ? `Day ${lead} forecasts` : "the latest forecast for each day (Day 1, or Day 2 or 3 of the last issuance on days a GACC didn&rsquo;t issue, such as weekends)"}. Each bar is the <b>probability</b> that ${esc(evWord)} happened in a PSA on a day forecast at that level
+  const NOTE_WX = `<p class="note">${esc(scopeName)}, ${lead ? `Day ${lead} forecasts` : "the latest forecast for each day (Day 1, or Day 2 or 3 of the last issuance on days a GACC didn&rsquo;t issue, such as weekends)"}. Each bar is how often the <b>observed conditions matched the forecast</b>.
+      <b>Little or No Risk, Low and Moderate Risk</b> are dryness levels: the day matches when the PSA&rsquo;s observed dryness, from the GACC&rsquo;s fuel and weather breakpoints (Criteria tab), is the same color. A PSA&rsquo;s value is the average of its reporting RAWS; when it uses two indices, both must reach a level.
+      <b>High Risk</b> matches when its own trigger&rsquo;s conditions were met (a Wind forecast needs Wind): enough stations in the PSA meeting the trigger&rsquo;s criteria; Lightning on a <b>high lightning day</b>; hand-checked triggers on days confirmed on the Confirm triggers tab.
+      Every bar should be close to 100%. PSAs without dryness breakpoints, and days whose weather hasn&rsquo;t been checked yet, aren&rsquo;t counted.</p>`;
+  h += `<div class="card"><h2>${WXM ? "How often the observed conditions matched the forecast" : "Probability of a significant fire"}${WXM ? "" : " for each forecast level"}</h2>
+    ${WXM ? NOTE_WX : `<p class="note">${esc(scopeName)}, ${lead ? `Day ${lead} forecasts` : "the latest forecast for each day (Day 1, or Day 2 or 3 of the last issuance on days a GACC didn&rsquo;t issue, such as weekends)"}. Each bar is the <b>probability</b> that ${obsDef === "wx" ? "the trigger weather" : "a significant fire"} happened in a PSA on a day forecast at that level
       (PSA-days with ${esc(evWord)} &divide; PSA-days forecast at that level). ${obsDef !== "wx" ? (minA ? `A significant fire here means at least ${minA.toLocaleString("en-US")} acres in a day in every PSA. ` : "A significant fire is judged by each PSA&rsquo;s documented threshold (a size in acres, or a number of new fires in a day; see the Criteria tab). ") : ""}The shaded box is the target range:
       Little or No Risk under 1%, Low 1–5%, Moderate 5–10%, orange High Risk (Wind, Burn Environment, Recreation) 10–20%, and red High Risk (Lightning) over 20%.
       Above the box means events happened more often than that level implies (under-forecasting); below means less often (over-forecasting). A level is marked above or below only when there are enough days to show it (the exact 90% confidence range for the rate misses the target); otherwise it says <b>too few to tell</b>. With a handful of High Risk days, one fire more or less moves the bar 10–25 points.
-      <b>Lightning</b> also verifies on a <b>high lightning day</b> for the PSA (the ${lrule(GACC === "ALL" ? "" : GACC).win}-day total in the top ${100 - lrule(GACC === "ALL" ? "" : GACC).q}% of that PSA's lightning days), since many new starts can stretch initial attack even without large growth.</p>
-    <div class="keyrow" style="margin-top:8px"><span><i class="ktband"></i>Target range</span></div>
+      <b>Lightning</b> also verifies on a <b>high lightning day</b> for the PSA (the ${lrule(GACC === "ALL" ? "" : GACC).win}-day total in the top ${100 - lrule(GACC === "ALL" ? "" : GACC).q}% of that PSA's lightning days), since many new starts can stretch initial attack even without large growth.</p>`}
+    ${WXM ? "" : `<div class="keyrow" style="margin-top:8px"><span><i class="ktband"></i>Target range</span></div>`}
     <div class="chartgrid probgrid"><div class="chartwrap" id="scChart">${svg}<div class="tip" id="scTip"></div></div>
     <div class="scroll">${tbl}</div></div></div>`;
+
+  }
+  if (obsDef === "wx") {
+    const tot = k => DRYX[k][1] + DRYX[k][2] + DRYX[k][3], P = (x, n) => n ? Math.round(100 * x / n) + "%" : "–";
+    const anyD = [1, 2, 3].some(k => tot(k));
+    const cell = (k, o) => `<td${+k === o ? ' style="font-weight:700"' : ""}>${DRYX[k][o]}<span class="note"> ${P(DRYX[k][o], tot(k))}</span></td>`;
+    h += `<div class="card"><h2>Forecast dryness level vs. observed</h2>
+      <p class="note">Each row is a forecast color; the columns show what the PSA&rsquo;s observed dryness turned out to be. The bold cell is a match. Cells left of it mean conditions were less dry than forecast; right of it, drier.</p>
+      ${anyD ? `<div class="scroll"><table class="num"><tr><th style="text-align:left">Forecast</th><th>Observed green</th><th>Observed yellow</th><th>Observed brown</th><th>Days</th></tr>
+        ${[1, 2, 3].map(k => `<tr><td style="text-align:left"><i class="sw ${CAT[k].cls}" style="margin-right:8px"></i>${CAT[k].label}</td>${cell(k, 1)}${cell(k, 2)}${cell(k, 3)}<td>${tot(k)}</td></tr>`).join("")}</table></div>`
+        : `<div class="empty">No PSA-days with dryness values and breakpoints in this range yet.</div>`}</div>`;
+    h += condCard(scored, lead, evOf, scopeName, U);
+  }
 
   // ---- 3. hits & misses
   const lowLabel = def === "hr" ? "Little or No, Low or Moderate Risk" : "Little or No or Low Risk", noN = S.c + S.d;
@@ -1270,7 +1395,6 @@ function renderScore() {
   </div>`;
 
   // ---- 3a. Lightning: daily new lightning starts, the running total, and how Lightning forecasts lined up
-  h += lightningCard(scored, lead, psaSel, isG, selG, onePsa, from, to, fireObs);
 
   // ---- 3b. one row per GACC (national overview) or per PSA (GACC overview / one GACC)
   if (!onePsa) {
@@ -1302,22 +1426,17 @@ function renderScore() {
   if (obsDef !== "wx" && !FIRES.length) h += `<p class="note">No fire days recorded yet. They're measured from NIFC each night.</p>`;
   h += `</div>`;
   const rvList = scored.filter(r => +r.lead_day === lead).filter(r => {
-    const k = r.psa + "|" + r.valid_date, o = isEvent(k), f = yes(r);
+    const k = r.psa + "|" + r.valid_date, o = evOf(r, k), f = yes(r);   // same rule as the tallies above
     r._out = f && o ? "Hit" : f ? "False alarm" : o ? "Miss" : "Correct quiet";
     return r._out === "Miss" || r._out === "False alarm"; });
-  h += reviewCard(rvList, lead);
+  h += reviewCard(rvList, lead, obsDef);
   out.innerHTML = h;
   bindReview(renderScore);
-  if ($("ltChart")) bindTips($("ltChart"), $("ltTip"), ".ld", el => LT_TIP(el.dataset.d));
-  if ($("ltMap")) {
-    bindTips($("ltMap"), $("ltMapTip"), "g.psa", el => LTMAP_TIP[el.dataset.psa] || el.dataset.psa);
-    $("ltMap").querySelectorAll("g.psa").forEach(g => g.onclick = () => { SC_PSA = g.dataset.psa; renderScore(); });
-  }
   out.querySelectorAll("tr[data-open]").forEach(tr => tr.onclick = () => { SC_PSA = tr.dataset.open; renderScore(); window.scrollTo({ top: $("scTabs").offsetTop - 10, behavior: "smooth" }); });
 
   // ---- chart hover
   const wrap = $("scChart"), tip = $("scTip");
-  wrap.querySelectorAll(".col").forEach(g => {
+  if (wrap) wrap.querySelectorAll(".col").forEach(g => {
     const show = e => {
       const k = g.dataset.k, c = cat[k];
       tip.innerHTML = `<b>${CAT[k].label}</b><br>Issued on ${c.n} ${c.n === 1 ? u1 : U}<br>${esc(evShort)}: <b>${c.f}</b> (${pct(c.f / c.n)}) &nbsp;No ${obsDef === "fire" ? "fire" : "event"}: <b>${c.n - c.f}</b>`;
@@ -1403,10 +1522,26 @@ const editable = c => ({
   lightning_threshold_source: c.lightning_threshold_source || "default",
   lightning_threshold_note: c.lightning_threshold_note || "",
   editors: [...(c.editors || [])],
+  psa_dryness_thresholds: Object.fromEntries(PSAS.filter(p => gaccOf(p) === GACC).map(p => { const r = DRY.get(p) || {};
+    return [p, Object.fromEntries(["fm_param", "fm_low", "fm_mod", "erc_low", "erc_mod", "bi_low", "bi_mod", "tmin_low", "tmin_mod", "rhmin_low", "rhmin_mod", "notes"]
+      .map(k => [k, k === "fm_param" || k === "notes" ? (r[k] || "") : (r[k] === "" || r[k] == null ? "" : +r[k])]))]; })),
   psa_fire_thresholds: Object.fromEntries(PSAS.filter(p => gaccOf(p) === GACC).map(p => { const r = THR.get(p) || {};
     return [p, { method: r.method || "", sig_fire_acres: r.sig_fire_acres === "" || r.sig_fire_acres == null ? "" : +r.sig_fire_acres,
                  sig_fire_count: r.sig_fire_count === "" || r.sig_fire_count == null ? "" : +r.sig_fire_count, notes: r.notes || "" }]; })),
 });
+// Criteria tab: each PSA's dryness breakpoints, read-only
+function dryTable(psas) {
+  const have = psas.filter(p => dryIdx(p).length);
+  if (!have.length) return `<p class="note" style="margin:2px 0 6px">Dryness thresholds for ${esc(gName(GACC))} haven&rsquo;t been provided yet. Once the GACC supplies the fuel and weather breakpoints it uses for green, yellow and brown, they&rsquo;ll be listed here and used to check those forecasts.</p>`;
+  const v = x => x === "" || x == null ? "" : esc(String(x));
+  const rows = psas.map(p => { const t = DRY.get(p) || {}, idx = dryIdx(p), bad = idx.filter(x => x.bad);
+    const cell = (k, unitless) => { const lo = t[k + "_low"], mo = t[k + "_mod"]; if (lo === "" && mo === "" || lo == null) return `<td></td><td></td>`;
+      return `<td class="dl-y">${v(lo)}</td><td class="dl-b">${v(mo)}</td>`; };
+    return `<tr><td><b>${esc(p)}</b>${bad.length ? ` <span class="vd vd-above" title="${esc(bad.map(b => b.label + ": " + b.bad).join("; "))}">check</span>` : ""}</td><td>${v(t.fm_param)}</td>${cell("fm")}${cell("erc")}${cell("bi")}${cell("tmin")}${cell("rhmin")}</tr>`; }).join("");
+  return `<p class="note" style="margin:2px 0 6px">Observed dryness is each PSA&rsquo;s daily average over its RAWS (fuel model Y). Past the yellow value is Low Risk; past the brown value is Moderate Risk. Fuel moisture and min RH count as drier when lower; ERC, BI and min temperature when higher. When a PSA uses two indices, both must reach a level.</p>
+    <div class="scroll"><table class="list drytbl"><tr><th rowspan="2">PSA</th><th rowspan="2">FM size</th><th colspan="2">Fuel moisture (%)</th><th colspan="2">ERC</th><th colspan="2">BI</th><th colspan="2">Min temp (°F)</th><th colspan="2">Min RH (%)</th></tr>
+    <tr>${"<th class='dl-y'>Low</th><th class='dl-b'>Mod</th>".repeat(5)}</tr>${rows}</table></div>`;
+}
 function renderThr() {
   const T = EDIT.psa_fire_thresholds || {};
   $("thrEdit").innerHTML = `<table class="list"><tr><th>PSA</th><th>Type</th><th>Value</th><th>Notes</th></tr>${Object.keys(T).sort().map(p => { const t = T[p];
@@ -1417,6 +1552,20 @@ function renderThr() {
     const t = EDIT.psa_fire_thresholds[el.dataset.thr], k = el.dataset.k;
     t[k] = k === "notes" || k === "method" ? el.value : (el.value === "" ? "" : +el.value);
     if (k === "method") renderThr();
+    renderSaveBar();
+  });
+}
+function renderDry() {
+  const T = EDIT.psa_dryness_thresholds || {}, K = ["fm", "erc", "bi", "tmin", "rhmin"];
+  const inp = (p, k) => `<input type="number" step="any" style="width:62px" data-dry="${esc(p)}" data-k="${k}" value="${T[p][k] === "" ? "" : T[p][k]}">`;
+  $("dryEdit").innerHTML = `<table class="list drytbl"><tr><th rowspan="2">PSA</th><th rowspan="2">FM size</th><th colspan="2">Fuel moisture (%)</th><th colspan="2">ERC</th><th colspan="2">BI</th><th colspan="2">Min temp (°F)</th><th colspan="2">Min RH (%)</th><th rowspan="2">Notes</th></tr>
+    <tr>${"<th class='dl-y'>Low</th><th class='dl-b'>Mod</th>".repeat(5)}</tr>
+    ${Object.keys(T).sort().map(p => `<tr><td><b>${esc(p)}</b></td><td><select data-dry="${esc(p)}" data-k="fm_param">${["", "10-HR", "100-HR", "1000-HR"].map(o => `<option value="${o}"${(T[p].fm_param || "").toUpperCase() === o ? " selected" : ""}>${o || "–"}</option>`).join("")}</select></td>
+      ${K.map(k => `<td class="dl-y">${inp(p, k + "_low")}</td><td class="dl-b">${inp(p, k + "_mod")}</td>`).join("")}
+      <td><input type="text" maxlength="200" style="min-width:140px" data-dry="${esc(p)}" data-k="notes" value="${esc(T[p].notes || "")}"></td></tr>`).join("")}</table>`;
+  $("dryEdit").querySelectorAll("[data-dry]").forEach(el => el.oninput = () => {
+    const t = EDIT.psa_dryness_thresholds[el.dataset.dry], k = el.dataset.k;
+    t[k] = k === "fm_param" || k === "notes" ? el.value : (el.value === "" ? "" : +el.value);
     renderSaveBar();
   });
 }
@@ -1533,7 +1682,7 @@ function renderEditor() {
   const since = [...EDIT.schedule].reverse().find(e => e.from <= today && e.set === act)?.from;
   const opts = sel => names.map(n => `<option ${n === sel ? "selected" : ""}>${esc(n)}</option>`).join("");
   const at = EDIT.criteria_sets[act];
-  $("crNow").innerHTML = `
+  $("crNow").innerHTML = thrBanner("2000-01-01").replace("used here are", "listed here are") + `
     <h2>${esc(CFG.name || GACC)} triggers in use</h2>
     <p style="margin:6px 0 2px"><span class="badge">In use today</span> <b style="font-size:17px;margin-left:6px">${esc(act || "none")}</b>
       ${since ? `<span class="note">since ${fmtDay(since)}</span>` : ""}</p>
@@ -1542,6 +1691,8 @@ function renderEditor() {
     <h3 style="margin-top:14px">Significant fire thresholds</h3>
     <p class="note" style="margin:2px 0 6px">What counts as a significant fire day in each PSA (documented <i>National PSA 7-Day and MS thresholds</i> unless noted).</p>
     <div class="thrgrid">${PSAS.filter(p => gaccOf(p) === GACC).sort().map(p => { const t = thrOf(p); return `<span title="${esc((t.r && t.r.notes) || (t.doc ? (t.r.source || "") : "No documented threshold; GACC default"))}"><b>${esc(p)}</b> ${t.m === "number" ? `${t.v} fires/day` : `${t.v.toLocaleString("en-US")} ac`}${t.doc ? "" : ` <span class="note">(default)</span>`}</span>`; }).join("")}</div>
+    <h3 style="margin-top:14px">Dryness levels (green, yellow, brown)</h3>
+    ${dryTable(PSAS.filter(p => gaccOf(p) === GACC).sort())}
     <h3 style="margin-top:14px">Lightning (Ignition Trigger) threshold</h3>
     ${CFG.lightning_threshold_source === "local"
       ? `<p>Lightning is confirmed automatically when a PSA's <b>${esc(String(CFG.lightning_window_days ?? 3))}-day total</b> of new lightning starts reaches its <b>${esc(String(CFG.lightning_percentile ?? 85))}th percentile</b> of lightning days (the top ${100 - (CFG.lightning_percentile ?? 85)}%) and is at least <b>${esc(String(CFG.lightning_min_starts ?? 3))} starts</b>, from ${esc(CFG.name || GACC)}'s local statistical analysis${CFG.lightning_threshold_note ? ` (${esc(CFG.lightning_threshold_note)})` : ""}.</p>`
@@ -1632,7 +1783,7 @@ function renderEditor() {
 
   // ---- typical max + fuel model + per-PSA overrides
   $("tmBase").value = EDIT.typical_max.base_f_at_1000ft; $("tmDrop").value = EDIT.typical_max.drop_per_1000ft; $("ercFm").value = EDIT.erc_fuel_model;
-  $("ltPct").value = String(EDIT.lightning_percentile); $("ltMin").value = EDIT.lightning_min_starts; $("ltWin").value = EDIT.lightning_window_days; $("ltSource").value = EDIT.lightning_threshold_source; $("ltNote").value = EDIT.lightning_threshold_note; renderLt(); renderThr();
+  $("ltPct").value = String(EDIT.lightning_percentile); $("ltMin").value = EDIT.lightning_min_starts; $("ltWin").value = EDIT.lightning_window_days; $("ltSource").value = EDIT.lightning_threshold_source; $("ltNote").value = EDIT.lightning_threshold_note; renderLt(); renderThr(); renderDry();
   const psaList = [...new Set([...PSAS, ...Object.keys(EDIT.typical_peak_max_f)])].sort();
   $("crTpm").innerHTML = psaList.length ? psaList.map(p => `<label>${p}<span><input type="number" step="1" placeholder="auto" value="${EDIT.typical_peak_max_f[p] ?? ""}" data-tpm="${p}"> °F</span></label>`).join("")
     : `<p class="note">PSAs appear here after the first forecast is archived.</p>`;
@@ -1648,6 +1799,14 @@ function renderEditor() {
 
 function validateEdit() {
   const inR = (v, lo, hi) => v !== "" && v != null && isFinite(v) && v >= lo && v <= hi;
+  for (const [p, t] of Object.entries(EDIT.psa_dryness_thresholds || {})) {
+    for (const [k, lower] of [["fm", true], ["erc", false], ["bi", false], ["tmin", false], ["rhmin", true]]) {
+      const lo = t[k + "_low"], mo = t[k + "_mod"];
+      if ((lo === "") !== (mo === "")) return `${p}: enter both the Low and Moderate value for ${k.toUpperCase()}, or neither.`;
+      if (lo !== "" && (lower ? !(lo > mo) : !(lo < mo))) return `${p} ${k.toUpperCase()}: ${lower ? "Low should be higher than Moderate (drier is lower)" : "Low should be lower than Moderate (drier is higher)"}.`;
+      if (k === "fm" && lo !== "" && !t.fm_param) return `${p}: pick the fuel moisture size (10-, 100- or 1000-hour).`;
+    }
+  }
   for (const [p, t] of Object.entries(EDIT.psa_fire_thresholds || {})) {
     if (t.method === "size" && !inR(t.sig_fire_acres, 1, 1000000)) return `${p}: enter a significant fire size of at least 1 acre.`;
     if (t.method === "number" && (!inR(t.sig_fire_count, 1, 1000) || !Number.isInteger(t.sig_fire_count))) return `${p}: enter a whole number of fires (1 or more).`;
@@ -1711,6 +1870,10 @@ function requestSummary() {
   if (o.erc_fuel_model !== EDIT.erc_fuel_model) lines.push(`ERC fuel model: ${EDIT.erc_fuel_model}`);
   if (o.lightning_percentile !== EDIT.lightning_percentile || o.lightning_min_starts !== EDIT.lightning_min_starts || o.lightning_window_days !== EDIT.lightning_window_days || o.lightning_threshold_source !== EDIT.lightning_threshold_source || o.lightning_threshold_note !== EDIT.lightning_threshold_note)
     lines.push(`Lightning threshold: ${EDIT.lightning_window_days}-day total of new lightning starts reaches the PSA's ${EDIT.lightning_percentile}th percentile and at least ${EDIT.lightning_min_starts} starts (${EDIT.lightning_threshold_source === "local" ? "local statistical analysis" : "placeholder"}${EDIT.lightning_threshold_note ? "; " + EDIT.lightning_threshold_note : ""})`);
+  for (const [p, t] of Object.entries(EDIT.psa_dryness_thresholds || {})) {
+    const a = (o.psa_dryness_thresholds || {})[p] || {};
+    if (JSON.stringify(a) !== JSON.stringify(t)) lines.push(`${p} dryness thresholds: ${["fm", "erc", "bi", "tmin", "rhmin"].filter(k => t[k + "_low"] !== "").map(k => `${k === "fm" ? t.fm_param + " FM" : k.toUpperCase()} ${t[k + "_low"]}/${t[k + "_mod"]}`).join(", ") || "none"}`);
+  }
   for (const [p, t] of Object.entries(EDIT.psa_fire_thresholds || {})) {
     const a = (o.psa_fire_thresholds || {})[p] || {};
     if (JSON.stringify(a) !== JSON.stringify(t)) lines.push(`${p} significant fire threshold: ${t.method === "size" ? t.sig_fire_acres + " acres" : t.method === "number" ? t.sig_fire_count + " new fires in a day" : "GACC default (100 acres)"}${t.notes ? " (" + t.notes + ")" : ""}`);
@@ -1969,21 +2132,23 @@ function exportData(o) {
   const wxObs = new Set(OBS.filter(x => x.observed).map(x => x.psa + "|" + x.date));
   const wxChecked = new Set(OBS.map(x => x.psa + "|" + x.date));
   const isEvent = k => o.obsDef === "fire" ? fireObs.has(k) : o.obsDef === "wx" ? wxObs.has(k) : (fireObs.has(k) || wxObs.has(k));
+  const evOf = makeEv(o.obsDef, fireObs), evFire = makeEv("fire", fireObs);
   const yes = r => trigOf(r) ? true : (o.def === "hrvd" && r.dryness_code === "3");
   const inR = d => d >= o.from && d <= o.to;
   const inP = p => o.psas.has(String(p).toUpperCase());
   const scored = FC.filter(r => inP(r.psa) && inR(r.valid_date) && r.valid_date < today && r.dryness_code !== "0"
-    && (o.obsDef === "wx" || FIREG.has(gaccOf(r.psa))) && (o.obsDef === "fire" || wxChecked.has(r.psa + "|" + r.valid_date)));
+    && (o.obsDef === "wx" || FIREG.has(gaccOf(r.psa))) && (o.obsDef !== "wx" || wxChecked.has(r.psa + "|" + r.valid_date)));
 
   const L = {}; for (let l = 1; l <= 7; l++) L[l] = { a: 0, b: 0, c: 0, d: 0 };
   const cat = {}; catKeys(true).forEach(k => cat[k] = { n: 0, f: 0 });
   const per = {}, month = {}, outcomes = [];
   for (const r of scored) {
-    const k = r.psa + "|" + r.valid_date, ev = isEvent(k), f = yes(r), s = L[+r.lead_day];
+    const k = r.psa + "|" + r.valid_date, ev = evOf(r, k), f = yes(r), s = L[+r.lead_day];   // Lightning also verifies on a high lightning day, as on Verification
+    if (!s) continue;
     if (f && ev) s.a++; else if (f) s.b++; else if (ev) s.c++; else s.d++;
     r._out = f && ev ? "Hit" : f ? "False alarm" : ev ? "Miss" : "Correct quiet";
     if (+r.lead_day === o.lead) {
-      const c = cat[keyOf(r)]; if (c) { c.n++; if (ev) c.f++; }
+      const c = cat[keyOf(r)]; if (c) { c.n++; if (o.obsDef === "wx" ? ev : evFire(r, k)) c.f++; }
       const mo = month[r.valid_date.slice(0, 7)] ||= { a: 0, b: 0, c: 0, d: 0, days: new Set() };
       mo.days.add(r.valid_date); if (f && ev) mo.a++; else if (f) mo.b++; else if (ev) mo.c++; else mo.d++;
       if (r._out === "Miss" || r._out === "False alarm") outcomes.push(r);
@@ -1997,7 +2162,7 @@ function exportData(o) {
   const psas = [...new Set(FC.map(r => r.psa))].filter(inP).sort();
   const sets = [...new Set(OBS.filter(x => inR(x.date) && inP(x.psa) && x.criteria_set).map(x => x.criteria_set))];
   return { o, L, cat, per, month, outcomes, scored, inP, sc, days, psas, nPsa: new Set(leadRows.map(r => r.psa)).size, sets, isEvent, inR,
-           evWord: { fire: "Significant fire", wx: "High Risk weather", either: "Significant fire or High Risk weather" }[o.obsDef],
+           evWord: { fire: "Significant fire", wx: "Trigger weather", either: "Trigger weather or significant fire" }[o.obsDef],
            yesWord: o.def === "hrvd" ? "High Risk or Moderate Risk" : "High Risk only" };
 }
 
@@ -2343,8 +2508,8 @@ function lightningCard(scored, lead, psaSel, isG, selG, onePsa, from, to, fireOb
   const counted = [...new Set(STARTS.map(r => r.date))].filter(d => d >= from && d <= to && d < today).sort();
   if (!counted.length) return "";
   const dates = []; for (let d = counted[0]; d <= counted[counted.length - 1]; d = addDays(d, 1)) dates.push(d);
-  const day = d => { let l = 0, n = 0; for (const p of psas) { const s = startsOf(p, d); if (s) { l += s.l; n += s.n; } } return { l, n }; };
-  const daily = dates.map(d => day(d).l);
+  const day = d => { let l = 0, n = 0, ho = 0, fl = 0; for (const p of psas) { fl += flashOf(p, d); const s = startsOf(p, d); if (s) { l += s.lc; n += s.n; ho += s.ho; } } return { l, n, ho, fl }; };
+  const daily = dates.map(d => day(d).l), hold = dates.map(d => day(d).ho);
   // the graph shows the usual running total: that day plus the days before it
   const run = dates.map((d, i) => { let t = 0; for (let j = 0; j < win; j++) t += (i - j >= 0 ? daily[i - j] : day(addDays(d, -j)).l); return t; });
   const Lf = new Map(), Sg = new Map();       // date -> PSAs with a Lightning forecast / a start surge
@@ -2363,7 +2528,7 @@ function lightningCard(scored, lead, psaSel, isG, selG, onePsa, from, to, fireOb
   }
   const bw = Math.max(3, Math.min(14, Math.floor(900 / dates.length))), padL = 40, padR = 12, padT = 26, ph = 170, rowH = 16;
   const W = padL + dates.length * bw + padR, H = padT + ph + 30 + rowH * 2 + 26;
-  const top = Math.max(4, ...run, ...(needs || [0])) * 1.1, y = v => padT + ph - v / top * ph;
+  const top = Math.max(4, ...run, ...daily.map((v, i) => v + hold[i]), ...(needs || [0])) * 1.1, y = v => padT + ph - v / top * ph;
   const step = top > 60 ? 20 : top > 30 ? 10 : top > 12 ? 5 : top > 6 ? 2 : 1;
   let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;height:${H}px;max-width:none" role="img" aria-label="Daily new lightning starts and ${win}-day running total">`;
   for (let v = 0; v <= top; v += step) svg += `<line class="${v ? "grid" : "base"}" x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${padL - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
@@ -2372,6 +2537,7 @@ function lightningCard(scored, lead, psaSel, isG, selG, onePsa, from, to, fireOb
     const x = padL + i * bw;
     if (i === 0 || d.endsWith("-01")) svg += `<text class="ax" x="${x}" y="${padT + ph + 16}" style="font-size:11px">${new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })}${(i === 0 || d.endsWith("-01-01")) && dates.length > 370 ? " " + d.slice(0, 4) : ""}</text>`;
     if (daily[i]) svg += `<rect x="${x + 0.5}" y="${y(daily[i])}" width="${Math.max(1, bw - 1)}" height="${padT + ph - y(daily[i])}" fill="var(--s1)" opacity=".8"/>`;
+    if (hold[i]) svg += `<rect x="${x + 0.5}" y="${y(daily[i] + hold[i])}" width="${Math.max(1, bw - 1)}" height="${y(daily[i]) - y(daily[i] + hold[i])}" fill="var(--muted)" opacity=".7"><title>${hold[i]} holdover${hold[i] === 1 ? "" : "s"}</title></rect>`;
   });
   svg += `<polyline fill="none" stroke="var(--s2)" stroke-width="2" points="${run.map((v, i) => `${padL + i * bw + bw / 2},${y(v)}`).join(" ")}"/>`;
   svg += `<polyline fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="2 3" opacity=".85" points="${run.map((v, i) => `${padL + i * bw + bw / 2},${y(v / win)}`).join(" ")}"/>`;
@@ -2386,7 +2552,7 @@ function lightningCard(scored, lead, psaSel, isG, selG, onePsa, from, to, fireOb
   });
   svg += `</svg>`;
   LT_TIP = d => { const i = dates.indexOf(d), t = day(d), lf = Lf.get(d) || [], sg = Sg.get(d) || [];
-    return `<b>${fmtDay(d)}</b><br>New lightning starts: <b>${t.l}</b> (of ${t.n} new starts)<br>${win}-day running total: <b>${run[i]}</b>${onePsa ? ` (a high lightning day needs ${needs[i]})` : ""}<br>${win}-day running average: <b>${(run[i] / win).toFixed(1)}</b> a day` +
+    return `<b>${fmtDay(d)}</b><br>New lightning starts: <b>${t.l}</b> (of ${t.n} new starts)${t.ho ? `<br>Holdovers (left out of the counts): <b>${t.ho}</b>` : ""}${FLASH_LAST && d <= FLASH_LAST ? `<br>Cloud-to-ground flashes (NOAA, UTC day): <b>${t.fl.toLocaleString("en-US")}</b>` : ""}<br>${win}-day running total: <b>${run[i]}</b>${onePsa ? ` (a high lightning day needs ${needs[i]})` : ""}<br>${win}-day running average: <b>${(run[i] / win).toFixed(1)}</b> a day` +
       (lf.length ? `<br>Lightning forecast (${LEADNM(lead)}): ${lf.length > 6 ? lf.length + " PSAs" : lf.join(", ")}` : "") +
       (sg.length ? `<br>High lightning day: ${sg.length > 6 ? sg.length + " PSAs" : sg.join(", ")}` : ""); };
   // how Lightning forecasts lined up
@@ -2401,7 +2567,7 @@ function lightningCard(scored, lead, psaSel, isG, selG, onePsa, from, to, fireOb
 The dotted curve is the ${win}-day running average (the running total divided by ${win}).
       ${onePsa ? `The dashed line is what this PSA needs for a <b>high lightning day</b>: a ${win}-day total at its ${q}th percentile (the top ${100 - q}% of its lightning days) and at least ${lrule(g0).min}, set once per fire season from the seasons before it${usedTxt ? ` (${usedTxt})` : ""}; its average ${win}-day total on lightning days is ${avg.toFixed(1)}.` : "A high lightning day is when a PSA's " + win + "-day total of new lightning starts is in the top " + (100 - q) + "% of its own lightning days and at least " + lrule(g0).min + ". Open one PSA to see the number it needs."}
       Below the chart: days with a ${LEADNM(lead)} Lightning forecast, and high lightning days.</p>
-    <div class="keyrow" style="margin-top:8px"><span><i class="kev" style="background:var(--s1);opacity:.8"></i>Daily lightning starts</span><span><i class="kgline"></i>${win}-day running total</span>
+    <div class="keyrow" style="margin-top:8px"><span><i class="kev" style="background:var(--s1);opacity:.8"></i>Daily lightning starts</span><span><i class="kev" style="background:var(--muted);opacity:.7"></i>Holdovers (left out of counts)</span><span><i class="kgline"></i>${win}-day running total</span>
 <span><i class="kdot"></i>${win}-day running average</span>
       ${onePsa ? `<span><i class="kdash"></i>Needed for a high lightning day (${q}th percentile)</span>` : ""}
       <span><i class="kev" style="background:var(--red);opacity:1"></i>Lightning forecast</span><span><i class="kev" style="background:var(--s2);opacity:1"></i>High lightning day</span></div>
@@ -2462,11 +2628,160 @@ function lightningMap(from, to, lead, Lf) {
     <div class="legend">${SEQ.map((c, i) => `<span><i class="sw" style="background:${c}"></i>${lbl(i)}</span>`).join("")}<span><i class="sw" style="background:transparent;border:1px dashed var(--line)"></i>none or not counted</span></div>`;
 }
 
+// ------------------------------------------------------------------ Lightning tab: a daily map, then the chart and range map
+let LG = { day: "", by: "flashes", init: false };
+const LG_BINS = { flashes: [1, 11, 101, 501, 2001], starts: [1, 2, 4, 7, 11] };
+const lgBin = (v, by) => { const b = LG_BINS[by]; let i = -1; for (let k = 0; k < b.length; k++) if (v >= b[k]) i = k; return i; };
+const lgBinLbl = (i, by) => { const b = LG_BINS[by]; return i === b.length - 1 ? `${b[i].toLocaleString("en-US")}+` : b[i] === b[i + 1] - 1 ? `${b[i]}` : `${b[i].toLocaleString("en-US")}–${(b[i + 1] - 1).toLocaleString("en-US")}`; };
+function lgDays() {          // days that had lightning anywhere in view (flashes or lightning starts), oldest first
+  const set = new Set();
+  for (const [k, v] of FLASH) if (v) set.add(k.split("|")[1]);
+  for (const r of STARTS) if (+r.lightning) set.add(r.date);
+  return [...set].filter(d => d < todayMT()).sort();
+}
+function lgLatestL() {       // psa|date -> letters of the latest forecast for that day
+  const best = new Map();
+  for (const r of FC) { const l = +r.lead_day; if (!(l >= 1 && l <= 4)) continue; const k = r.psa + "|" + r.valid_date, b = best.get(k); if (!b || l < b.l) best.set(k, { l, t: (trigOf(r) || "").toUpperCase() }); }
+  return best;
+}
+function lgOptions() {
+  const gs = GACC === "ALL" ? IDX.gaccs.map(g => g.code) : [];
+  $("lgPsa").innerHTML = `<option value="">All PSAs</option>` + gs.map(g => `<option value="G:${g}">${esc(gName(g))}</option>`).join("") + PSAS.map(p => `<option>${p}</option>`).join("");
+}
+function initLightning() {
+  lgOptions();
+  const days = lgDays(), last = days.length ? days[days.length - 1] : addDays(todayMT(), -1);
+  $("lgTo").value = last; $("lgFrom").value = last.slice(0, 4) + "-01-01";
+  LG.day = last; LG.init = true;
+  ["lgFrom", "lgTo", "lgPsa"].forEach(id => $(id).oninput = renderLightning);
+}
+function lgDayMap() {
+  const M = mapProject(); if (!M) return `<div class="empty">No PSA boundaries to draw for this area.</div>`;
+  const d = LG.day, by = FLASH_LAST && d <= FLASH_LAST ? LG.by : "starts", latest = lgLatestL();
+  const flashOK = FLASH_LAST && d <= FLASH_LAST;
+  const TL = mapTiles(M), nat = M.shapes.length > 40, rows = [];
+  let svg = `<svg viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="Lightning on ${d} by PSA"><g aria-hidden="true">${TL.base}</g>`;
+  LGMAP_TIP = {};
+  let totF = 0, totS = 0, totH = 0, highN = 0;
+  for (const sh of M.shapes) {
+    const p = sh.psa, st = startsOf(p, d), fl = flashOf(p, d), l = st ? st.l : 0, ho = st ? st.ho : 0;
+    const v = by === "flashes" ? fl : l, b = v > 0 ? lgBin(v, by) : -1;
+    const lt = lrule(gaccOf(p)); let t3 = 0; for (let i = 0; i < lt.win; i++) { const s2 = startsOf(p, addDays(d, i)); if (s2) t3 += s2.lc; }
+    const high = LSURGE.has(p + "|" + d), Lfc = ((latest.get(p + "|" + d) || {}).t || "").includes("L");
+    totF += fl; totS += l; totH += ho; if (high) highN++;
+    svg += `<g class="psa" tabindex="0" data-psa="${p}"><path d="${sh.d}" fill="${b < 0 ? "transparent" : SEQ[b]}" fill-rule="evenodd"/></g>`;
+    const need = t3 ? lightningNeed(p, d, 1) : null;
+    LGMAP_TIP[p] = `<b>${p}</b> &middot; ${fmtDay(d)}<br>` + (flashOK ? `Cloud-to-ground flashes: <b>${fl.toLocaleString("en-US")}</b><br>` : "") +
+      `New lightning starts: <b>${l}</b>${ho ? ` (${ho} holdover${ho === 1 ? "" : "s"}, left out of counts)` : ""}<br>${lt.win}-day total from this day: <b>${t3}</b>${need ? ` (high day needs ${need})` : ""}` +
+      (high ? `<br><b style="color:var(--red)">High lightning day</b>` : "") + (Lfc ? `<br>Lightning (L) was forecast` : "");
+    if (fl || l || high || Lfc) rows.push({ p, fl, l, ho, t3, need, high, Lfc });
+  }
+  svg += `<g aria-hidden="true" opacity=".9">${TL.labels}</g>`;
+  for (const sh of M.shapes) if (LSURGE.has(sh.psa + "|" + d)) svg += `<path d="${sh.d}" fill="none" stroke="var(--red)" stroke-width="${nat ? 2 : 3}" stroke-linejoin="round" pointer-events="none"/>`;   // high lightning days
+  for (const sh of M.shapes) {
+    const p = sh.psa, st = startsOf(p, d), l = st ? st.l : 0, Lfc = ((latest.get(p + "|" + d) || {}).t || "").includes("L");
+    const v = by === "flashes" ? flashOf(p, d) : l, dark = v > 0 && lgBin(v, by) >= 3, ink = dark ? "#fff" : "#1f2420";
+    const [cx, cy] = sh.c, small = nat || sh.area < 900;
+    if (nat && sh.area < 260) continue;
+    let t = nat ? "" : `<text x="${cx}" y="${cy - 5}" text-anchor="middle" fill="${ink}" style="font:600 ${small ? 9 : 11}px 'IBM Plex Mono',monospace">${p}</text>`;
+    if (l) t += `<text x="${cx}" y="${cy + (nat ? 4 : 10)}" text-anchor="middle" fill="${ink}" style="font:700 ${small ? 10 : 13}px 'IBM Plex Mono',monospace">${l}</text>`;
+    if (Lfc) t += `<g transform="translate(${cx + (small ? 10 : 16)},${cy - (small ? 16 : 20)})"><rect x="-6" y="-6" width="12" height="12" rx="2" fill="var(--red)"/><text y="4" text-anchor="middle" fill="#fff" style="font:700 9px 'IBM Plex Sans',sans-serif">L</text></g>`;
+    svg += `<g pointer-events="none">${t}</g>`;
+  }
+  svg += `</svg>`;
+  rows.sort((a, b) => b.fl - a.fl || b.l - a.l);
+  const days = lgDays(), i = days.indexOf(d), prevL = days.filter(x => x < d).pop(), nextL = days.find(x => x > d);
+  const legend = LG_BINS[by].map((_, k) => `<span><i class="sw" style="background:${SEQ[k]}"></i>${lgBinLbl(k, by)}</span>`).join("");
+  return `<div class="card"><h2>Lightning on ${fmtDay(d)}, ${d.slice(0, 4)}</h2>
+    <div class="lgnav">
+      <button type="button" class="btn small" data-lg="-1">&larr; Day before</button>
+      <input type="date" id="lgDay" value="${d}" min="${$("lgFrom").min || ""}">
+      <button type="button" class="btn small" data-lg="1">Day after &rarr;</button>
+      <button type="button" class="btn small" data-lgj="${prevL || ""}"${prevL ? "" : " disabled"}>&larr; Previous lightning day</button>
+      <button type="button" class="btn small" data-lgj="${nextL || ""}"${nextL ? "" : " disabled"}>Next lightning day &rarr;</button>
+      <label style="margin-left:auto">Shade by <select id="lgBy"${flashOK ? "" : " disabled"}><option value="flashes"${by === "flashes" ? " selected" : ""}>Cloud-to-ground flashes</option><option value="starts"${by === "starts" ? " selected" : ""}>New lightning starts</option></select></label>
+    </div>
+    <p class="summary" style="margin:8px 0">${flashOK ? `<b>${totF.toLocaleString("en-US")}</b> cloud-to-ground flashes &middot; ` : ""}<b>${totS}</b> new lightning start${totS === 1 ? "" : "s"}${totH ? ` (${totH} holdover${totH === 1 ? "" : "s"})` : ""} &middot; <b>${highN}</b> PSA${highN === 1 ? "" : "s"} on a high lightning day</p>
+    ${flashOK ? "" : `<p class="note">NOAA&rsquo;s flash counts don&rsquo;t cover this day yet${FLASH_LAST ? ` (they run through ${fmtDay(FLASH_LAST)}, ${FLASH_LAST.slice(0, 4)})` : ""}, so the map is shaded by new lightning starts.</p>`}
+    <div class="chartgrid probgrid"><div>
+      <div class="mapwrap ${nat ? "nat" : ""}" id="lgMap">${svg}<div class="tip" id="lgMapTip"></div></div>
+      <div class="mapattr ${nat ? "nat" : ""}">Map tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors</div>
+      <div class="legend">${legend}<span><i class="sw" style="background:transparent;border:2.5px solid var(--red)"></i>High lightning day</span><span><i class="sw" style="background:var(--red);color:#fff;font-size:9px;text-align:center">L</i>Lightning forecast</span></div>
+      <p class="note">Numbers on the map are new lightning starts that day (NIFC, by discovery date). ${flashOK ? "Flashes are NOAA cloud-to-ground counts for the UTC day. " : ""}Hover a PSA for details; click one to open its chart below.</p>
+    </div>
+    <div class="scroll">${rows.length ? `<table class="num"><tr><th style="text-align:left">PSA</th>${flashOK ? "<th>Flashes</th>" : ""}<th>Starts</th><th>${lrule(GACC === "ALL" ? "" : GACC).win}-day total</th><th>High day</th><th>L forecast</th></tr>
+      ${rows.map(r => `<tr data-lgp="${r.p}" style="cursor:pointer"><td style="text-align:left"><b>${r.p}</b></td>${flashOK ? `<td>${r.fl.toLocaleString("en-US")}</td>` : ""}<td>${r.l}${r.ho ? `<span class="note"> (${r.ho} h)</span>` : ""}</td><td>${r.t3}${r.need ? `<span class="note"> / ${r.need}</span>` : ""}</td><td>${r.high ? "&#10003;" : ""}</td><td>${r.Lfc ? "L" : ""}</td></tr>`).join("")}</table>`
+      : `<div class="empty">No lightning recorded on this day.</div>`}</div></div></div>`;
+}
+let LGMAP_TIP = {};
+function renderLightning() {
+  if (!$("lightning").classList.contains("on")) return;
+  if (!LG.init) initLightning();
+  const box = $("lgBody");
+  const from = $("lgFrom").value || "0000", to = $("lgTo").value || "9999", psaSel = $("lgPsa").value;
+  const isG = psaSel.startsWith("G:"), selG = isG ? psaSel.slice(2) : "", onePsa = psaSel && !isG;
+  if (!STARTS.length && !FLASH.size) { box.innerHTML = `<div class="card"><div class="empty">No lightning data loaded for this area and years yet.</div></div>`; return; }
+  const scored = latestOf(FC.filter(r => r.valid_date >= from && r.valid_date <= to));
+  let h = lgDayMap();
+  h += lightningCard(scored, 0, psaSel, isG, selG, onePsa, from, to, sigFireSet(0)) || `<div class="card"><div class="empty">No lightning starts counted in this range.</div></div>`;
+  box.innerHTML = h;
+  bindTips($("lgMap"), $("lgMapTip"), "g.psa", el => LGMAP_TIP[el.dataset.psa] || el.dataset.psa);
+  const pick = p => { $("lgPsa").value = p; renderLightning(); setTimeout(() => $("ltChart") && $("ltChart").scrollIntoView({ behavior: "smooth", block: "start" }), 50); };
+  $("lgMap").querySelectorAll("g.psa").forEach(g => g.onclick = () => pick(g.dataset.psa));
+  box.querySelectorAll("tr[data-lgp]").forEach(tr => tr.onclick = () => pick(tr.dataset.lgp));
+  box.querySelectorAll("[data-lg]").forEach(b => b.onclick = () => { LG.day = addDays(LG.day, +b.dataset.lg); renderLightning(); });
+  box.querySelectorAll("[data-lgj]").forEach(b => b.onclick = () => { if (b.dataset.lgj) { LG.day = b.dataset.lgj; renderLightning(); } });
+  $("lgDay").onchange = e => { if (e.target.value) { LG.day = e.target.value; renderLightning(); } };
+  if ($("lgBy")) $("lgBy").onchange = e => { LG.by = e.target.value; renderLightning(); };
+  if ($("ltChart")) {
+    bindTips($("ltChart"), $("ltTip"), ".ld", el => LT_TIP(el.dataset.d));
+    $("ltChart").querySelectorAll(".ld").forEach(el => el.onclick = () => { LG.day = el.dataset.d; renderLightning(); window.scrollTo({ top: $("lgBody").offsetTop - 10, behavior: "smooth" }); });
+  }
+  if ($("ltMap")) {
+    bindTips($("ltMap"), $("ltMapTip"), "g.psa", el => LTMAP_TIP[el.dataset.psa] || el.dataset.psa);
+    $("ltMap").querySelectorAll("g.psa").forEach(g => g.onclick = () => pick(g.dataset.psa));
+  }
+}
+
 // ------------------------------------------------------------------ new fire starts (NIFC, counted nightly per PSA per day)
 let STARTS = [], startsMap = new Map();
+// Lightning holdovers: NIFC dates a fire by when it was found, so a lightning start found days after the storm
+// (often when wind wakes it up) would land in a later 3-day window. A day's lightning starts are flagged as holdovers
+// when there are only a few of them (HO.max or fewer), the PSA had no lightning starts in the HO.gap days before,
+// and it did have some within HO.back days. Holdovers stay out of the lightning counts (high lightning days); the
+// fire itself still counts as a significant fire if it grows past the PSA's threshold.
+const HO = { gap: 3, back: 14, max: 2 };
+// NOAA cloud-to-ground lightning flashes per PSA and UTC day (data/<GACC>/history/flashes_<YEAR>.csv, from NCEI's
+// NLDN tile summaries, about 5 days after each month ends). Where they cover a day, holdovers are judged from real
+// lightning: no flashes in the PSA from 3 days before the day found to the day after (UTC days run into the next
+// local evening), but flashes within the 14 days before. Days not covered yet use the estimate above.
+let FLASH = new Map(), FLASH_LAST = "";
+function setFlashes(rows) {
+  FLASH = new Map(rows.filter(r => r.date && r.psa).map(r => [r.psa.toUpperCase() + "|" + r.date, +r.flashes || 0]));
+  FLASH_LAST = rows.reduce((m, r) => r.date > m ? r.date : m, "");
+}
+const flashOf = (p, d) => FLASH.get(p + "|" + d) || 0;
 function setStarts(rows) {
   STARTS = rows.filter(r => r.date && r.psa);
-  startsMap = new Map(STARTS.map(r => [r.psa.toUpperCase() + "|" + r.date, { n: +r.starts || 0, l: +r.lightning || 0, h: +r.human || 0, o: +r.other || 0 }]));
+  startsMap = new Map(STARTS.map(r => [r.psa.toUpperCase() + "|" + r.date, { n: +r.starts || 0, l: +r.lightning || 0, h: +r.human || 0, o: +r.other || 0, ho: 0, lc: +r.lightning || 0 }]));
+  for (const [k, v] of startsMap) {
+    if (!v.l) continue;
+    const [p, d] = k.split("|");
+    if (FLASH_LAST && addDays(d, 1) <= FLASH_LAST) {         // lightning flashes cover this day: use them
+      let near = 0, before = 0;
+      for (let i = -1; i <= HO.gap; i++) near += flashOf(p, addDays(d, -i));
+      for (let i = HO.gap + 1; i <= HO.back; i++) before += flashOf(p, addDays(d, -i));
+      if (!near && before) { v.ho = v.l; v.lc = 0; v.hoBy = "flashes"; }
+      continue;
+    }
+    if (v.l > HO.max) continue;
+    const lAt = i => (startsMap.get(p + "|" + addDays(d, -i)) || {}).l || 0;
+    let quiet = true, before = false;
+    for (let i = 1; i <= HO.gap; i++) if (lAt(i)) { quiet = false; break; }
+    if (!quiet) continue;
+    for (let i = HO.gap + 1; i <= HO.back; i++) if (lAt(i)) { before = true; break; }
+    if (before) { v.ho = v.l; v.lc = 0; }
+  }
 }
 const startsOf = (psa, d) => startsMap.get(psa + "|" + d) || null;     // null = that day wasn't counted
 // Lightning (Ignition Trigger) days: the running total of new lightning starts in a PSA over a window (the day plus the
@@ -2492,7 +2807,7 @@ function lightningDays() {
   for (const r of STARTS) { const p = r.psa.toUpperCase(); if (!byPsa.has(p)) byPsa.set(p, []); byPsa.get(p).push(r.date); }
   for (const [p, dates] of byPsa) {
     const { win, q } = lrule(gaccOf(p));
-    const tot = d => { let t = 0; for (let i = 0; i < win; i++) { const s = startsOf(p, addDays(d, i)); if (s) t += s.l; } return t; };
+    const tot = d => { let t = 0; for (let i = 0; i < win; i++) { const s = startsOf(p, addDays(d, i)); if (s) t += s.lc; } return t; };   // holdovers left out
     let fb = null;   // only when the yearly cutoffs file is missing: use the loaded days
     for (const d of dates) {
       const t = tot(d);
@@ -2650,21 +2965,56 @@ function setNotes(rows) {
 }
 const noteOf = k => RV_DEL.has(k) ? null : RV_ADD.has(k) ? { note: RV_ADD.get(k), by: "not saved yet", pending: true } : (NOTES.get(k) || null);
 const canNote = () => !(typeof NATIONAL === "function" && NATIONAL());
-function reviewCard(list, lead) {
+// Trigger conditions: for each trigger, how often it was forecast, how often its conditions were met when forecast,
+// and how often they were met without it being forecast
+function condCard(scored, lead, evOf, scopeName, U) {
+  const obsL = new Map(OBS.map(o => [o.psa + "|" + o.date, (o.observed || "").toUpperCase()]));
+  const rows = scored.filter(r => +r.lead_day === lead), T = {};
+  const tOf = r => (trigOf(r) || "").toUpperCase();
+  const name = l => ({ W: "Wind", B: "Burn Environment", L: "Lightning", R: "Recreation" }[l] || l);
+  for (const r of rows) {
+    const k = r.psa + "|" + r.valid_date, fl = tOf(r), ol = obsL.get(k) || "";
+    for (const l of new Set([...fl, ...ol])) {
+      if (!/[A-Z]/.test(l)) continue;
+      const t = T[l] ||= { f: 0, hit: 0, miss: 0 };
+      const met = ol.includes(l) || (l === "L" && LSURGE.has(k));
+      if (fl.includes(l)) { t.f++; if (met) t.hit++; } else if (met) t.miss++;
+    }
+  }
+  const P = x => isFinite(x) ? Math.round(x * 100) + "%" : "–";
+  const ls = Object.keys(T).sort((a, b) => "WBLR".indexOf(a) - "WBLR".indexOf(b));
+  const tr = ls.map(l => { const t = T[l], met = t.hit + t.miss; return `<tr><td><span class="tag ${CAT[l] ? CAT[l].cls : ""}">${l}</span> ${name(l)}</td><td>${t.f}</td><td>${t.hit}</td><td>${t.f - t.hit}</td><td><b>${P(t.hit / t.f)}</b></td><td>${met}</td><td>${t.miss}</td><td>${P(t.hit / met)}</td></tr>`; }).join("");
+  return `<div class="card"><h2>Were the trigger conditions met?</h2>
+    <p class="note">${esc(scopeName)}, ${lead ? `Day ${lead}` : "latest forecast for each day"}. High Risk only: Little, Low and Moderate Risk have no weather or fuel criteria to check.
+      A trigger&rsquo;s conditions are met when enough stations in the PSA meet its criteria (Criteria tab); Lightning on a <b>high lightning day</b>; hand-checked triggers on days confirmed on the Confirm triggers tab.
+      Each trigger is checked on its own: a Wind forecast needs Wind conditions. Only days whose weather has been checked are counted.</p>
+    ${ls.length ? `<div class="scroll"><table class="num"><tr><th style="text-align:left">Trigger</th><th>Forecast</th><th>Conditions met</th><th>Not met</th><th>Forecasts that verified</th><th>Days conditions met</th><th>Met but not forecast</th><th>Met days that were forecast</th></tr>${tr}</table></div>` : `<div class="empty">No trigger forecasts or observed conditions in this range.</div>`}
+  </div>`;
+}
+function reviewCard(list, lead, obsDef = "fire") {
   // list: forecasts on this Day that were a Miss or False alarm (r._out set)
   const rows = list.slice().sort((a, b) => b.valid_date.localeCompare(a.valid_date) || a.psa.localeCompare(b.psa));
+  const SIGF = sigFireSet(+($("minAcres") || {}).value || 0);
   const noted = rows.filter(r => noteOf(r.psa + "|" + r.valid_date)).length;
   let h = `<div class="card" id="rvCard"><h2>Misses and false alarms to review <span class="note" style="font-weight:400">(${LEADNM(lead)}, ${rows.length}${rows.length ? `, ${noted} with a note` : ""})</span></h2>
     <p class="note">Add a short reason to any miss or false alarm (for example &ldquo;wind shift arrived early&rdquo; or &ldquo;storms were wet&rdquo;). Notes are kept with the day and show up in the monthly summary and exports. ${canNote() ? "Anyone can add them; saving needs a free GitHub account." : "Pick a GACC in the bar at the top to add notes."}</p>`;
+  if (obsDef === "fire") {
+    const wxOk = rows.filter(r => { const ob = obsMap.get(r.psa + "|" + r.valid_date), fl = trigOf(r); return r._out === "False alarm" && fl && ob && (ob.observed || "").includes(fl); }).length;
+    if (wxOk) h += `<p class="note" style="border-left:3px solid var(--warn);padding-left:8px"><b>${wxOk}</b> of these false alarms had the forecast trigger&rsquo;s weather met at stations; they&rsquo;re marked <b>No significant fire</b>. This tab is checking against <b>significant fire</b>, so a trigger whose weather happened counts as a false alarm when no fire reached the PSA&rsquo;s threshold. To check triggers against the weather instead, set <b>Verify against</b> to <b>Observed High Risk weather</b> (or <b>Fire or High Risk weather</b>).</p>`;
+  }
   if (!rows.length) return h + `<p class="note">None in this range.</p></div>`;
   h += `<div class="scroll"><table class="list rvtable"><tr><th>Date</th><th>PSA</th><th>Outcome</th><th>Forecast</th><th>Observed</th><th style="text-align:left">Review note</th></tr>`;
   for (const r of rows.slice(0, 150)) {
     const k = r.psa + "|" + r.valid_date, n = noteOf(k), ob = obsMap.get(k), fire = fireSet.get(k), c = CAT[keyOf(r)];
-    const obsTxt = [ob && ob.observed ? "Trigger " + ob.observed : "", fire ? "Fire: " + fire : ""].filter(Boolean).join("; ") || "–";
+    const fl = trigOf(r), wxHit = !!(fl && ob && (ob.observed || "").includes(fl));
+    const sigF = SIGF.has(k), t = thrOf(r.psa);
+    const obsTxt = [ob && ob.observed ? `${ob.observed} met at stations` : (ob ? "no trigger met at stations" : "weather not checked yet"),
+      fire ? `Fire: ${fire}${sigF ? "" : ` (under the PSA's ${thrTxt(t)} threshold)`}` : (sigF ? `significant fire (${thrTxt(t)})` : "no significant fire")].filter(Boolean).join("; ");
+    const outTxt = r._out === "False alarm" && obsDef === "fire" && wxHit ? `No significant fire` : r._out;
     const cell = RV_EDIT === k
       ? `<span class="rvedit"><input type="text" maxlength="150" value="${esc(n ? n.note : "")}" placeholder="Why it was missed or a false alarm" data-rvin="${k}"> <button type="button" class="btn small primary" data-rvok="${k}">Keep</button>${n ? ` <button type="button" class="btn small" data-rvdel="${k}">Remove</button>` : ""} <button type="button" class="btn small" data-rvx>Cancel</button></span>`
       : `${n ? `<span class="${n.pending ? "rvpend" : ""}">${esc(n.note)}</span> <span class="note">&mdash; ${esc(n.by)}</span> ` : ""}${canNote() ? `<button type="button" class="btn small" data-rv="${k}">${n ? "Edit" : "Add note"}</button>` : ""}`;
-    h += `<tr><td class="m">${r.valid_date}</td><td class="m">${r.psa}</td><td><span class="pill ${r._out === "Miss" ? "pmiss" : "pfa"}">${r._out}</span></td>
+    h += `<tr><td class="m">${r.valid_date}</td><td class="m">${r.psa}</td><td><span class="pill ${r._out === "Miss" ? "pmiss" : "pfa"}" title="${outTxt !== r._out ? "Counted as a false alarm against significant fire, but the trigger weather was observed (it verifies against High Risk weather)" : ""}">${outTxt}</span></td>
       <td><span class="tag ${c.cls}">${c.letter === "!" ? "W/B" : (c.letter || c.label)}</span></td><td>${esc(obsTxt)}</td><td style="text-align:left;min-width:260px">${cell}</td></tr>`;
   }
   h += `</table></div>${rows.length > 150 ? `<p class="note">Showing the latest 150 of ${rows.length}.</p>` : ""}<div class="row" id="rvSaveRow" style="margin-top:10px"></div></div>`;
@@ -3460,6 +3810,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button, section").forEach(e => e.classList.remove("on"));
   b.classList.add("on"); $(b.dataset.tab).classList.add("on");
   if (b.dataset.tab === "stations") loadStations();
+  if (b.dataset.tab === "lightning") renderLightning();
   try { localStorage.setItem("tab", b.dataset.tab); } catch {}
 });
 
@@ -3506,15 +3857,16 @@ async function loadGacc(g) {
   // fire's discovery day from NIFC, so 209-reported days with 100+ acres of growth in one day are added as fire days
   const s209 = Object.fromEntries(await Promise.all(yrs.filter(y => y < thisYear() + 1).map(async y => [y, await getCSV(`data/sit209/fire_days_${y}.csv`)])));
   THR = new Map((await getCSV("data/psa_fire_thresholds.csv")).map(r => [r.psa.toUpperCase(), r]));
+  DRY = new Map((await getCSV("data/psa_dryness_thresholds.csv")).map(r => [r.psa.toUpperCase(), r]));
   const per = await Promise.all(codes.map(async c => {
     const H = HIST?.gaccs?.[c] || {}, hy = k => (H[k] || []).filter(y => yrs.includes(y));
     const hist = k => Promise.all(hy(k).map(y => getCSV(`data/${c}/history/${k}_${y}.csv`))).then(a => a.flat());
-    const [fc, fi, ob, cf, st, rv, cfg, hfc, hfi, hob, hst, hau, lb] = await Promise.all([getCSV(`data/${c}/forecasts.csv`), getCSV(`data/${c}/fires.csv`),
+    const [fc, fi, ob, cf, st, rv, cfg, hfc, hfi, hob, hst, hau, lb, hfl] = await Promise.all([getCSV(`data/${c}/forecasts.csv`), getCSV(`data/${c}/fires.csv`),
       getCSV(`data/${c}/observed.csv`), getCSV(`data/${c}/confirmed.csv`), getCSV(`data/${c}/starts.csv`), getCSV(`data/${c}/review_notes.csv`),
       fetch(`config/gaccs/${c}.json?v=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
       Promise.all(hy("forecasts").map(y => getText(`data/${c}/history/forecasts_${y}.csv`).then(parseHistFC))).then(a => a.flat()),
       hist("fires"), hist("observed"), hist("starts"), H.lightning_auto ? getCSV(`data/${c}/history/lightning_auto.csv`) : [],
-      getCSV(`data/${c}/history/lightning_baseline.csv`)]);
+      getCSV(`data/${c}/history/lightning_baseline.csv`), hist("flashes")]);
     // nightly files hold the most recent days; history files the years before. Keep only the years asked for.
     const ex = new Set(cf.filter(x => /^exclude/i.test(x.notes || "")).map(x => `${x.date}|${(x.psa || "").toUpperCase()}|${(x.trigger || "").toUpperCase()}`));
     const liveFc = fc.filter(r => inY(r.issue_date)), liveIss = new Set(liveFc.map(r => r.issue_date));
@@ -3523,10 +3875,11 @@ async function loadGacc(g) {
       fi: add209(c, cfg, fi.filter(r => inY(r.date)).concat(hfi), s209), ob: ob.filter(r => inY(r.date)).concat(hob),
       cf: cf.filter(r => inY(r.date)).concat(hau.filter(r => inY(r.date) && !ex.has(`${r.date}|${r.psa.toUpperCase()}|${(r.trigger || "").toUpperCase()}`))),
       st: st.filter(r => inY(r.date)).concat(hst), rv: rv.filter(r => inY(r.date)),
-      wx: HIST?.weather?.[c] || null, lb, ex, hasFire: (H.fires || []).length > 0 || st.length > 0 };
+      wx: HIST?.weather?.[c] || null, lb, ex, fl: hfl, hasFire: (H.fires || []).length > 0 || st.length > 0 };
   }));
   FIREG = new Set(per.filter(x => x.hasFire).map(x => x.c));
   FC = per.flatMap(x => x.fc); FIRES = per.flatMap(x => x.fi).filter(f => f.date && f.psa && !/exclude/i.test(f.notes || ""));
+  setFlashes(per.flatMap(x => x.fl || []));
   OBS = per.flatMap(x => x.ob); setStarts(per.flatMap(x => x.st)); setNotes(per.flatMap(x => x.rv)); CONF = per.flatMap(x => x.cf).filter(x => x.date && x.psa && x.trigger && !/^exclude/i.test(x.notes || ""));
   CFGS = Object.fromEntries(per.filter(x => x.cfg).map(x => [x.c, x.cfg]));
   // Lightning days now come from the 3-day lightning-start rule below, not the older one-day automatic rows
@@ -3542,6 +3895,7 @@ async function loadGacc(g) {
 
   // merge hand-confirmed triggers into the observed rows
   const obsIdx = new Map(OBS.map(o => [o.psa + "|" + o.date, o]));
+  OBSROW = obsIdx;                     // the dryness check reads the PSA averages from here
   for (const c of CONF) {
     const k = c.psa.toUpperCase() + "|" + c.date, tr = c.trigger.toUpperCase();
     let o = obsIdx.get(k);
@@ -3594,8 +3948,11 @@ async function loadGacc(g) {
   $("issueSel").onchange = renderIssue; $("psaSel").onchange = renderEvolution; $("evoRange").onchange = renderEvolution; $("evoJumpPsa").onchange = renderConsistency;
   ["wxLead", "wxFrom", "wxTo", "wxPsa"].forEach(id => $(id).oninput = renderWeather);
   ["evtDef", "obsDef", "scLead", "minAcres", "scoreFrom", "scoreTo"].forEach(id => $(id).oninput = renderScore);
+  document.querySelectorAll("#verTabs button").forEach(b => b.onclick = () => { $("obsDef").value = b.dataset.vm; try { localStorage.setItem("verMode", b.dataset.vm); } catch {} renderScore(); });
+  try { const vm = localStorage.getItem("verMode"); if (vm === "fire" || vm === "wx") $("obsDef").value = vm; } catch {}
   renderIssue(); renderEvolution(); renderWeather(); renderScore(); renderMonthly(); bindMonthly(); $("moMonth").onchange = () => { renderMonthly(); bindMonthly(); };
   ST.g = null; if ($("stations").classList.contains("on")) loadStations();
+  LG.init = false; renderLightning();
 }
 
 (async () => {
