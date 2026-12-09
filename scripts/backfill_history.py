@@ -73,7 +73,7 @@ def load_index():
 
 
 def save_index(idx, codes):
-    idx["gaccs"] = {g: {k: years_of(g, k) for k in ("forecasts", "observed", "starts", "fires", "flashes")} |
+    idx["gaccs"] = {g: {k: years_of(g, k) for k in ("forecasts", "observed", "starts", "fires", "flashes", "mrms_flashes")} |
                     {"lightning_auto": os.path.exists(os.path.join(gaccs.gacc_dir(g), "history", "lightning_auto.csv"))}
                     for g in codes if os.path.isdir(os.path.join(gaccs.gacc_dir(g), "history"))}
     idx["years"] = sorted({y for v in idx["gaccs"].values() for y in v["forecasts"]})
@@ -347,6 +347,27 @@ def lightning_baseline(codes):
         if rows:
             os.makedirs(h, exist_ok=True)
             vw.write_csv(os.path.join(h, "lightning_baseline.csv"), rows, BASE_COLS)
+        # the same yardstick for NOAA cloud-to-ground flashes: each PSA's 3-day flash totals on lightning days,
+        # season by season from the seasons before it (2015 on)
+        frows = []
+        for psa, days in sorted(flashes.items()):
+            by_year = defaultdict(list)
+            for ds in days:
+                d0 = date.fromisoformat(ds)
+                t = sum(days.get((d0 + timedelta(days=i)).isoformat(), 0) for i in range(win))
+                if t > 0:
+                    by_year[d0.year].append(t)
+            if not by_year:
+                continue
+            first = min(by_year)
+            for y in range(first, next_year + 1):
+                used = [yy for yy in sorted(by_year) if yy < y] or ([y] if y == first else [])
+                tots = [t for yy in used for t in by_year[yy]]
+                frows.append({"year": y, "psa": psa, "avg_window_total": round(sum(tots) / len(tots), 1) if tots else 0,
+                              "lightning_days": len(tots), "years_used": f"{used[0]}-{used[-1]}" if used else "",
+                              "window_days": win, **{f"p{q}": (percentile(tots, q) if tots else "") for q in PCTS}})
+        if frows:
+            vw.write_csv(os.path.join(h, "flash_baseline.csv"), frows, BASE_COLS)
 
 
 # ------------------------------------------------------------------ 2. weather, a week at a time
@@ -715,16 +736,22 @@ def main():
             baseline_lightning_starts(psas, idx, codes)
         except Exception as e:
             print(f"Fire starts not backfilled this run: {e}")
+    try:                                        # NOAA cloud-to-ground lightning by PSA (up to 20 minutes a run; the first run reads 2015 on)
+        import lightning_flashes
+        lightning_flashes.run(lightning_flashes.FIRST_YEAR, min(deadline, time.time() + 20 * 60), idx)
+        save_index(idx, codes)
+    except Exception as e:
+        print(f"Lightning flashes not updated this run: {e}")
+    try:                                        # MRMS lightning density: the recent weeks NCEI hasn't posted yet, and a check on NCEI (about 12 minutes a run)
+        import lightning_mrms
+        lightning_mrms.run(lightning_mrms.FIRST, min(deadline, time.time() + 12 * 60))
+        save_index(idx, codes)
+    except Exception as e:
+        print(f"MRMS lightning not updated this run: {e}")
     try:
         lightning_baseline(codes)
     except Exception as e:
         print(f"Lightning baseline not updated: {e}")
-    try:                                        # NOAA cloud-to-ground lightning by PSA (up to 15 minutes a run)
-        import lightning_flashes
-        lightning_flashes.run(lightning_flashes.FIRST_YEAR, min(deadline, time.time() + 15 * 60), idx)
-        save_index(idx, codes)
-    except Exception as e:
-        print(f"Lightning flashes not updated this run: {e}")
     if not args.skip_weather:
         backfill_weather(psas, idx, codes, deadline, only)
         try:

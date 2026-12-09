@@ -8,7 +8,9 @@ NCEI publishes, for the lower 48, the number of cloud-to-ground flashes each day
 Each tile is assigned to the PSA its centre falls in, and the day's flashes are added up per PSA.
 Days are UTC days, as NCEI counts them (an evening storm in the West can fall on the next UTC day).
 
-Writes data/<GACC>/history/flashes_<YEAR>.csv (date, psa, flashes; days with no flashes are left out)
+Writes data/<GACC>/history/flashes_<YEAR>.csv (date, psa, flashes; days with no flashes are left out),
+and from TILE_FIRST on every tile inside a PSA: data/<GACC>/history/flash_tiles/<YYYY-MM>.csv (d = day of month,
+lon, lat = tile centre, n = flashes) for the Lightning tab's tile map,
 and records in data/history.json which files were read ("flashes_files": name -> size), so a file is only
 read again when NCEI updates it. Alaska and Hawaii aren't covered by these tiles.
 
@@ -32,7 +34,9 @@ import gaccs  # noqa: E402
 import verify_weather as vw  # noqa: E402
 
 BASE = "https://www.ncei.noaa.gov/pub/data/swdi/database-csv/v2/"
-FIRST_YEAR = 2020        # the same start as the lightning-start history used for the cutoffs
+FIRST_YEAR = 2015        # ten-plus seasons for each PSA's percentiles, all from the upgraded (post-2013) NLDN
+TILE_FIRST = 2023        # tile-by-tile values are kept from here on (the years the forecasts cover), for the tile map
+TILE_COLS = ["d", "lon", "lat", "n"]
 COLS = ["date", "psa", "flashes"]
 
 
@@ -126,6 +130,7 @@ def run(first=FIRST_YEAR, deadline=None, idx=None):
             print(f"Lightning flashes: {f} unavailable ({e}); will try again next run")
             continue
         per = defaultdict(int)                     # (date, psa) -> flashes
+        tiles = defaultdict(list)                  # (gacc, YYYY-MM) -> tile rows
         for d, x, y, n in read_tiles(raw):
             k = (round(x, 2), round(y, 2))
             if k not in tile_psa:
@@ -133,6 +138,12 @@ def run(first=FIRST_YEAR, deadline=None, idx=None):
             p = tile_psa[k]
             if p:
                 per[(d, p)] += n
+                if int(d[:4]) >= TILE_FIRST:
+                    tiles[(gaccs.gacc_of(p), d[:7])].append({"d": int(d[8:10]), "lon": k[0], "lat": k[1], "n": n})
+        for (g, ym), rows in tiles.items():
+            tp = os.path.join(gaccs.gacc_dir(g), "history", "flash_tiles", f"{ym}.csv")
+            os.makedirs(os.path.dirname(tp), exist_ok=True)
+            vw.write_csv(tp, sorted(rows, key=lambda r: (r["d"], r["lat"], r["lon"])), TILE_COLS)
         days = {d for d, _ in per}
         by_gy = defaultdict(list)
         for (d, p), n in per.items():
