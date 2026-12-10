@@ -184,6 +184,12 @@ def backfill_starts(psas, idx, codes, only=None):
     if idx.get("fires_min") != fmin:
         print(f"Fire size thresholds changed ({idx.get('fires_min')} -> {fmin}); fetching past fires again")
         done = set()
+    # a GACC that just got PSA boundaries (Alaska) needs its past fires placed too
+    have = sorted({gaccs.gacc_of(p) for p in psas} & set(codes))
+    prev = idx.get("starts_gaccs") or [g for g in have if g != "AK"]      # before this was kept, Alaska had no boundaries
+    if set(have) - set(prev):
+        print(f"PSA boundaries now cover {', '.join(sorted(set(have) - set(prev)))}; fetching past fires again")
+        done = set()
     for y in range(FIRST_YEAR, int(live_from[:4]) + 1):
         if y in done:
             continue
@@ -253,9 +259,11 @@ def backfill_starts(psas, idx, codes, only=None):
         idx["starts_done"] = sorted(done)
         if all(yy in done for yy in range(FIRST_YEAR, int(live_from[:4]) + 1)):
             idx["fires_min"] = fmin
+            idx["starts_gaccs"] = have
         save_index(idx, codes)
     if all(yy in done for yy in range(FIRST_YEAR, int(live_from[:4]) + 1)):
         idx["fires_min"] = fmin
+        idx["starts_gaccs"] = have
 
 
 # ------------------------------------------------------------------ lightning-start baseline per PSA
@@ -720,7 +728,9 @@ def main():
     ap.add_argument("--skip-starts", action="store_true")
     ap.add_argument("--skip-weather", action="store_true")
     args = ap.parse_args()
-    deadline = time.time() + args.minutes * 60
+    start = time.time()
+    deadline = start + args.minutes * 60
+    share = lambda f: min(deadline, time.time() + f * args.minutes * 60)   # a step's share of this run's minutes
     only = args.gacc.upper() if args.gacc else None
     psas = vw.load_psas()
     codes = history_codes()
@@ -736,15 +746,21 @@ def main():
             baseline_lightning_starts(psas, idx, codes)
         except Exception as e:
             print(f"Fire starts not backfilled this run: {e}")
-    try:                                        # NOAA cloud-to-ground lightning by PSA (up to 20 minutes a run; the first run reads 2015 on)
+    try:                                        # NOAA cloud-to-ground lightning by PSA (up to 40% of the run; the first run reads 2015 on)
         import lightning_flashes
-        lightning_flashes.run(lightning_flashes.FIRST_YEAR, min(deadline, time.time() + 20 * 60), idx)
+        lightning_flashes.run(lightning_flashes.FIRST_YEAR, share(0.4), idx)
         save_index(idx, codes)
     except Exception as e:
         print(f"Lightning flashes not updated this run: {e}")
-    try:                                        # MRMS lightning density: the recent weeks NCEI hasn't posted yet, and a check on NCEI (about 12 minutes a run)
+    try:                                        # Alaska: AICC's lightning detection files (NOAA's tiles and MRMS stop at the lower 48)
+        import lightning_alaska
+        lightning_alaska.run(share(0.15), idx)
+        save_index(idx, codes)
+    except Exception as e:
+        print(f"Alaska lightning not updated this run: {e}")
+    try:                                        # MRMS lightning density: the recent weeks NCEI hasn't posted yet, and a check on NCEI (up to 30% of the run)
         import lightning_mrms
-        lightning_mrms.run(lightning_mrms.FIRST, min(deadline, time.time() + 12 * 60))
+        lightning_mrms.run(lightning_mrms.FIRST, share(0.3), idx)
         save_index(idx, codes)
     except Exception as e:
         print(f"MRMS lightning not updated this run: {e}")

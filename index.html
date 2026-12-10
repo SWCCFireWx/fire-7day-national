@@ -849,7 +849,7 @@
     <p><b>Significant fire thresholds.</b> Each PSA is verified against its documented threshold from the <i>National PSA 7-Day and MS thresholds</i> table, kept in <code>data/psa_fire_thresholds.csv</code>. Most PSAs use a <b>size</b>: a day counts when a fire there reached that many acres (a new fire's size on its discovery day, or that much growth in a day). Some Eastern Area and Alaska PSAs use a <b>number</b>: a day counts when the PSA had at least that many new fire starts. A PSA with no documented threshold uses 100 acres. Thresholds can be changed on the <b>Criteria</b> tab, or by editing the CSV on GitHub; changes apply to every year on the next load. To check against one size for every PSA instead, enter it under <b>Same size for every PSA</b> on the Verification tab.</p>
     <p><b>Dryness levels.</b> The Verification tab&rsquo;s <b>Weather and fuel conditions</b> view checks green, yellow and brown forecasts against each GACC&rsquo;s dryness breakpoints (<code>data/psa_dryness_thresholds.csv</code>, also on the Criteria tab). Each day, every PSA gets the average of its reporting RAWS (NFDRS fuel model Y) for the indices it uses: the day&rsquo;s lowest 10-, 100- or 1000-hour fuel moisture, highest ERC and BI, and lowest RH and temperature. Past the yellow value is Low Risk; past the brown value is Moderate Risk. When a PSA uses two indices, both must reach a level. A GACC without breakpoints isn&rsquo;t checked this way until it provides them. The thresholds were set in 2026; forecasts in earlier seasons were made against different ones.</p>
     <p><b>Lightning holdovers.</b> NIFC dates a fire by when it was found, so a lightning start that smoulders for days and is found later (often when wind wakes it up) would land in a later lightning window. A day&rsquo;s lightning starts are flagged as <b>holdovers</b> when there are 2 or fewer, the PSA had no lightning starts in the 3 days before, and it did have some within the 14 days before. Holdovers are left out of the lightning counts and the high lightning day cutoffs, and show as grey bars on the Lightning chart. The fire itself still counts as a significant fire on the day it grows past the PSA&rsquo;s threshold. Where NOAA&rsquo;s cloud-to-ground lightning counts cover the day (below), holdovers are judged from real lightning instead: a lightning start is a holdover when the PSA had no flashes from 3 days before it was found through the day after, but did have flashes in the 14 days before. Days not covered yet use the estimate, which can also flag an isolated new strike a week after a storm.</p>
-    <p><b>Lightning flashes.</b> Daily cloud-to-ground flash counts per PSA come from NOAA NCEI&rsquo;s public summaries of the National Lightning Detection Network (0.1&deg; tiles, lower 48 only), from 2015 on. NCEI publishes each month about 5 days after it ends, so the most recent weeks aren&rsquo;t covered yet. Counts are by UTC day (6 pm to 6 pm Mountain daylight time), so an evening storm in the West falls on the next date. Each PSA also gets a <b>flash yardstick</b>: its 3-day flash totals on lightning days, from 2015 on, season by season from the seasons before; a 3-day total in its top 15% (85th percentile) is marked with a dashed gold outline, the same rule as the lightning-start high days, so the two can be compared. Tile-by-tile values are kept from 2023 on. For the weeks before NCEI posts a month, the page uses <b>MRMS</b> (NOAA&rsquo;s Multi-Radar Multi-Sensor system), whose 30-minute cloud-to-ground lightning density from the same network is summed over each day; those days are marked preliminary and replaced when NCEI posts. Where both cover a day they&rsquo;re compared as a check (Lightning tab, under the flash chart). They&rsquo;re on the <b>Lightning</b> tab: a daily map shaded by flashes (or by new lightning starts for days not covered yet), with high lightning days outlined and Lightning forecasts marked, plus the running-total chart and the map of starts for any date range.</p>
+    <p><b>Lightning flashes.</b> Daily cloud-to-ground flash counts per PSA come from NOAA NCEI&rsquo;s public summaries of the National Lightning Detection Network (0.1&deg; tiles, lower 48 only), from 2015 on. NCEI publishes each month about 5 days after it ends, so the most recent weeks aren&rsquo;t covered yet. Counts are by UTC day (6 pm to 6 pm Mountain daylight time), so an evening storm in the West falls on the next date. Each PSA also gets a <b>flash yardstick</b>: its 3-day flash totals on lightning days, from 2015 on, season by season from the seasons before; a 3-day total in its top 15% (85th percentile) is marked with a dashed gold outline, the same rule as the lightning-start high days, so the two can be compared. Tile-by-tile values are kept from 2023 on. <b>Alaska</b> isn&rsquo;t covered by NOAA&rsquo;s tiles, so its lightning comes from AICC&rsquo;s Alaska Lightning Detection System files (cloud-to-ground strikes, counted by Alaska day), with the same top-15% rule. For the weeks before NCEI posts a month, the page uses <b>MRMS</b> (NOAA&rsquo;s Multi-Radar Multi-Sensor system), whose 30-minute cloud-to-ground lightning density from the same network is summed over each day; those days are marked preliminary and replaced when NCEI posts. Where both cover a day they&rsquo;re compared as a check (Lightning tab, under the flash chart). They&rsquo;re on the <b>Lightning</b> tab: a daily map shaded by flashes (or by new lightning starts for days not covered yet), with high lightning days outlined and Lightning forecasts marked, plus the running-total chart and the map of starts for any date range.</p>
     <p>Sizes are only as current as the incident reports, so a late report can shift growth to the next day, and growth can only be measured from the first night this ran. Use <b>Fire growth of at least ___ acres</b> on the Verification tab to look at bigger days only. Prescribed fires are left out. You can still add a day by hand (<code>date,psa,fire_name,acres,cause,notes</code>, acres grown that day); hand-typed rows are never changed. To leave one out, type <code>exclude</code> in its notes.</p>
 
     <h3>Verification stats</h3>
@@ -1026,7 +1026,8 @@ const DRY_NAME = { 1: "Little or No Risk (green)", 2: "Low Risk (yellow)", 3: "M
 const THR_YEAR = 2026;      // the significant fire and dryness thresholds in use were set this year
 const thrBanner = from => from && from < THR_YEAR + "-01-01" ? `<div class="banner-old"><b>Thresholds changed in ${THR_YEAR}.</b> The significant fire and dryness thresholds used here are the ${THR_YEAR} values. Forecasts before ${THR_YEAR} were made against different thresholds, so verification of earlier seasons may not reflect how those forecasts were made.</div>` : "";
 const noDryMsg = name => `<div class="banner-info">Dryness thresholds for <b>${esc(name)}</b> haven&rsquo;t been provided yet, so Little or No Risk, Low Risk and Moderate Risk days can&rsquo;t be checked against fuel and weather conditions here. High Risk triggers are still checked against their weather criteria. Once the GACC supplies its breakpoints, these days are checked automatically.</div>`;
-let FIREG = new Set();   // GACCs with fire records (Alaska has none: no PSA boundaries to place fires in)
+let FIREG = new Set();   // GACCs with fire records (a GACC without PSA boundaries has none to place fires in)
+let PSAS_GEO_AK = false;  // Alaska boundaries loaded (from AICC; the national layer has none)
 let FC = [], FIRES = [], OBS = [], CONF = [], CFG = null, CFGS = {}, IDX = { gaccs: [] }, GACC = "", ISSUES = [], PSAS = [];
 // past years (data/<GACC>/history/, listed in data/history.json) load one year at a time, or all at once for one GACC
 let HIST = null, YEAR = "";
@@ -2572,7 +2573,7 @@ function lightningCard(scored, lead, psaSel, isG, selG, onePsa, from, to, fireOb
   });
   svg += `</svg>`;
   LT_TIP = d => { const i = dates.indexOf(d), t = day(d), lf = Lf.get(d) || [], sg = Sg.get(d) || [];
-    return `<b>${fmtDay(d)}</b><br>New lightning starts: <b>${t.l}</b> (of ${t.n} new starts)${t.ho ? `<br>Holdovers (left out of the counts): <b>${t.ho}</b>` : ""}${FLASH_LAST && d <= FLASH_LAST ? `<br>Cloud-to-ground flashes (NOAA, UTC day): <b>${t.fl.toLocaleString("en-US")}</b>` : ""}<br>${win}-day running total: <b>${run[i]}</b>${onePsa ? ` (a high lightning day needs ${needs[i]})` : ""}<br>${win}-day running average: <b>${(run[i] / win).toFixed(1)}</b> a day` +
+    return `<b>${fmtDay(d)}</b><br>New lightning starts: <b>${t.l}</b> (of ${t.n} new starts)${t.ho ? `<br>Holdovers (left out of the counts): <b>${t.ho}</b>` : ""}${curLast() && d <= curLast() ? `<br>Cloud-to-ground flashes (NOAA, UTC day): <b>${t.fl.toLocaleString("en-US")}</b>` : ""}<br>${win}-day running total: <b>${run[i]}</b>${onePsa ? ` (a high lightning day needs ${needs[i]})` : ""}<br>${win}-day running average: <b>${(run[i] / win).toFixed(1)}</b> a day` +
       (lf.length ? `<br>Lightning forecast (${LEADNM(lead)}): ${lf.length > 6 ? lf.length + " PSAs" : lf.join(", ")}` : "") +
       (sg.length ? `<br>High lightning day: ${sg.length > 6 ? sg.length + " PSAs" : sg.join(", ")}` : ""); };
   // how Lightning forecasts lined up
@@ -2607,12 +2608,13 @@ function lightningCard(scored, lead, psaSel, isG, selG, onePsa, from, to, fireOb
 let LF_TIP = () => "";
 const niceStep = top => { const r = top / 5, m = Math.pow(10, Math.floor(Math.log10(Math.max(1, r)))), f = r / m; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * m; };
 function flashCard(scored, lead, psaSel, isG, selG, onePsa, from, to) {
-  if (!FLASH.size || !FLASH_LAST) return "";
-  const psas = PSAS.filter(p => !psaSel || (isG ? gaccOf(p) === selG : p === psaSel));
+  const LAST = curLast(), S = LSRC();
+  if (!FLASH.size || !LAST) return "";
+  const psas = PSAS.filter(p => (!psaSel || (isG ? gaccOf(p) === selG : p === psaSel)) && isAK(p) === (GACC === "AK"));
   const g0 = onePsa ? gaccOf(psaSel) : isG ? selG : (GACC === "ALL" ? "" : GACC), { win, q } = lrule(g0);
-  let first = ""; for (const k of FLASH.keys()) { const d = k.split("|")[1]; if (!first || d < first) first = d; }
-  const d0 = from > first ? from : first, d1 = to < FLASH_LAST ? to : FLASH_LAST;
-  if (d0 > d1) return `<div class="card"><h2>Lightning flashes (NOAA)</h2><div class="empty">NOAA flash counts run ${fmtDay(first)}, ${first.slice(0, 4)} to ${fmtDay(FLASH_LAST)}, ${FLASH_LAST.slice(0, 4)}, outside these dates.</div></div>`;
+  let first = ""; for (const k of FLASH.keys()) { const [p, d] = k.split("|"); if (isAK(p) === (GACC === "AK") && (!first || d < first)) first = d; }
+  const d0 = from > first ? from : first, d1 = to < LAST ? to : LAST;
+  if (d0 > d1) return `<div class="card"><h2>${S.name}</h2><div class="empty">Lightning counts run ${fmtDay(first)}, ${first.slice(0, 4)} to ${fmtDay(LAST)}, ${LAST.slice(0, 4)}, outside these dates.</div></div>`;
   const dates = []; for (let d = d0; d <= d1; d = addDays(d, 1)) dates.push(d);
   const tot = d => psas.reduce((a, p) => a + flashOf(p, d), 0);
   const daily = dates.map(tot);
@@ -2629,9 +2631,9 @@ function flashCard(scored, lead, psaSel, isG, selG, onePsa, from, to) {
   const W = padL + dates.length * bw + padR, H = padT + ph + 30 + rowH * 2 + 26;
   const top = Math.max(10, ...run, ...daily, ...(needs || []).filter(v => v != null)) * 1.1, y = v => padT + ph - v / top * ph, step = niceStep(top);
   const fmtN = v => v >= 10000 ? Math.round(v / 1000) + "k" : v.toLocaleString("en-US");
-  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;height:${H}px;max-width:none" role="img" aria-label="Daily cloud-to-ground flashes and ${win}-day running total">`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;height:${H}px;max-width:none" role="img" aria-label="Daily ${S.unit} and ${win}-day running total">`;
   for (let v = 0; v <= top; v += step) svg += `<line class="${v ? "grid" : "base"}" x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${padL - 6}" y="${y(v) + 4}" text-anchor="end">${fmtN(v)}</text>`;
-  svg += `<text class="ax" x="0" y="12">Cloud-to-ground flashes</text>`;
+  svg += `<text class="ax" x="0" y="12">${S.unit[0].toUpperCase() + S.unit.slice(1)}</text>`;
   dates.forEach((d, i) => {
     const x = padL + i * bw;
     if (i === 0 || d.endsWith("-01")) svg += `<text class="ax" x="${x}" y="${padT + ph + 16}" style="font-size:11px">${new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })}${(i === 0 || d.endsWith("-01-01")) && dates.length > 370 ? " " + d.slice(0, 4) : ""}</text>`;
@@ -2650,7 +2652,7 @@ function flashCard(scored, lead, psaSel, isG, selG, onePsa, from, to) {
   });
   svg += `</svg>`;
   LF_TIP = d => { const i = dates.indexOf(d), lf = Lf.get(d) || [], hi = Hi.get(d) || [];
-    return `<b>${fmtDay(d)}</b> <span class="note">(UTC day)</span><br>Flashes: <b>${daily[i].toLocaleString("en-US")}</b>${isPrelim(d) ? " (MRMS, preliminary)" : MRMS_DAYS.has(d) ? ` <span class="note">MRMS check: ${psas.reduce((a, p) => a + mrmsOf(p, d), 0).toLocaleString("en-US")}</span>` : ""}<br>${win}-day running total: <b>${run[i].toLocaleString("en-US")}</b><br>${win}-day running average: <b>${Math.round(run[i] / win).toLocaleString("en-US")}</b>` +
+    return `<b>${fmtDay(d)}</b> <span class="note">(${S.day})</span><br>${S.Unit}: <b>${daily[i].toLocaleString("en-US")}</b>${isPrelim(d) ? " (MRMS, preliminary)" : MRMS_DAYS.has(d) ? ` <span class="note">MRMS check: ${psas.reduce((a, p) => a + mrmsOf(p, d), 0).toLocaleString("en-US")}</span>` : ""}<br>${win}-day running total: <b>${run[i].toLocaleString("en-US")}</b><br>${win}-day running average: <b>${Math.round(run[i] / win).toLocaleString("en-US")}</b>` +
       (needs && needs[i] != null ? `<br>High flash day needs: ${needs[i].toLocaleString("en-US")}` : "") +
       (lf.length ? `<br>Lightning forecast (${LEADNM(lead)}): ${lf.length > 6 ? lf.length + " PSAs" : lf.join(", ")}` : "") +
       (hi.length ? `<br>High flash day: ${hi.length > 6 ? hi.length + " PSAs" : hi.join(", ")}` : ""); };
@@ -2658,9 +2660,9 @@ function flashCard(scored, lead, psaSel, isG, selG, onePsa, from, to) {
   const hiN = [...Hi.values()].reduce((a, ps) => a + ps.length, 0), lfSet = new Set([...Lf].flatMap(([d, ps]) => ps.map(p => p + "|" + d)));
   const missed = [...Hi].reduce((a, [d, ps]) => a + ps.filter(p => !lfSet.has(p + "|" + d)).length, 0);
   const P = x => isFinite(x) ? Math.round(x * 100) + "%" : "–";
-  return `<div class="card"><h2>Lightning flashes (NOAA)</h2>
-    <p class="note"><b>${onePsa ? psaSel : isG ? esc(gName(selG)) : NATIONAL() ? "All GACCs" : "All PSAs"}.</b> Bars are cloud-to-ground flashes each day${d1 < to ? `, through ${fmtDay(FLASH_LAST)}` : ""}${d1 > NCEI_LAST ? `; lighter bars after ${fmtDay(NCEI_LAST)} are preliminary MRMS estimates until NCEI posts those months` : ""}. ${onePsa ? `The dashed line is this PSA&rsquo;s cutoff for a high flash day: the top ${100 - q}% of its ${win}-day flash totals on lightning days, from the seasons before${usedTxt ? ` (${usedTxt})` : ""}.` : "Pick one PSA to see its high flash day cutoff."} Days are UTC (6 pm to 6 pm Mountain daylight time).</p>
-    <div class="keyrow" style="margin-top:8px"><span><i class="kev" style="background:#f4a259;opacity:.85"></i>Daily flashes</span>${MRMS_DAYS.size && d1 > NCEI_LAST ? `<span><i class="kev" style="background:#f4a259;opacity:.4"></i>Preliminary (MRMS)</span>` : ""}<span><i class="kgline"></i>${win}-day running total</span><span><i class="kdot"></i>${win}-day running average</span>
+  return `<div class="card"><h2>${S.name}</h2>
+    <p class="note"><b>${onePsa ? psaSel : isG ? esc(gName(selG)) : NATIONAL() ? "All GACCs" : "All PSAs"}.</b> Bars are ${S.unit} each day${d1 < to ? `, through ${fmtDay(LAST)}` : ""}${GACC !== "AK" && d1 > NCEI_LAST ? `; lighter bars after ${fmtDay(NCEI_LAST)} are preliminary MRMS estimates until NCEI posts those months` : ""}. ${onePsa ? `The dashed line is this PSA&rsquo;s cutoff for a high flash day: the top ${100 - q}% of its ${win}-day flash totals on lightning days, from the seasons before${usedTxt ? ` (${usedTxt})` : ""}.` : "Pick one PSA to see its high flash day cutoff."} ${GACC === "AK" ? "Days are Alaska days." : "Days are UTC (6 pm to 6 pm Mountain daylight time)."}</p>
+    <div class="keyrow" style="margin-top:8px"><span><i class="kev" style="background:#f4a259;opacity:.85"></i>Daily ${S.Unit.toLowerCase()}</span>${MRMS_DAYS.size && d1 > NCEI_LAST ? `<span><i class="kev" style="background:#f4a259;opacity:.4"></i>Preliminary (MRMS)</span>` : ""}<span><i class="kgline"></i>${win}-day running total</span><span><i class="kdot"></i>${win}-day running average</span>
       ${onePsa ? `<span><i class="kdash"></i>Needed for a high flash day</span>` : ""}
       <span><i class="kev" style="background:var(--red);opacity:1"></i>Lightning forecast</span><span><i class="kev" style="background:#f5b700;opacity:1"></i>High flash day</span></div>
     <div class="scroll" style="margin-top:8px"><div class="chartwrap calwrap" id="lfChart" style="width:max-content">${svg}<div class="tip" id="lfTip"></div></div></div>
@@ -2670,7 +2672,7 @@ function flashCard(scored, lead, psaSel, isG, selG, onePsa, from, to) {
       <tr><td>&hellip; that were high flash days</td><td><b>${hit}</b></td><td><b>${P(hit / n)}</b></td></tr>
       <tr><td>High flash ${onePsa ? "days" : "PSA-days"} with no Lightning forecast</td><td>${missed}</td><td>${P(missed / hiN)} of ${hiN}</td></tr>
     </table></div>` : ""}
-    ${mrmsCheck(psas, d0, d1)}
+    ${GACC === "AK" ? "" : mrmsCheck(psas, d0, d1)}
     <p class="note" style="margin-top:6px">For comparison only: Lightning forecasts are still verified by lightning starts and significant fires.</p></div>`;
 }
 // MRMS vs NCEI on the days both cover: totals, and PSA-days where they disagree by more than double (100+ flashes)
@@ -2738,7 +2740,7 @@ async function renderStatus() {
   if (!$("datastatus").classList.contains("on")) return;
   const H = HIST || {}, W = H.weather || {}, D = H.dryness || {}, F = H.flashes_status || null;
   const codes = IDX.gaccs.map(g => g.code);
-  const MR = await fetch(`data/mrms_status.json?v=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
+  const MR = H.mrms || null;
   if (!DS_209) {           // which SIT-209 daily-growth years are loaded
     const ys = []; for (let y = 2023; y <= +todayMT().slice(0, 4); y++) ys.push(y);
     DS_209 = (await Promise.all(ys.map(async y => [y, (await getCSV(`data/sit209/fire_days_${y}.csv`)).length]))).filter(([, n]) => n > 0).map(([y]) => y);
@@ -2756,10 +2758,10 @@ async function renderStatus() {
     const dryN = [...DRY.keys()].filter(p => gaccOf(p) === g && hasDry(p)).length;
     const noWx = !w.days;
     return `<tr><td style="text-align:left"><b>${g}</b> <span class="note">${esc(gName(g))}</span></td>
-      <td>${noWx ? `<span class="note">Not checked (no PSA boundaries)</span>` : pctBar(w.done || 0, w.days || 0)}</td>
+      <td>${noWx ? `<span class="note">${g === "AK" && !PSAS_GEO_AK ? "Waiting for PSA boundaries" : "Not started"}</span>` : pctBar(w.done || 0, w.days || 0)}</td>
       <td>${noWx ? "" : w.station_redo ? `<span class="dsn">${w.station_redo.toLocaleString("en-US")} days to re-pull</span>` : `<span class="dsn">Done</span>`}</td>
       <td>${noWx ? "" : d.days ? pctBar(d.done || 0, d.days || 0) : `<span class="note">Not started</span>`}</td>
-      <td>${(gh.flashes || []).length ? `<span class="dsn">${gh.flashes[0]}&ndash;${gh.flashes[gh.flashes.length - 1]}</span>` : `<span class="note">${g === "AK" ? "Not covered" : "Not yet"}</span>`}</td>
+      <td>${(gh.flashes || []).length ? `<span class="dsn">${gh.flashes[0]}&ndash;${gh.flashes[gh.flashes.length - 1]}</span>` : `<span class="note">Not yet</span>`}</td>
       <td><span class="dsn">${(gh.starts || []).length ? `${gh.starts[0]}&ndash;${gh.starts[gh.starts.length - 1]}` : "&ndash;"}</span></td>
       <td>${dryN ? `<span class="dsn">${dryN} of ${psaN} PSAs</span>` : `<span class="note">Not provided</span>`}</td>
       <td>${thrN ? `<span class="dsn">${thrN} of ${psaN} PSAs</span>` : `<span class="note">Not provided</span>`}</td></tr>`;
@@ -2782,7 +2784,7 @@ async function renderStatus() {
     </div></div>
     <div class="card"><h2>By GACC</h2>
     <div class="scroll"><table class="num dstbl"><tr><th style="text-align:left">GACC</th><th>Station weather</th><th>Station values re-pull</th><th>Dryness values (FEMS)</th><th>Lightning flashes</th><th>Fire starts</th><th>Dryness thresholds</th><th>Sig. fire thresholds</th></tr>${rows}</table></div>
-    <p class="note">Percentages count the past days that had a forecast in effect (days a GACC didn&rsquo;t issue, like most weekends, are covered by the latest forecast). Alaska has no PSA boundaries in the current product, so its weather and lightning can&rsquo;t be checked.</p></div>`;
+    <p class="note">Percentages count the past days that had a forecast in effect (days a GACC didn&rsquo;t issue, like most weekends, are covered by the latest forecast). Alaska&rsquo;s PSA boundaries come from AICC (they aren&rsquo;t in the national layer); NOAA&rsquo;s lightning tiles and MRMS stop at the lower 48, so Alaska&rsquo;s lightning comes from AICC&rsquo;s detection files instead.</p></div>`;
 }
 
 // ------------------------------------------------------------------ Lightning tab: a daily map, then the chart and range map
@@ -2814,8 +2816,9 @@ function initLgTab() {
 }
 function lgDayMap() {
   const M = mapProject(); if (!M) return `<div class="empty">No PSA boundaries to draw for this area.</div>`;
-  const d = LG.day, by = FLASH_LAST && d <= FLASH_LAST ? "flashes" : "starts", latest = lgLatestL();
-  const flashOK = FLASH_LAST && d <= FLASH_LAST;
+  const LAST = curLast(), S = LSRC();
+  const d = LG.day, by = LAST && d <= LAST ? "flashes" : "starts", latest = lgLatestL();
+  const flashOK = LAST && d <= LAST;
   const TL = mapTiles(M), nat = M.shapes.length > 40, rows = [];
   let svg = `<svg viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="Lightning on ${d} by PSA"><g aria-hidden="true">${TL.base}</g>`;
   LGMAP_TIP = {};
@@ -2830,7 +2833,7 @@ function lgDayMap() {
     const need = t3 ? lightningNeed(p, d, 1) : null;
     const ft = flashTop(p, d);
     const both = flashOK && !isPrelim(d) && MRMS_DAYS.has(d);
-    LGMAP_TIP[p] = `<b>${p}</b> &middot; ${fmtDay(d)}<br>` + (flashOK ? `Cloud-to-ground flashes: <b>${fl.toLocaleString("en-US")}</b>${isPrelim(d) ? " (MRMS, preliminary)" : ""}<br>` : "") +
+    LGMAP_TIP[p] = `<b>${p}</b> &middot; ${fmtDay(d)}<br>` + (flashOK ? `${S.Unit}: <b>${fl.toLocaleString("en-US")}</b>${isPrelim(d) ? " (MRMS, preliminary)" : ""}<br>` : "") +
       (both ? `MRMS check: ${mrmsOf(p, d).toLocaleString("en-US")}${Math.max(fl, mrmsOf(p, d)) >= 100 && (Math.min(fl, mrmsOf(p, d)) * 2 < Math.max(fl, mrmsOf(p, d))) ? ` <b style="color:var(--warn)">(differs)</b>` : ""}<br>` : "") +
       (ft ? `${lt.win}-day flashes from this day: <b>${ft.t.toLocaleString("en-US")}</b> (top 15% needs ${ft.need.toLocaleString("en-US")}${ft.years ? ", " + ft.years : ""})${ft.top ? ` &mdash; <b style="color:var(--warn)">top 15%</b>` : ""}<br>` : "") +
       `New lightning starts: <b>${l}</b>${ho ? ` (${ho} holdover${ho === 1 ? "" : "s"}, left out of counts)` : ""}<br>${lt.win}-day total from this day: <b>${t3}</b>${need ? ` (high day needs ${need})` : ""}` +
@@ -2862,23 +2865,23 @@ function lgDayMap() {
       <button type="button" class="btn small" data-lgj="${prevL || ""}"${prevL ? "" : " disabled"}>&larr; Previous lightning day</button>
       <button type="button" class="btn small" data-lgj="${nextL || ""}"${nextL ? "" : " disabled"}>Next lightning day &rarr;</button>
     </div>
-    <p class="summary" style="margin:8px 0">${flashOK ? `<b>${totF.toLocaleString("en-US")}</b> cloud-to-ground flashes &middot; ` : ""}<b>${totS}</b> new lightning start${totS === 1 ? "" : "s"}${totH ? ` (${totH} holdover${totH === 1 ? "" : "s"})` : ""} &middot; <b>${highN}</b> PSA${highN === 1 ? "" : "s"} on a high lightning day</p>
+    <p class="summary" style="margin:8px 0">${flashOK ? `<b>${totF.toLocaleString("en-US")}</b> ${S.unit} &middot; ` : ""}<b>${totS}</b> new lightning start${totS === 1 ? "" : "s"}${totH ? ` (${totH} holdover${totH === 1 ? "" : "s"})` : ""} &middot; <b>${highN}</b> PSA${highN === 1 ? "" : "s"} on a high lightning day</p>
     ${flashOK && isPrelim(d) ? `<p class="note"><b>Preliminary:</b> NCEI hasn&rsquo;t posted this month yet, so flashes are MRMS estimates from its 30-minute lightning density. They&rsquo;re replaced when NCEI posts.</p>` : ""}
-    ${flashOK ? "" : `<p class="note">NOAA flash counts don&rsquo;t reach this day yet${FLASH_LAST ? ` (through ${fmtDay(FLASH_LAST)}, ${FLASH_LAST.slice(0, 4)})` : ""}, so the PSA map is shaded by new lightning starts.</p>`}
+    ${flashOK ? "" : GACC === "AK" && !LAST ? `<p class="note">Alaska lightning (AICC&rsquo;s detection files) hasn&rsquo;t been loaded yet; the <b>Backfill past years</b> action reads it. Until then the PSA map is shaded by new lightning starts.</p>` : !LAST ? `<p class="note">NOAA lightning counts haven&rsquo;t been loaded yet. The <b>Backfill past years</b> action reads them (2015 on, a share of each run); the Data status tab shows how far it has got. Until then the PSA map is shaded by new lightning starts.</p>` : `<p class="note">Lightning counts don&rsquo;t reach this day yet (through ${fmtDay(LAST)}, ${LAST.slice(0, 4)}), so the PSA map is shaded by new lightning starts.</p>`}
     <div class="lgmaps">
       <div>
-        <h3 class="lgmh">${flashOK ? "Flashes" : "New lightning starts"} by PSA <span class="note">(number = new lightning starts)</span></h3>
+        <h3 class="lgmh">${flashOK ? S.Unit : "New lightning starts"} by PSA <span class="note">(number = new lightning starts)</span></h3>
         <div class="mapwrap" id="lgMap">${svg}<div class="tip" id="lgMapTip"></div></div>
         <div class="legend">${legend}<span><i class="sw" style="background:transparent;border:2.5px solid var(--red)"></i>High lightning day (starts, top 15%)</span><span><i class="sw" style="background:transparent;border:2px dashed #f5b700"></i>High flash day (top 15%)</span><span><i class="sw" style="background:var(--red);color:#fff;font-size:9px;text-align:center">L</i>Lightning forecast</span></div>
       </div>
       <div>
-        <h3 class="lgmh">Where it struck <span class="note">(flashes per 6-mile square)</span></h3>
+        <h3 class="lgmh">Where it struck <span class="note">(${S.Unit.toLowerCase()} per 6-mile square)</span></h3>
         <div class="mapwrap" id="lgTiles">${lgTileMap(M, d, nat)}</div>
-        <div class="legend">${TILE_BINS.map((v, k) => `<span><i class="sw" style="background:${TILE_COL[k]}"></i>${k === TILE_BINS.length - 1 ? v + "+" : v + "–" + (TILE_BINS[k + 1] - 1)}</span>`).join("")}</div>
+        <div class="legend"${flashOK && +d.slice(0, 4) >= 2023 ? "" : ' style="display:none"'}>${TILE_BINS.map((v, k) => `<span><i class="sw" style="background:${TILE_COL[k]}"></i>${k === TILE_BINS.length - 1 ? v + "+" : v + "–" + (TILE_BINS[k + 1] - 1)}</span>`).join("")}</div>
       </div>
     </div>
     <div class="mapattr">Map tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors</div>
-    <p class="note">Hover a PSA for details, or click it to see its charts below.${flashOK ? " " + UTC_NOTE : ""}</p>
+    <p class="note">Hover a PSA for details, or click it to see its charts below.${flashOK ? " " + S.note : ""}</p>
     <details class="lgmore"><summary>PSA details for this day (${rows.length})</summary><div class="scroll" style="margin-top:8px">${rows.length ? `<table class="num"><tr><th style="text-align:left">PSA</th>${flashOK ? "<th>Flashes</th><th>3-day flashes</th><th>High flash day</th>" : ""}<th>Starts</th><th>${lrule(GACC === "ALL" ? "" : GACC).win}-day starts</th><th>High lightning day</th><th>L forecast</th></tr>
       ${rows.map(r => `<tr data-lgp="${r.p}" style="cursor:pointer"><td style="text-align:left"><b>${r.p}</b></td>${flashOK ? `<td>${r.fl.toLocaleString("en-US")}</td><td>${r.ft ? `${r.ft.t.toLocaleString("en-US")}<span class="note"> / ${r.ft.need.toLocaleString("en-US")}</span>` : "&ndash;"}</td><td>${r.ft && r.ft.top ? "&#10003;" : ""}</td>` : ""}<td>${r.l}${r.ho ? `<span class="note"> (${r.ho} h)</span>` : ""}</td><td>${r.t3}${r.need ? `<span class="note"> / ${r.need}</span>` : ""}</td><td>${r.high ? "&#10003;" : ""}</td><td>${r.Lfc ? "L" : ""}</td></tr>`).join("")}</table>`
       : `<div class="empty">No lightning recorded on this day.</div>`}</div></details></div>`;
@@ -2886,7 +2889,9 @@ function lgDayMap() {
 // the tile map: every NOAA 0.1-degree tile with lightning that day, over the PSA outlines
 function lgTileMap(M, d, nat) {
   const gs = GACC === "ALL" ? IDX.gaccs.map(g => g.code) : [GACC], ym = d.slice(0, 7), src = isPrelim(d) ? "mrms_tiles" : "flash_tiles";
-  if (!FLASH_LAST || d > FLASH_LAST) return `<div class="empty" style="padding:40px 10px">NOAA&rsquo;s tile counts don&rsquo;t cover this day yet${FLASH_LAST ? ` (through ${fmtDay(FLASH_LAST)}, ${FLASH_LAST.slice(0, 4)})` : ""}.</div>`;
+  const LAST = curLast();
+  if (!LAST) return `<div class="empty" style="padding:40px 10px">Waiting for the backfill to load ${GACC === "AK" ? "Alaska" : "NOAA"} lightning.</div>`;
+  if (d > LAST) return `<div class="empty" style="padding:40px 10px">The tile counts don&rsquo;t cover this day yet (through ${fmtDay(LAST)}, ${LAST.slice(0, 4)}).</div>`;
   if (+d.slice(0, 4) < 2023) return `<div class="empty" style="padding:40px 10px">Tile-by-tile lightning is kept from 2023 on.</div>`;
   if (gs.some(g => !FTILES.has(src + "|" + g + "|" + ym))) {
     loadFTiles(gs, ym, src).then(() => { if (LG.day === d && $("lgTiles")) $("lgTiles").innerHTML = lgTileMap(M, d, nat); });
@@ -2900,7 +2905,7 @@ function lgTileMap(M, d, nat) {
     const lon = +r.lon, lat = +r.lat, v = +r.n; let k = -1; TILE_BINS.forEach((b, i) => { if (v >= b) k = i; });
     if (k < 0) continue;
     const [x0, y0] = M.P([lon - 0.05, lat + 0.05]), [x1, y1] = M.P([lon + 0.05, lat - 0.05]);
-    svg += `<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1 - x0).toFixed(2)}" height="${(y1 - y0).toFixed(2)}" fill="${TILE_COL[k]}" opacity=".9"><title>${v} flash${v === 1 ? "" : "es"}</title></rect>`;
+    svg += `<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1 - x0).toFixed(2)}" height="${(y1 - y0).toFixed(2)}" fill="${TILE_COL[k]}" opacity=".9"><title>${v.toLocaleString("en-US")} ${GACC === "AK" ? "strike" + (v === 1 ? "" : "s") : "flash" + (v === 1 ? "" : "es")}</title></rect>`;
     n++;
   }
   for (const sh of M.shapes) svg += `<path d="${sh.d}" fill="none" stroke="var(--ink)" stroke-opacity=".45" stroke-width="${nat ? .5 : .9}" pointer-events="none"/>`;
@@ -2958,10 +2963,15 @@ const HO = { gap: 3, back: 14, max: 2 };
 // MRMS (lightning_mrms.py): the same NLDN lightning from NOAA's MRMS 30-minute flash density, summed over each UTC
 // day. It fills the weeks after NCEI's last posted month (marked preliminary) and is compared with NCEI where both
 // exist, as a check on both. FLASH holds NCEI through NCEI_LAST and MRMS after it; FLASH_LAST is the last day of either.
-let FLASH = new Map(), FLASH_LAST = "", NCEI_LAST = "", MRMS = new Map(), MRMS_DAYS = new Set();
+// Alaska comes from AICC's lightning detection files instead (lightning_alaska.py), counted by Alaska day; AK_LAST is its last day.
+let FLASH = new Map(), FLASH_LAST = "", NCEI_LAST = "", AK_LAST = "", MRMS = new Map(), MRMS_DAYS = new Set();
+const isAK = p => /^AK/.test(p || "");
+const flLast = g => g === "AK" ? AK_LAST : FLASH_LAST;           // last day with lightning counts for a GACC
+const curLast = () => flLast(GACC);
 function setFlashes(rows, mrows = []) {
   FLASH = new Map(rows.filter(r => r.date && r.psa).map(r => [r.psa.toUpperCase() + "|" + r.date, +r.flashes || 0]));
-  NCEI_LAST = rows.reduce((m, r) => r.date > m ? r.date : m, "");
+  NCEI_LAST = rows.filter(r => !isAK(r.psa)).reduce((m, r) => r.date > m ? r.date : m, "");
+  AK_LAST = rows.filter(r => isAK(r.psa)).reduce((m, r) => r.date > m ? r.date : m, "");
   MRMS = new Map(); MRMS_DAYS = new Set();
   for (const r of mrows) {
     if (!r.date || +r.halfhours < 24) continue;                 // under half the day read: left out
@@ -2972,7 +2982,11 @@ function setFlashes(rows, mrows = []) {
   const mLast = [...MRMS_DAYS].reduce((m, d) => d > m ? d : m, "");
   FLASH_LAST = mLast > NCEI_LAST ? mLast : NCEI_LAST;
 }
-const isPrelim = d => !!NCEI_LAST && d > NCEI_LAST || !NCEI_LAST && MRMS_DAYS.has(d);
+const isPrelim = d => GACC !== "AK" && (!!NCEI_LAST && d > NCEI_LAST || !NCEI_LAST && MRMS_DAYS.has(d));
+// how the page names the lightning source: NOAA in the lower 48, AICC in Alaska
+const LSRC = () => GACC === "AK"
+  ? { name: "Lightning strikes (AICC)", unit: "cloud-to-ground strikes", Unit: "Strikes", day: "Alaska day", note: "Alaska lightning comes from AICC&rsquo;s Alaska Lightning Detection System, counted by Alaska day (midnight to midnight Alaska time)." }
+  : { name: "Lightning flashes (NOAA)", unit: "cloud-to-ground flashes", Unit: "Flashes", day: "UTC day", note: UTC_NOTE };
 const mrmsOf = (p, d) => MRMS.get(p + "|" + d) || 0;
 const flashOf = (p, d) => FLASH.get(p + "|" + d) || 0;
 // Lightning activity in the top 15% for a PSA: its 3-day total of NOAA flashes (the day and the next 2) reaches the PSA's
@@ -2982,7 +2996,7 @@ let FBASE = new Map();
 function fbaseFor(p, year) { const m = FBASE.get(p); if (!m) return null; let best = null; for (const [y, r] of m) if (y <= year && (!best || y > +best.year)) best = r; return best || m.get(Math.min(...m.keys())) || null; }
 function flashTop(p, d) {        // {t, need, top} or null when the flashes or the cutoff aren't available
   const { win, q } = lrule(gaccOf(p));
-  if (!FLASH_LAST || addDays(d, win - 1) > FLASH_LAST) return null;
+  const fl = flLast(gaccOf(p)); if (!fl || addDays(d, win - 1) > fl) return null;
   const b = fbaseFor(p, +d.slice(0, 4)); if (!b || b["p" + q] === "" || b["p" + q] == null) return null;
   let t = 0; for (let i = 0; i < win; i++) t += flashOf(p, addDays(d, i));
   const need = Math.max(1, +b["p" + q]);
@@ -3002,7 +3016,7 @@ function setStarts(rows) {
   for (const [k, v] of startsMap) {
     if (!v.l) continue;
     const [p, d] = k.split("|");
-    if (FLASH_LAST && addDays(d, 1) <= FLASH_LAST) {         // lightning flashes cover this day: use them
+    if (flLast(gaccOf(p)) && addDays(d, 1) <= flLast(gaccOf(p))) {         // lightning flashes cover this day: use them
       let near = 0, before = 0;
       for (let i = -1; i <= HO.gap; i++) near += flashOf(p, addDays(d, -i));
       for (let i = HO.gap + 1; i <= HO.back; i++) before += flashOf(p, addDays(d, -i));
@@ -4128,6 +4142,10 @@ async function loadGacc(g) {
   CONF.push(...lightningDays().filter(r => !EXCL.has(`${r.date}|${r.psa}|L`)));
   CFG = g === "ALL" ? null : (CFGS[g] || null);
   PSAGEO = await fetch((g === "ALL" ? "data/psa_polygons.geojson" : `data/${g}/psa_polygons.geojson`) + "?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (PSAGEO && g === "ALL") {          // Alaska would shrink the national map to a sliver: it has its own page
+    PSAS_GEO_AK = PSAGEO.features.some(f => /^AK/.test(f.properties?.psa || ""));
+    PSAGEO = { ...PSAGEO, features: PSAGEO.features.filter(f => !/^AK/.test(f.properties?.psa || "")) };
+  } else if (PSAGEO && g === "AK") PSAS_GEO_AK = PSAGEO.features.length > 0;
   MAPPROJ = null; SC_PSA = "";
   byIssue.clear(); byPsaValidLead.clear(); fireSet.clear(); obsMap.clear();
 

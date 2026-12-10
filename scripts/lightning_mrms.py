@@ -18,7 +18,7 @@ Writes
     data/<GACC>/history/mrms_flashes_<YEAR>.csv     date, psa, flashes, halfhours (how many of the 48 grids were read)
     data/<GACC>/history/mrms_tiles/<YYYY-MM>.csv     d, lon, lat, n  (0.1-degree tiles, like NCEI's)
     data/mrms_status.json                            which days are done, which are incomplete, last run
-Run by the backfill workflow every hour (about 10 minutes a run); on its own:  python scripts/lightning_mrms.py
+Run by the backfill workflow every hour (up to 30% of each run); on its own:  python scripts/lightning_mrms.py
 """
 import argparse
 import gzip
@@ -44,7 +44,7 @@ AWS_PREFIX = f"CONUS/{PRODUCT}_00.00/"
 LIVE = f"https://mrms.ncep.noaa.gov/2D/{PRODUCT}/"
 FIRST = "2025-05-01"       # one full season before today, so there's plenty of overlap with NCEI to compare
 WINDOW_MIN = 30
-STATUS = os.path.join(gaccs.DATA, "mrms_status.json")
+IDX_PATH = os.path.join(gaccs.DATA, "history.json")       # progress is kept in history.json under "mrms" (the backfill saves it)
 COLS = ["date", "psa", "flashes", "halfhours"]
 TILE_COLS = ["d", "lon", "lat", "n"]
 KM_PER_DEG = 111.195
@@ -140,15 +140,21 @@ def read_grid(pg, raw):
     return list(zip(lat.tolist(), lon.tolist(), n.tolist()))
 
 
-def load_status():
-    try:
-        return json.load(open(STATUS))
-    except (OSError, ValueError):
-        return {}
+def run(first=FIRST, deadline=None, idx=None):
+    own = idx is None
+    if own:
+        idx = json.load(open(IDX_PATH)) if os.path.exists(IDX_PATH) else {}
+    st = idx.setdefault("mrms", {})
+    if not st.get("done"):                  # an older version kept it in its own file
+        try:
+            st.update(json.load(open(os.path.join(gaccs.DATA, "mrms_status.json"))))
+        except (OSError, ValueError):
+            pass
 
-
-def run(first=FIRST, deadline=None):
-    st = load_status()
+    def save():
+        if own:
+            with open(IDX_PATH, "w") as fh:
+                json.dump(idx, fh, indent=1, sort_keys=True)
     done = set(st.get("done", []))
     part = st.get("partial", {})                 # day -> half hours read, for days the archive was missing grids
     today = datetime.now(timezone.utc).date()
@@ -203,9 +209,19 @@ def run(first=FIRST, deadline=None):
             continue
         tiles = defaultdict(float)
         read = 0
-        for url in picks:
+        from concurrent.futures import ThreadPoolExecutor
+        def fetch(url):                          # downloads run 8 at a time; reading the grids stays one at a time
             try:
-                for la, lo, n in read_grid(pg, get(url)):
+                return get(url)
+            except Exception as e:
+                return e
+        with ThreadPoolExecutor(8) as ex:
+            raws = list(ex.map(fetch, picks))
+        for raw in raws:
+            try:
+                if isinstance(raw, Exception):
+                    raise raw
+                for la, lo, n in read_grid(pg, raw):
                     tiles[(math.floor(lo * 10) / 10 + 0.05, math.floor(la * 10) / 10 + 0.05)] += n
                 read += 1
             except Exception as e:
@@ -243,11 +259,11 @@ def run(first=FIRST, deadline=None):
             part.pop(ds, None)
         n_done += 1
         st.update(done=sorted(done), partial=part, first=first, checked_utc=time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()))
-        json.dump(st, open(STATUS, "w"), indent=0)
+        save()
         print(f"MRMS lightning: {ds}: {sum(per.values()):,.0f} flashes in {len(per)} PSAs ({read} of 48 half hours)")
     left = sum(1 for d in days if d.isoformat() not in done)
     st.update(done=sorted(done), partial=part, first=first, left=left, checked_utc=time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()))
-    json.dump(st, open(STATUS, "w"), indent=0)
+    save()
     print(f"MRMS lightning: {n_done} days read this run, {left} to go")
 
 

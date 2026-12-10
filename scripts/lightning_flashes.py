@@ -77,12 +77,18 @@ def read_tiles(raw):
     """Yields (YYYY-MM-DD, lon, lat, flashes) from one gzipped tile file, whatever its exact header."""
     text = gzip.GzipFile(fileobj=io.BytesIO(raw)).read().decode("utf-8", "replace")
     lines = [ln for ln in text.splitlines() if ln.strip()]
-    head = [h.strip().lstrip("#").lower() for h in lines[0].split(",")]
+    # NCEI starts each file with "#" description lines; the header is the first line naming lon and lat
+    # (it may itself start with "#"), and the data follows it
+    hi = next((i for i, ln in enumerate(lines[:50]) if "lon" in ln.lower() and "lat" in ln.lower() and "," in ln), None)
+    if hi is None:                              # no header at all: NCEI's documented order is day, lon, lat, count
+        hi, head = -1, ["zday", "centerlon", "centerlat", "total_count"]
+    else:
+        head = [h.strip().lstrip("#").strip().lower() for h in lines[hi].split(",")]
     pick = lambda *names: next((i for i, h in enumerate(head) if any(n in h for n in names)), None)
-    i_d, i_x, i_y, i_n = pick("zday", "day", "date"), pick("lon"), pick("lat"), pick("total", "count", "flash")
+    i_d, i_x, i_y, i_n = pick("zday", "day", "date"), pick("lon"), pick("lat"), pick("total", "count", "flash", "strike")
     if None in (i_d, i_x, i_y, i_n):
-        raise RuntimeError(f"unexpected columns: {lines[0][:200]}")
-    for ln in lines[1:]:
+        raise RuntimeError(f"unexpected columns: {lines[hi][:200] if hi >= 0 else lines[0][:200]}")
+    for ln in lines[hi + 1:]:
         if ln.startswith("#"):
             continue
         p = ln.split(",")
@@ -126,12 +132,16 @@ def run(first=FIRST_YEAR, deadline=None, idx=None):
             break
         try:
             raw = get(BASE + f)
+            got = list(read_tiles(raw))
         except Exception as e:
-            print(f"Lightning flashes: {f} unavailable ({e}); will try again next run")
+            print(f"Lightning flashes: {f} not read ({e}); will try again next run")
+            continue
+        if not got:
+            print(f"Lightning flashes: {f}: no rows read; will try again next run")
             continue
         per = defaultdict(int)                     # (date, psa) -> flashes
         tiles = defaultdict(list)                  # (gacc, YYYY-MM) -> tile rows
-        for d, x, y, n in read_tiles(raw):
+        for d, x, y, n in got:
             k = (round(x, 2), round(y, 2))
             if k not in tile_psa:
                 tile_psa[k] = locate(y, x)

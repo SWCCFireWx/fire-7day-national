@@ -52,6 +52,9 @@ IEM = "https://mesonet.agron.iastate.edu"
 KT_TO_MPH = 1.15078
 MOCK_DIR = os.environ.get("MOCK_DIR")
 PSA_SERVICE = "https://fsapps.nwcg.gov/psp/arcgis/rest/services/npsg/outlooks_forecast/MapServer/0/query"
+# Alaska isn't in the national PSA layer; AICC publishes its own (same NAT_CODE field: AK01W, AK03N, ...)
+AK_PSA_SERVICES = ["https://fire.ak.blm.gov/arcgis/rest/services/MapAndFeatureServices/AICC_CoreData/MapServer/2/query",
+                   "https://fire.ak.blm.gov/arcgis/rest/services/MapAndFeatureServices/AK_PredictiveServicesAreas_FDRAs/FeatureServer/0/query"]
 FEMS_GQL = "https://fems.fs2c.usda.gov/api/climatology/graphql"
 REFRESH_DAYS = 30
 
@@ -166,6 +169,8 @@ def make_locator(psas):
     boxes = {k: bbox(g) for k, g in psas.items()}
 
     def locate(lat, lon):
+        if lon > 0 and lat > 50:             # western Aleutians, east of the date line
+            lon -= 360
         for code, g in psas.items():
             x0, y0, x1, y1 = boxes[code]
             if not (x0 <= lon <= x1 and y0 <= lat <= y1):
@@ -204,19 +209,44 @@ def thin(ring, step=0.004):
     return out
 
 
+def _psa_features(url):
+    params = {"where": "1=1", "outFields": "nat_code", "returnGeometry": "true", "maxAllowableOffset": "0.005",
+              "outSR": "4326", "f": "geojson"}
+    merged = defaultdict(list)
+    for f in json.loads(http(url + "?" + urllib.parse.urlencode(params))).get("features", []):
+        props = {k.lower(): v for k, v in (f.get("properties") or {}).items()}
+        code, g = "".join(ch for ch in str(props.get("nat_code") or "").upper() if ch.isalnum()), f.get("geometry")
+        if code and g:
+            # the western Aleutians cross the date line: keep every longitude west of Greenwich
+            merged[code].extend([[thin([[x - 360 if x > 0 else x, y] for x, y in r]) for r in poly] for poly in polys_of(g)])
+    return merged
+
+
+def _has_ak(path):
+    try:
+        return any(f["properties"]["psa"].startswith("AK") for f in json.load(open(path))["features"])
+    except (OSError, ValueError, KeyError):
+        return False
+
+
 def load_psas():
-    if stale(PSA_GEO):
-        params = {"where": "1=1", "outFields": "nat_code", "returnGeometry": "true", "maxAllowableOffset": "0.005",
-                  "outSR": "4326", "f": "geojson"}
-        gj = json.loads(http(PSA_SERVICE + "?" + urllib.parse.urlencode(params)))
-        merged = defaultdict(list)
-        for f in gj.get("features", []):
-            props = {k.lower(): v for k, v in (f.get("properties") or {}).items()}
-            code, g = str(props.get("nat_code") or "").upper(), f.get("geometry")
-            if code and g:
-                merged[code].extend([[thin(r) for r in poly] for poly in polys_of(g)])
+    if stale(PSA_GEO) or not _has_ak(PSA_GEO):
+        merged = _psa_features(PSA_SERVICE)
         if not merged:
             raise RuntimeError("no PSA polygons returned")
+        if not any(k.startswith("AK") for k in merged):
+            for url in AK_PSA_SERVICES:
+                try:
+                    ak = {k: v for k, v in _psa_features(url).items() if k.startswith("AK")}
+                except Exception as e:
+                    print(f"Alaska PSA boundaries: {url.split('/services/')[1]} didn't answer ({e})")
+                    continue
+                if ak:
+                    merged.update(ak)
+                    print(f"Alaska PSA boundaries from AICC: {', '.join(sorted(ak))}")
+                    break
+            else:
+                print("Alaska PSA boundaries: not available this run; Alaska stays without a map, weather or fires")
         feats = [{"type": "Feature", "properties": {"psa": k, "gacc": gaccs.gacc_of(k)},
                   "geometry": {"type": "MultiPolygon", "coordinates": v}} for k, v in sorted(merged.items())]
         with open(PSA_GEO, "w") as fh:
