@@ -618,6 +618,78 @@ def dryness_pass(stations, codes, deadline, only=None, idx=None):
         print(f"{g}: dryness values added for {len(todo)} days")
 
 
+CLIMO_FIRST, CLIMO_LAST = 2015, 2022        # station_days already holds 2023 on
+CLIMO_COLS = ["date", "station_id", "max_temp_f", "min_rh"]
+
+
+def climo_pass(psas, idx, codes, deadline):
+    """Daily highs (and min RH) for every RAWS and ASOS/AWOS station, 2015-2022, mid-March to mid-October, so each
+    station's top-10% high for the time of year (heat_check.py) rests on about ten seasons instead of three.
+    data/<GACC>/history/climo_days/<YEAR>.csv; progress in history.json under "climo" (weeks done per GACC)."""
+    stations = [{**s, "type": "RAWS"} for s in vw.load_raws(psas)]
+    try:
+        stations += vw.load_asos(psas)
+    except Exception as e:
+        print(f"Temperature history: ASOS/AWOS list unavailable ({e})")
+    prog = idx.setdefault("climo", {})
+    weeks_all = []
+    for y in range(CLIMO_FIRST, CLIMO_LAST + 1):
+        d = date(y, 3, 15)
+        d -= timedelta(days=d.weekday())
+        while d <= date(y, 10, 15):
+            weeks_all.append(d.isoformat())
+            d += timedelta(days=7)
+    gs = [g for g in codes if any(gaccs.gacc_of(p) == g for p in psas)]
+    todo = [(w, g) for w in reversed(weeks_all) for g in gs if w not in set((prog.get(g) or {}).get("done", []))]
+    if not todo:
+        return
+    print(f"Temperature history: {len(todo)} GACC-weeks to fetch (2015-2022, mid-March to mid-October)")
+    got = fails = 0
+    for w, g in todo:
+        if time.time() > deadline:
+            break
+        cfg = gaccs.load_config(g)
+        tz = ZoneInfo(cfg.get("timezone", "America/Denver"))
+        g_st = [s for s in stations if s.get("gacc") == g]
+        ids = [s["station_id"] for s in g_st if s.get("type") != "ASOS"]
+        asos_ids = [s["station_id"] for s in g_st if s.get("type") == "ASOS"] if cfg.get("use_asos", True) else []
+        d0 = date.fromisoformat(w)
+        d1 = d0 + timedelta(days=6)
+        try:
+            raws = raws_week(d0, d1, tz, ids) if ids else {}
+            try:
+                asos = asos_week(d0, d1, tz, asos_ids) if asos_ids else {}
+            except Exception:
+                asos = {}
+        except Exception as e:
+            fails += 1
+            print(f"Temperature history: {g} week of {w} not read ({str(e)[:160]})")
+            if fails >= 6:
+                break
+            continue
+        fails = 0
+        rows = []
+        for src in (raws, asos):
+            for ds, per in src.items():
+                for sid, hrs in per.items():
+                    ts = [h[1] for h in hrs if h[1] is not None]
+                    rh = [h[2] for h in hrs if h[2] is not None]
+                    if len(ts) >= 6:
+                        rows.append({"date": ds, "station_id": sid, "max_temp_f": round(max(ts)), "min_rh": round(min(rh)) if rh else ""})
+        path = os.path.join(hdir(g), "climo_days", f"{d0.year}.csv")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        days = {r["date"] for r in rows} | {(d0 + timedelta(days=i)).isoformat() for i in range(7)}
+        old = [r for r in vw.read_csv(path) if r["date"] not in days] if os.path.exists(path) else []
+        vw.write_csv(path, sorted(old + rows, key=lambda r: (r["date"], r["station_id"])), CLIMO_COLS)
+        pg = prog.setdefault(g, {"done": []})
+        pg["done"] = sorted(set(pg["done"]) | {w})
+        pg["weeks"] = len(weeks_all)
+        got += 1
+    left = sum(1 for w, g in todo if w not in set((prog.get(g) or {}).get("done", [])))
+    prog["_left"] = left
+    print(f"Temperature history: {got} GACC-weeks read this run, {left} to go")
+
+
 def backfill_weather(psas, idx, codes, deadline, only=None):
     stations = [{**s, "type": "RAWS"} for s in vw.load_raws(psas)]
     try:
@@ -730,6 +802,7 @@ def remaining(idx):
         "NOAA lightning files": len((idx.get("flashes_status") or {}).get("waiting") or []),
         "MRMS days": (idx.get("mrms") or {}).get("left", 0) or 0,
         "AKFF PSA-years": (idx.get("akff") or {}).get("left", 0) or 0,
+        "temperature-history weeks": (idx.get("climo") or {}).get("_left", 0) or 0,
     }
     return {k: v for k, v in left.items() if v}
 
@@ -807,6 +880,10 @@ def main():
             dryness_pass([{**s, "type": "RAWS"} for s in vw.load_raws(psas)], codes, deadline, only, idx)
         except Exception as e:
             print(f"Dryness values not added this run: {e}")
+    try:                                        # longer temperature history for the Burn Environment percentiles
+        climo_pass(psas, idx, codes, time.time() + 0.2 * args.minutes * 60)      # after the weather step: up to 20% more of the run
+    except Exception as e:
+        print(f"Temperature history not updated this run: {e}")
     try:                                        # Burn Environment heat: far above normal, or 3 days running (local files; quick)
         import heat_check
         heat_check.run(codes, None, idx)

@@ -37,7 +37,11 @@ NORMALS = {"us": "https://www.ncei.noaa.gov/pub/data/cirs/climgrid/normals/us_tm
            "ak": "https://www.ncei.noaa.gov/pub/data/cirs/climgrid/normals/ak_tmax_1991-2020_normal.dat"}
 EXTREME_F, STREAK_F, STREAK_DAYS = 15, 7, 3
 NORM_COLS = ["station_id", "lat", "lon"] + [f"m{m:02d}" for m in range(1, 13)]
-HEAT_COLS = ["date", "psa", "extreme", "streak", "stations", "max_anom"]
+HEAT_COLS = ["date", "psa", "extreme", "streak", "stations", "max_anom", "p90"]
+P90_COLS = ["station_id", "md", "p90", "n"]
+P90_Q, P90_WIN, P90_MIN = 0.95, 15, 30        # 95th percentile (top 5%), +-15 days around the date, at least 30 highs
+# (the "p90" names in the files are historical: the value is the P90_Q percentile)
+SEASON = (4, 9)                                # the top-10% test runs April through September
 FORMAT = 1
 
 
@@ -141,9 +145,10 @@ def b_rule(code):
 
 
 def station_days(code):
-    """{station: {date: (max_temp, min_rh)}} from both station_days folders."""
+    """{station: {date: (max_temp, min_rh)}} from both station_days folders and the 2015-2022 temperature history."""
     out = defaultdict(dict)
-    for base in (os.path.join(gaccs.gacc_dir(code), "history", "station_days"), os.path.join(gaccs.gacc_dir(code), "station_days")):
+    for base in (os.path.join(gaccs.gacc_dir(code), "history", "climo_days"), os.path.join(gaccs.gacc_dir(code), "history", "station_days"),
+                 os.path.join(gaccs.gacc_dir(code), "station_days")):
         if not os.path.isdir(base):
             continue
         for f in sorted(os.listdir(base)):
@@ -160,17 +165,50 @@ def station_days(code):
     return out
 
 
+def station_p90(days):
+    """{'MM-DD': (p90, n)} for April through September from a station's {date: (max, rh)}: the 95th percentile of its
+    highs within 15 days of that date, over every year on hand."""
+    by = defaultdict(list)
+    for ds, (t, h) in days.items():
+        m = int(ds[5:7])
+        if 3 <= m <= 10:
+            by[(date(2024, m, min(int(ds[8:10]), calendar.monthrange(2024, m)[1])) - date(2024, 1, 1)).days].append(t)
+    out, d = {}, date(2024, SEASON[0], 1)
+    while d.month <= SEASON[1]:
+        j = (d - date(2024, 1, 1)).days
+        vals = sorted(v for k in range(j - P90_WIN, j + P90_WIN + 1) for v in by.get(k, ()))
+        if len(vals) >= P90_MIN:
+            out[d.strftime("%m-%d")] = (vals[min(len(vals) - 1, int(P90_Q * len(vals)))], len(vals))
+        d += timedelta(days=1)
+    return out
+
+
 def run_gacc(code):
     rule = b_rule(code)
     if not rule:
         return 0
     rh_max, need = rule
-    norms = station_normals(code)
-    if not norms:
-        return 0
+    try:
+        norms = station_normals(code)
+    except Exception as e:                      # the normals are for the far-above-normal test only; the top-10% test goes on
+        print(f"Heat check: {code}: normals unavailable this run ({str(e)[:120]})")
+        norms = {}
     psa_of = {s["station_id"]: (s.get("psa") or "").upper() for s in vw.read_csv(os.path.join(gaccs.gacc_dir(code), "stations.csv"))}
     sd = station_days(code)
-    per = defaultdict(lambda: {"extreme": 0, "streak": 0, "stations": 0, "max_anom": None})
+    per = defaultdict(lambda: {"extreme": 0, "streak": 0, "stations": 0, "max_anom": None, "p90": 0})
+    p90rows = []
+    for sid, days in sd.items():
+        if not psa_of.get(sid):
+            continue
+        q = station_p90(days)
+        p90rows += [{"station_id": sid, "md": md, "p90": round(v), "n": n} for md, (v, n) in sorted(q.items())]
+        for ds, (t, h) in days.items():
+            if ds < "2023" or not (SEASON[0] <= int(ds[5:7]) <= SEASON[1]) or h is None or h > rh_max:
+                continue
+            v = q.get(ds[5:])
+            if v and t >= v[0]:
+                per[(ds, psa_of[sid])]["p90"] += 1
+    vw.write_csv(os.path.join(gaccs.gacc_dir(code), "history", "station_p90.csv"), p90rows, P90_COLS)
     for sid, days in sd.items():
         p, nm = psa_of.get(sid), norms.get(sid)
         if not p or not nm:
@@ -191,8 +229,10 @@ def run_gacc(code):
             rec["stations"] += ext or stk
     by_year = defaultdict(list)
     for (ds, p), r in per.items():
+        if ds < "2023":
+            continue
         by_year[ds[:4]].append({"date": ds, "psa": p, "extreme": r["extreme"], "streak": r["streak"], "stations": r["stations"],
-                                "max_anom": "" if r["max_anom"] is None else round(r["max_anom"], 1)})
+                                "max_anom": "" if r["max_anom"] is None else round(r["max_anom"], 1), "p90": r["p90"]})
     hd = os.path.join(gaccs.gacc_dir(code), "history")
     for y, rows in by_year.items():
         vw.write_csv(os.path.join(hd, f"heat_{y}.csv"), sorted(rows, key=lambda r: (r["date"], r["psa"])), HEAT_COLS)

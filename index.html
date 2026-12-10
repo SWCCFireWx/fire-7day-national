@@ -1475,7 +1475,7 @@ function renderScore() {
 
   const NOTE_WX = `<p class="note">${esc(scopeName)}, ${lead ? `Day ${lead} forecasts` : "the latest forecast for each day (Day 1, or Day 2 or 3 of the last issuance on days a GACC didn&rsquo;t issue, such as weekends)"}. Each bar is how often the <b>observed conditions matched the forecast</b>.
       <b>Low and Moderate Risk</b> (yellow and brown) are dryness levels: the day matches when the PSA&rsquo;s observed dryness, from the GACC&rsquo;s fuel and weather breakpoints (Criteria tab), is the same color. A PSA&rsquo;s value is the average of its reporting RAWS (Alaska: AKFF&rsquo;s PSA median); when it uses two indices, both must reach a level. Little or No Risk (green) isn&rsquo;t shown here.
-      <b>High Risk</b> matches when its own trigger&rsquo;s conditions were met (a Wind forecast needs Wind): enough stations in the PSA meeting the trigger&rsquo;s criteria; Lightning when storms covered at least ${Math.round(LWX_COVER * 100)}% of the PSA with a station min RH under the GACC&rsquo;s Lightning RH limit; Burn Environment also on heat far outside normal (2+ stations 15&deg;F or more above the 1991&ndash;2020 normal for the date, or 3 days running at 7&deg;F or more, with RH 15% or less); hand-checked triggers on days confirmed on the Confirm triggers tab.
+      <b>High Risk</b> matches when its own trigger&rsquo;s conditions were met (a Wind forecast needs Wind): enough stations in the PSA meeting the trigger&rsquo;s criteria; Lightning when storms covered at least ${Math.round(LWX_COVER * 100)}% of the PSA with a station min RH under the GACC&rsquo;s Lightning RH limit; Burn Environment when 2+ stations had a high at or above their own 95th percentile for that time of year (April&ndash;September), or 15&deg;F or more above the 1991&ndash;2020 normal, or 3 days running at 7&deg;F or more, each with RH 15% or less; hand-checked triggers on days confirmed on the Confirm triggers tab.
       Every bar should be close to 100%. PSAs without dryness breakpoints, and days whose weather hasn&rsquo;t been checked yet, aren&rsquo;t counted.</p>`;
   h += `<div class="card"><h2>${WXM ? "How often the observed conditions matched the forecast" : "Probability of a significant fire"}${WXM ? "" : " for each forecast level"}</h2>
     ${WXM ? NOTE_WX : `<p class="note">${esc(scopeName)}, ${lead ? `Day ${lead} forecasts` : "the latest forecast for each day (Day 1, or Day 2 or 3 of the last issuance on days a GACC didn&rsquo;t issue, such as weekends)"}. Each bar is the <b>probability</b> that ${obsDef === "wx" ? "the trigger weather" : "a significant fire"} happened in a PSA on a day forecast at that level
@@ -3738,6 +3738,11 @@ async function stationDay(g, d) {
   for (const r of rec) byId.set(String(r.station_id), { ...r, met: r.triggers_hit || "" });      // the recent file is the most complete
   return [...byId.values()];
 }
+const SP90 = new Map();
+async function stationP90(g) {
+  if (!SP90.has(g)) SP90.set(g, new Map((await getCSV(`data/${g}/history/station_p90.csv`)).map(r => [String(r.station_id) + "|" + r.md, { v: +r.p90, n: +r.n }])));
+  return SP90.get(g);
+}
 async function stationNormals(g) {
   if (!SNORM.has(g)) SNORM.set(g, new Map((await getCSV(`data/${g}/history/station_normals.csv`)).map(r => [String(r.station_id), [...Array(12)].map((_, i) => +r["m" + String(i + 1).padStart(2, "0")])])));
   return SNORM.get(g);
@@ -3757,6 +3762,7 @@ async function trigStations(p, d, L) {
   catch (e) { return `<span class="note">Station values for this day couldn&rsquo;t be loaded.</span>`; }
   if (!rows.length) return `<span class="note">No station values saved for ${p} on this day.</span>`;
   const norms = L === "B" ? await stationNormals(g).catch(() => new Map()) : new Map();
+  const p90s = L === "B" ? await stationP90(g).catch(() => new Map()) : new Map();
   const n = v => v === "" || v == null || !isFinite(+v) ? null : +v, f0 = v => v == null ? "&ndash;" : Math.round(v);
   const w = t.wind || {}, rhMax = t.rh_max != null ? +t.rh_max : null, lim = L === "L" ? lRhLimit(g) : null;
   const out = rows.map(r => {
@@ -3769,9 +3775,18 @@ async function trigStations(p, d, L) {
       if (!sOK && !gOK) why.push(`wind ${f0(ws)} mph${w.sustained_mph != null ? ` (needs ${w.sustained_mph})` : ""} and gusts ${f0(gu)}${w.gust_mph != null ? ` (needs ${w.gust_mph})` : ""}`);
       if (rhMax != null && (rh == null || rh > rhMax)) why.push(`RH ${f0(rh)}% (needs ${rhMax}% or less)`);
       if (!met && !why.length) why.push(`the wind and low RH didn&rsquo;t happen in the same hours${w.gust_hours ? `, or gusts lasted under ${w.gust_hours} hours` : ""}`);
+    } else if (L === "B" && p90s.size) {
+      const q = p90s.get(String(r.station_id) + "|" + d.slice(5)), inSeason = +d.slice(5, 7) >= 4 && +d.slice(5, 7) <= 9;
+      if (!inSeason) why.push("outside April&ndash;September");
+      else if (!q) why.push("not enough history for a 95th percentile");
+      else if (tx == null || tx < q.v) why.push(`max ${f0(tx)}&deg;F (95th percentile for the date is ${q.v}&deg;F, from ${q.n} highs)`);
+      if (rhMax != null && (rh == null || rh > rhMax)) why.push(`RH ${f0(rh)}% (needs ${rhMax}% or less)`);
+      const nm = norms.get(String(r.station_id));
+      if (nm && tx != null) { const dep = tx - normalFor(nm, d); extra = `${dep >= 0 ? "+" : "&minus;"}${Math.abs(Math.round(dep))}&deg;F`; }
+      if (q) extra = `${q.v}&deg;${extra ? ` <span class="note">(${extra} vs. normal)</span>` : ""}`;
     } else if (L === "B") {
       const need = typ != null && t.temp_above_typical != null ? typ + +t.temp_above_typical : null;
-      if (need != null && (tx == null || tx < need)) why.push(`max ${f0(tx)}&deg;F (needs ${f0(need)}: typical peak ${f0(typ)} + ${t.temp_above_typical})`);
+      if (need != null && (tx == null || tx < need)) { const f1 = v => Number.isInteger(+v) ? String(v) : (+v).toFixed(1); why.push(`max ${f0(tx)}&deg;F (needs ${f1(need)}: typical peak ${f1(typ)} + ${t.temp_above_typical})`); }
       if (rhMax != null && (rh == null || rh > rhMax)) why.push(`RH ${f0(rh)}% (needs ${rhMax}% or less)`);
       if (!met && !why.length) why.push("the heat and low RH didn&rsquo;t happen in the same hours");
       const nm = norms.get(String(r.station_id));
@@ -3782,14 +3797,15 @@ async function trigStations(p, d, L) {
       if (rhMax != null && (rh == null || rh > rhMax)) why.push(`RH ${f0(rh)}% (needs ${rhMax}% or less)`);
       if (t.erc_min != null && (n(r.erc) == null || n(r.erc) < t.erc_min)) why.push(`ERC ${f0(n(r.erc))} (needs ${t.erc_min})`);
     }
-    const ok = L === "L" ? !why.length : met;
+    const ok = L === "L" || (L === "B" && p90s.size) ? !why.length : met;
     return { name, type, hours: r.hours, ws, gu, rh, tx, typ, extra, ok, why, qc: r.qc || "", erc: n(r.erc) };
   }).sort((a, b) => b.ok - a.ok || (a.why.length - b.why.length) || String(a.name).localeCompare(String(b.name)));
   const okN = out.filter(x => x.ok).length;
-  const note = L === "L" ? `Lightning itself is judged for the whole PSA (see above); this lists each station&rsquo;s RH against the ${lim != null ? lim + "%" : "RH"} limit.`
+  const note = L === "B" && p90s.size ? `${okN} of ${out.length} station${out.length === 1 ? "" : "s"} had a high at or above their own 95th percentile for this time of year (the top 5% of their highs within 15 days of the date, every year on hand since 2015) with RH 15% or less. April&ndash;September only.`
+    : L === "L" ? `Lightning itself is judged for the whole PSA (see above); this lists each station&rsquo;s RH against the ${lim != null ? lim + "%" : "RH"} limit.`
     : `${okN} of ${out.length} station${out.length === 1 ? "" : "s"} met it. The check uses each station&rsquo;s hourly values in the afternoon, so a station can pass on its daily highs and lows but still miss when the wind (or heat) and low RH didn&rsquo;t line up in the same hours.`;
   return `<p class="note" style="margin:4px 0 6px">${note}</p><div class="scroll"><table class="list num sttbl">
-    <tr><th style="text-align:left">Station</th><th>Hours</th><th>Wind</th><th>Gust</th><th>Min RH</th><th>Max temp</th>${L === "B" ? "<th>vs. normal</th>" : ""}<th style="text-align:left">Result</th></tr>
+    <tr><th style="text-align:left">Station</th><th>Hours</th><th>Wind</th><th>Gust</th><th>Min RH</th><th>Max temp</th>${L === "B" ? `<th>${p90s.size ? "95th percentile" : "vs. normal"}</th>` : ""}<th style="text-align:left">Result</th></tr>
     ${out.map(x => `<tr><td style="text-align:left">${esc(x.name)} <span class="note">${esc(x.type)}</span>${x.qc ? ` <span class="note" title="${esc(x.qc)}">(QC)</span>` : ""}</td><td>${x.hours || "&ndash;"}</td><td>${f0(x.ws)}</td><td>${f0(x.gu)}</td><td>${x.rh == null ? "&ndash;" : f0(x.rh) + "%"}</td><td>${x.tx == null ? "&ndash;" : f0(x.tx) + "&deg;"}</td>${L === "B" ? `<td>${x.extra || "&ndash;"}</td>` : ""}
       <td style="text-align:left;white-space:normal">${x.ok ? `<b style="color:var(--good)">met</b>` : `<span style="color:var(--warn)">not met</span>: ${x.why.join("; ")}`}</td></tr>`).join("")}</table></div>`;
 }
@@ -3813,7 +3829,8 @@ function obsDetail(p, d, r, lead) {
     if (t.method === "auto") {
       const n = hits[L] ?? 0;
       what = `${n} of ${rep_} reporting station${rep_ === 1 ? "" : "s"} met it (needs ${need})`;
-      if (L === "B" && o.heat) what += `<br><span class="note">Heat vs. 1991&ndash;2020 normal for the date: hottest departure ${o.heat.anom == null ? "&ndash;" : (o.heat.anom >= 0 ? "+" : "") + o.heat.anom.toFixed(0) + "&deg;F"}; ${o.heat.extreme} station${o.heat.extreme === 1 ? "" : "s"} 15&deg;F+ above, ${o.heat.streak} with 3 days at 7&deg;F+ (with RH 15% or less)${o.heat_b ? " &mdash; <b>met on heat</b>" : ""}</span>`;
+      if (L === "B" && o.heat && o.heat.p90 != null) what = `${o.heat.p90} of ${rep_} reporting station${rep_ === 1 ? "" : "s"} had a high at or above their 95th percentile for the date, with RH 15% or less (needs ${need})${o.b_written ? `; the old test (5&deg;F over typical peak) was met` : ""}`;
+      if (L === "B" && o.heat && o.heat.anom != null) what += `<br><span class="note">Heat vs. 1991&ndash;2020 normal for the date: hottest departure ${o.heat.anom == null ? "&ndash;" : (o.heat.anom >= 0 ? "+" : "") + o.heat.anom.toFixed(0) + "&deg;F"}; ${o.heat.extreme} station${o.heat.extreme === 1 ? "" : "s"} 15&deg;F+ above, ${o.heat.streak} with 3 days at 7&deg;F+ (with RH 15% or less)</span>`;
     } else if (L === "L") {
       const lw = lightningWx(p + "|" + d), cv = coverOf(p, d), lim = lRhLimit(g), fl = flashOf(p, d);
       met = met || lw === true;
@@ -4476,14 +4493,21 @@ async function loadGacc(g) {
     if (!(o.observed || "").includes(tr)) o.observed = (o.observed || "") + tr;
     o.conf_note = (o.conf_note ? o.conf_note + "; " : "") + `${tr}${c.notes ? ": " + c.notes : ""}`;
   }
-  // Burn Environment also verifies on heat far outside normal (heat_check.py): 15F+ above the 1991-2020 normal for
-  // the date, or 3 days running at 7F+, with RH 15% or less, at the PSA's usual number of stations
+  // Burn Environment (heat_check.py), at the PSA's usual number of stations, each with RH 15% or less: a high in the
+  // station's 95th percentile for that time of year (April-September; this replaces "5 degrees over the typical peak"), or
+  // 15F+ above the 1991-2020 normal for the date, or 3 days running at 7F+
   for (const h of per.flatMap(x => x.ht || [])) {
     if (!h.psa || !h.date) continue;
     const k = h.psa.toUpperCase() + "|" + h.date, o = obsIdx.get(k); if (!o) continue;
-    o.heat = { extreme: +h.extreme || 0, streak: +h.streak || 0, n: +h.stations || 0, anom: h.max_anom === "" ? null : +h.max_anom };
-    const need = +o.stations_needed || 2;
-    if (o.heat.n >= need && !(o.observed || "").includes("B")) { o.observed = (o.observed || "") + "B"; o.heat_b = true; }
+    o.heat = { extreme: +h.extreme || 0, streak: +h.streak || 0, n: +h.stations || 0, anom: h.max_anom === "" ? null : +h.max_anom, p90: h.p90 === "" || h.p90 == null ? null : +h.p90 };
+    const need = +o.stations_needed || 2, was = (o.observed || "").includes("B");
+    const now = (o.heat.p90 ?? 0) >= need || o.heat.n >= need;
+    if (o.heat.p90 != null) {             // the top-10% test replaces "5 degrees over the typical peak"
+      o.b_written = was;
+      if (now && !was) o.observed = (o.observed || "") + "B";
+      if (!now && was) o.observed = o.observed.replace("B", "");
+      o.heat_b = now;
+    } else if (now && !was) { o.observed = (o.observed || "") + "B"; o.heat_b = true; }
   }
   for (const f of FIRES) {
     const k = f.psa.toUpperCase() + "|" + f.date, label = `${f.fire_name || "Fire"}${f.acres ? ` (${f.total_acres ? "+" : ""}${Number(f.acres).toLocaleString()} ac${f.total_acres ? ", " + Number(f.total_acres).toLocaleString() + " total" : ""})` : ""}`;
