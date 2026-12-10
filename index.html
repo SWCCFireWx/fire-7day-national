@@ -294,6 +294,9 @@
   .dsbar i { display: block; height: 100%; }
   .dsn { font-size: 13.5px; }
   .dstbl td { vertical-align: middle; text-align: left; }
+  tr.offband td { background: color-mix(in srgb, var(--accent) 10%, transparent); border-left: 4px solid var(--accent); padding: 10px 14px; text-align: left; font-family: inherit; }
+  tr.offband.gap td { background: color-mix(in srgb, var(--warn) 10%, transparent); border-left-color: var(--warn); }
+  tr.offrow td { opacity: .55; padding-top: 2px; padding-bottom: 2px; }
   .lgmaps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; margin-top: 6px; }
   .lgmaps .mapwrap { max-width: none; }
   .lgmh { margin: 4px 0 6px; font-size: 14px; }
@@ -1106,11 +1109,44 @@ function renderEvolution() {
   computeJumps();
   const psa = $("psaSel").value, span = +$("evoRange").value;
   if (!psa) { $("evoGrid").innerHTML = `<tr><td class="empty">No data yet.</td></tr>`; return; }
-  const valids = [...new Set(FC.filter(r => r.psa === psa).map(r => r.valid_date))].sort().reverse();
+  const have = [...new Set(FC.filter(r => r.psa === psa).map(r => r.valid_date))].sort();
   const cutoff = addDays(ISSUES[ISSUES.length - 1], -span);
+  // every date from the first to the last forecast day, so the table doesn't jump over days with no forecast
+  // (Alaska's off season, a GACC that stopped issuing for a while); those rows are marked instead of skipped
+  const haveSet = new Set(have), valids = [];
+  if (have.length) for (let d = have[have.length - 1]; d >= have[0]; d = addDays(d, -1)) valids.push(d);
+  const gapLen = new Map();            // length of the run of days with no forecast, for each such day
+  for (let i = 0; i < valids.length;) {
+    if (haveSet.has(valids[i])) { i++; continue; }
+    let j = i; while (j < valids.length && !haveSet.has(valids[j])) j++;
+    const winter = valids.slice(i, j).some(d => [11, 12, 1, 2, 3].includes(+d.slice(5, 7)));   // the gap spans the winter
+    for (let k = i; k < j; k++) gapLen.set(valids[k], winter ? "off" : j - i);
+    i = j;
+  }
   let h = `<tr><th class="l">Target date</th>${[7, 6, 5, 4, 3, 2, 1].map(l => `<th>Day ${l}</th>`).join("")}<th class="l">Observed</th><th class="l">Fire</th></tr>`;
-  for (const v of valids.filter(v => v >= cutoff)) {
+  const shown = valids.filter(v => v >= cutoff), multiYear = shown.length && shown[0].slice(0, 4) !== shown[shown.length - 1].slice(0, 4);
+  let yr = "";
+  for (const v of shown) {
     const ob = obsMap.get(psa + "|" + v), fire = fireSet.get(psa + "|" + v);
+    if (multiYear && v.slice(0, 4) !== yr) { yr = v.slice(0, 4); h += `<tr><td class="l" colspan="10" style="padding-top:14px"><b>${yr}</b></td></tr>`; }
+    if (!haveSet.has(v) && (gapLen.get(v) === "off" || gapLen.get(v) >= 14)) {
+      // one banner for the whole stretch instead of a blank row per day (rows run newest first)
+      if (haveSet.has(addDays(v, 1)) || v === shown[0]) {
+        let d0 = v; while (!haveSet.has(addDays(d0, -1)) && addDays(d0, -1) >= cutoff && addDays(d0, -1) >= have[0]) d0 = addDays(d0, -1);
+        let n = 0, fires = 0, trig = 0;
+        for (let d = d0; d <= v; d = addDays(d, 1)) { n++; if (fireSet.get(psa + "|" + d)) fires++; if ((obsMap.get(psa + "|" + d) || {}).observed) trig++; }
+        const off = gapLen.get(v) === "off", yr = d => `${fmtDay(d)}, ${d.slice(0, 4)}`;
+        h += `<tr class="offband ${off ? "" : "gap"}"><td colspan="10"><b>${off ? "Off season" : "No forecasts in the archive"}</b> &middot; ${yr(d0)} to ${yr(v)} (${n} days)` +
+          `${off ? " &middot; no 7-Day issued" : ""}${fires || trig ? ` &middot; <span class="note">${[fires && `${fires} fire day${fires === 1 ? "" : "s"}`, trig && `${trig} day${trig === 1 ? "" : "s"} with a trigger observed`].filter(Boolean).join(", ")} in this stretch</span>` : ""}</td></tr>`;
+      }
+      continue;
+    }
+    if (!haveSet.has(v)) {
+      const g = gapLen.get(v);
+      h += `<tr class="offrow"><td class="l">${fmtDay(v)}</td><td colspan="7" class="note" style="text-align:center">${g === "off" ? "Off season: no 7-Day issued" : g >= 14 ? "No 7-Day in the archive for these weeks" : "No forecast issued or archived"}</td>` +
+        `<td class="l">${ob ? esc(ob.observed || "–") : ""}</td><td class="l" style="font-family:inherit">${fire ? esc(fire) : ""}</td></tr>`;
+      continue;
+    }
     h += `<tr><td class="l">${fmtDay(v)}</td>` +
       [7, 6, 5, 4, 3, 2, 1].map(l => { const r = byPsaValidLead.get(`${psa}|${v}|${l}`), c = cell(r, psa, v, "not issued yet or not archived");
         return r && JUMPS.issueSet && JUMPS.issueSet.has(`${psa}|${v}|${r.issue_date}`) ? c.replace('<td class="c', '<td class="c jump').replace('title="', 'title="Jumped two levels from the forecast issued the day before. ') : c; }).join("") +
@@ -3458,7 +3494,9 @@ function renderMap() {
   const view = $("mpView").value, M = mapProject(), box = $("mpBox");
   document.querySelectorAll("[data-mp]").forEach(el => el.style.display = el.dataset.mp.split(" ").includes(view) ? "" : "none");
   if (!M || !M.shapes.length) {
-    box.innerHTML = `<div class="empty">The PSA map appears after the nightly weather check has run once (it saves the PSA boundaries to <code>data/psa_polygons.geojson</code>).</div>`; return;
+    box.innerHTML = GACC === "AK"
+      ? `<div class="empty">Alaska&rsquo;s PSA boundaries aren&rsquo;t in the national layer; the nightly run gets them from AICC and saves them to <code>data/AK/psa_polygons.geojson</code>. The map appears after the next nightly run (or run <b>Archive 7-Day Fire Potential</b> by hand).</div>`
+      : `<div class="empty">The PSA map appears after the nightly weather check has run once (it saves the PSA boundaries to <code>data/psa_polygons.geojson</code>).</div>`; return;
   }
   const lead = +$("mpLead").value, byIssued = $("mpBy").value === "issued", picked = $("mpDate").value;
   const date = picked && byIssued ? addDays(picked, lead - 1) : picked;          // the day being forecast

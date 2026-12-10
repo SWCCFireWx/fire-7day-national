@@ -721,6 +721,31 @@ def backfill_weather(psas, idx, codes, deadline, only=None):
         save_index(idx, codes)
 
 
+def remaining(idx):
+    """Work still to do, by kind (for the log, and so the workflow knows whether to start another run)."""
+    w, dr = idx.get("weather") or {}, idx.get("dryness") or {}
+    left = {
+        "weather days": sum(max(0, v.get("days", 0) - v.get("done", 0)) for v in w.values()) + sum(v.get("station_redo", 0) or 0 for v in w.values()),
+        "dryness days": sum(max(0, v.get("days", 0) - v.get("done", 0)) for v in dr.values()),
+        "NOAA lightning files": len((idx.get("flashes_status") or {}).get("waiting") or []),
+        "MRMS days": (idx.get("mrms") or {}).get("left", 0) or 0,
+        "AKFF PSA-years": (idx.get("akff") or {}).get("left", 0) or 0,
+    }
+    return {k: v for k, v in left.items() if v}
+
+
+def tell_workflow(before, after):
+    """more=true when work is left AND this run got somewhere (so a source that's down can't loop runs forever)."""
+    progressed = sum(after.values()) < sum(before.values()) or set(after) != set(before)
+    more = bool(after) and progressed
+    print("Still to do: " + (", ".join(f"{v:,} {k}" for k, v in after.items()) if after else "nothing") +
+          ("" if more or not after else " (no progress this run, so no follow-up run is started)"))
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a") as fh:
+            fh.write(f"more={'true' if more else 'false'}\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=float, default=45, help="stop starting new weeks after this many minutes")
@@ -732,12 +757,14 @@ def main():
     deadline = start + args.minutes * 60
     share = lambda f: min(deadline, time.time() + f * args.minutes * 60)   # a step's share of this run's minutes
     only = args.gacc.upper() if args.gacc else None
+    vw.SAVE_GEO = False
     psas = vw.load_psas()
     codes = history_codes()
     if not codes:
         print("No past forecasts found (data/<GACC>/history/forecasts_<YEAR>.csv); nothing to backfill.")
         return 0
     idx = load_index()
+    before = remaining(idx)
     prune_before(FIRST_YEAR, codes, idx)
     save_index(idx, codes)
     if not args.skip_starts:
@@ -784,6 +811,7 @@ def main():
     w = idx.get("weather") or {}
     tot, done = sum(v.get("days", 0) for v in w.values()), sum(v.get("done", 0) for v in w.values())
     print(f"Progress: weather {done:,} of {tot:,} GACC-days ({100 * done / max(tot, 1):.0f}%); fire starts done for {idx.get('starts_done') or 'no years yet'}")
+    tell_workflow(before, remaining(idx))
     return 0
 
 

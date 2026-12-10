@@ -229,7 +229,15 @@ def _has_ak(path):
         return False
 
 
+SAVE_GEO = True      # the nightly run saves the boundary files; the backfill sets this False (its Save step can't keep them)
+
+
+_MEM = {}
+
+
 def load_psas():
+    if _MEM:
+        return dict(_MEM)
     if stale(PSA_GEO) or not _has_ak(PSA_GEO):
         merged = _psa_features(PSA_SERVICE)
         if not merged:
@@ -249,6 +257,9 @@ def load_psas():
                 print("Alaska PSA boundaries: not available this run; Alaska stays without a map, weather or fires")
         feats = [{"type": "Feature", "properties": {"psa": k, "gacc": gaccs.gacc_of(k)},
                   "geometry": {"type": "MultiPolygon", "coordinates": v}} for k, v in sorted(merged.items())]
+        if not SAVE_GEO:                      # the backfill only keeps history files: use them, don't leave new files behind
+            _MEM.update({f["properties"]["psa"]: f["geometry"] for f in feats})
+            return dict(_MEM)
         with open(PSA_GEO, "w") as fh:
             json.dump({"type": "FeatureCollection", "features": feats}, fh, separators=(",", ":"))
         for g in {f["properties"]["gacc"] for f in feats}:      # a smaller file per GACC for its own map
