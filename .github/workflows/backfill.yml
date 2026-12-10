@@ -1,8 +1,9 @@
 name: Backfill past years
 
-# Fills in observed weather (RAWS, ASOS/AWOS, ERC, BI) and fire starts for the past forecasts in
-# data/<GACC>/history/. Each run works about 45 minutes and saves; the next hourly run continues.
-# When everything is filled in, runs finish in under a minute. Progress: data/history.json.
+# Fills in observed weather (RAWS, ASOS/AWOS, ERC, BI), lightning, fire starts and the other history files in
+# data/<GACC>/history/. Each run works about an hour and saves. While work is left, a run starts the next one as soon
+# as it has saved; the hourly schedule is the backup (a scheduled run waits if one is already going).
+# When everything is filled in, runs finish in a few minutes. Progress: the Data status tab, or data/history.json.
 # It never touches the nightly files, so it can run alongside the nightly archive.
 
 on:
@@ -12,10 +13,11 @@ on:
     inputs:
       minutes:
         description: "Minutes to work before saving"
-        default: "45"
+        default: "60"
 
 permissions:
   contents: write
+  actions: write          # lets a run start the next one
 
 concurrency:
   group: backfill
@@ -35,7 +37,8 @@ jobs:
           python-version: "3.12"
 
       - name: Fill in past years
-        run: python scripts/backfill_history.py --minutes "${{ inputs.minutes || '45' }}"
+        id: fill
+        run: python scripts/backfill_history.py --minutes "${{ inputs.minutes || '60' }}"
 
       - name: Save
         if: always()
@@ -49,8 +52,15 @@ jobs:
           fi
           git commit -q -m "Backfill past years $(date -u +%FT%H:%MZ)"
           git reset -q --hard HEAD          # drop anything else the run touched (station lists etc.)
+          git clean -fdq                    # and any new files it left behind, so the pull can't trip on them
           for i in 1 2 3 4 5; do
             git pull --rebase -q && git push -q && exit 0
             sleep $((i * 15))
           done
           echo "Couldn't push after 5 tries"; exit 1
+
+      - name: Start the next run if there's more to do
+        if: success() && steps.fill.outputs.more == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run backfill.yml --ref "${{ github.ref_name }}" -f minutes="${{ inputs.minutes || '60' }}"
