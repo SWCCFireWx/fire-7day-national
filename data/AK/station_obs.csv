@@ -1,0 +1,1 @@
+date,station_id,name,type,psa,hours,max_temp_f,min_temp_f,min_rh,max_wind_mph,max_gust_mph,erc,bi,typical_max_f,triggers_hit,qc
