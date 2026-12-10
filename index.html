@@ -973,11 +973,34 @@ function sigFireSet(minA) {
 //   wx     = trigger weather: a High Risk forecast needs its own trigger observed (W needs W), any other forecast
 //            is missed when any trigger was observed, the same way the Weather data tab's Trigger days list reads
 //   either = trigger weather or a significant fire (the default)
+// Lightning conditions for the weather and fuel check: lightning in the PSA that day (10+ cloud-to-ground flashes, or
+// AICC strikes in Alaska) with a station min RH under the limit in the GACC's Lightning criterion ("RH below 20%"
+// in the Southwest; the trigger's own RH setting if it has one; no RH test if the criterion names none). Days the
+// lightning counts don't cover yet fall back to a high lightning day.
+const LWX_FLASHES = 10;
+function lRhLimit(g) {
+  const cs = CFGS[g]; if (!cs) return null;
+  for (const set of Object.values(cs.criteria_sets || {})) for (const t of set.triggers || []) {
+    if ((t.letter || "").toUpperCase() !== "L") continue;
+    if (t.rh_max != null && t.rh_max !== "") return +t.rh_max;
+    const m = /RH\s*(?:below|under|less than|<|of)\s*(\d+)\s*%/i.exec(t.description || ""); if (m) return +m[1];
+  }
+  return null;
+}
+function lightningWx(k) {
+  const [p, d] = k.split("|"), last = flLast(gaccOf(p));
+  if (!last || d > last) return LSURGE.has(k);
+  if (flashOf(p, d) < LWX_FLASHES) return false;
+  const lim = lRhLimit(gaccOf(p)); if (lim == null) return true;
+  const o = OBSROW.get(k); const rh = o ? o.min_rh : "";
+  return rh !== "" && rh != null && isFinite(+rh) && +rh < lim;
+}
 function makeEv(mode, fireObs) {
   const obsL = new Map(OBS.map(o => [o.psa + "|" + o.date, (o.observed || "").toUpperCase()]));
   return (r, k) => {
     const T = (trigOf(r) || "").toUpperCase(), ol = obsL.get(k) || "", lsd = T.includes("L") && LSURGE.has(k);
-    const wx = T ? ([...T].some(c => ol.includes(c)) || lsd) : ol.length > 0;
+    const lwx = T.includes("L") && (mode === "wx" ? lightningWx(k) : LSURGE.has(k));
+    const wx = T ? ([...T].some(c => ol.includes(c)) || lwx) : ol.length > 0;
     const fire = fireObs.has(k) || lsd;
     return mode === "fire" ? fire : mode === "wx" ? wx : (fire || wx);
   };
@@ -1414,7 +1437,7 @@ function renderScore() {
 
   const NOTE_WX = `<p class="note">${esc(scopeName)}, ${lead ? `Day ${lead} forecasts` : "the latest forecast for each day (Day 1, or Day 2 or 3 of the last issuance on days a GACC didn&rsquo;t issue, such as weekends)"}. Each bar is how often the <b>observed conditions matched the forecast</b>.
       <b>Low and Moderate Risk</b> (yellow and brown) are dryness levels: the day matches when the PSA&rsquo;s observed dryness, from the GACC&rsquo;s fuel and weather breakpoints (Criteria tab), is the same color. A PSA&rsquo;s value is the average of its reporting RAWS (Alaska: AKFF&rsquo;s PSA median); when it uses two indices, both must reach a level. Little or No Risk (green) isn&rsquo;t shown here.
-      <b>High Risk</b> matches when its own trigger&rsquo;s conditions were met (a Wind forecast needs Wind): enough stations in the PSA meeting the trigger&rsquo;s criteria; Lightning on a <b>high lightning day</b>; hand-checked triggers on days confirmed on the Confirm triggers tab.
+      <b>High Risk</b> matches when its own trigger&rsquo;s conditions were met (a Wind forecast needs Wind): enough stations in the PSA meeting the trigger&rsquo;s criteria; Lightning when the PSA had lightning (${LWX_FLASHES}+ flashes) with a station min RH under the GACC&rsquo;s Lightning RH limit; hand-checked triggers on days confirmed on the Confirm triggers tab.
       Every bar should be close to 100%. PSAs without dryness breakpoints, and days whose weather hasn&rsquo;t been checked yet, aren&rsquo;t counted.</p>`;
   h += `<div class="card"><h2>${WXM ? "How often the observed conditions matched the forecast" : "Probability of a significant fire"}${WXM ? "" : " for each forecast level"}</h2>
     ${WXM ? NOTE_WX : `<p class="note">${esc(scopeName)}, ${lead ? `Day ${lead} forecasts` : "the latest forecast for each day (Day 1, or Day 2 or 3 of the last issuance on days a GACC didn&rsquo;t issue, such as weekends)"}. Each bar is the <b>probability</b> that ${obsDef === "wx" ? "the trigger weather" : "a significant fire"} happened in a PSA on a day forecast at that level
@@ -3284,7 +3307,7 @@ function condCard(scored, lead, evOf, scopeName, U) {
     for (const l of new Set([...fl, ...ol])) {
       if (!/[A-Z]/.test(l)) continue;
       const t = T[l] ||= { f: 0, hit: 0, miss: 0 };
-      const met = ol.includes(l) || (l === "L" && LSURGE.has(k));
+      const met = ol.includes(l) || (l === "L" && lightningWx(k));
       if (fl.includes(l)) { t.f++; if (met) t.hit++; } else if (met) t.miss++;
     }
   }
@@ -3293,7 +3316,7 @@ function condCard(scored, lead, evOf, scopeName, U) {
   const tr = ls.map(l => { const t = T[l], met = t.hit + t.miss; return `<tr><td><span class="tag ${CAT[l] ? CAT[l].cls : ""}">${l}</span> ${name(l)}</td><td>${t.f}</td><td>${t.hit}</td><td>${t.f - t.hit}</td><td><b>${P(t.hit / t.f)}</b></td><td>${met}</td><td>${t.miss}</td><td>${P(t.hit / met)}</td></tr>`; }).join("");
   return `<div class="card"><h2>Were the trigger conditions met?</h2>
     <p class="note">${esc(scopeName)}, ${lead ? `Day ${lead}` : "latest forecast for each day"}. High Risk only: Little, Low and Moderate Risk have no weather or fuel criteria to check.
-      A trigger&rsquo;s conditions are met when enough stations in the PSA meet its criteria (Criteria tab); Lightning on a <b>high lightning day</b>; hand-checked triggers on days confirmed on the Confirm triggers tab.
+      A trigger&rsquo;s conditions are met when enough stations in the PSA meet its criteria (Criteria tab); <b>Lightning</b> when the PSA had lightning that day (${LWX_FLASHES}+ cloud-to-ground flashes) with a station min RH under the limit in the GACC&rsquo;s Lightning criterion (${lRhLimit(GACC === "ALL" ? "SW" : GACC) != null ? `${lRhLimit(GACC === "ALL" ? "SW" : GACC)}% here` : "none given here, so lightning alone"}); hand-checked triggers on days confirmed on the Confirm triggers tab.
       Each trigger is checked on its own: a Wind forecast needs Wind conditions. Only days whose weather has been checked are counted.</p>
     ${ls.length ? `<div class="scroll"><table class="num"><tr><th style="text-align:left">Trigger</th><th>Forecast</th><th>Conditions met</th><th>Not met</th><th>Forecasts that verified</th><th>Days conditions met</th><th>Met but not forecast</th><th>Met days that were forecast</th></tr>${tr}</table></div>` : `<div class="empty">No trigger forecasts or observed conditions in this range.</div>`}
   </div>`;
