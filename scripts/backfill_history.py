@@ -73,7 +73,7 @@ def load_index():
 
 
 def save_index(idx, codes):
-    idx["gaccs"] = {g: {k: years_of(g, k) for k in ("forecasts", "observed", "starts", "fires", "flashes", "mrms_flashes", "akff_psa")} |
+    idx["gaccs"] = {g: {k: years_of(g, k) for k in ("forecasts", "observed", "starts", "fires", "flashes", "mrms_flashes", "akff_psa", "heat")} |
                     {"lightning_auto": os.path.exists(os.path.join(gaccs.gacc_dir(g), "history", "lightning_auto.csv"))}
                     for g in codes if os.path.isdir(os.path.join(gaccs.gacc_dir(g), "history"))}
     idx["years"] = sorted({y for v in idx["gaccs"].values() for y in v["forecasts"]})
@@ -807,6 +807,11 @@ def main():
             dryness_pass([{**s, "type": "RAWS"} for s in vw.load_raws(psas)], codes, deadline, only, idx)
         except Exception as e:
             print(f"Dryness values not added this run: {e}")
+    try:                                        # Burn Environment heat: far above normal, or 3 days running (local files; quick)
+        import heat_check
+        heat_check.run(codes, None, idx)
+    except Exception as e:
+        print(f"Heat check not updated this run: {e}")
     save_index(idx, codes)
     w = idx.get("weather") or {}
     tot, done = sum(v.get("days", 0) for v in w.values()), sum(v.get("done", 0) for v in w.values())
