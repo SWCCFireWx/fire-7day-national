@@ -3769,7 +3769,7 @@ async function trigStations(p, d, L) {
     const m = STMETA.get(String(r.station_id)) || {}, name = r.name || m.name || r.station_id, type = r.type || m.type || "RAWS";
     const ws = n(r.max_wind_mph), gu = n(r.max_gust_mph), rh = n(r.min_rh), tx = n(r.max_temp_f), typ = n(r.typical_max_f ?? m.typical_max_f);
     const met = String(r.met || "").toUpperCase().includes(L), why = [];
-    let extra = "";
+    let extra = "", p95 = null, dep = null;
     if (L === "W") {
       const sOK = w.sustained_mph != null && ws != null && ws >= w.sustained_mph, gOK = w.gust_mph != null && gu != null && gu >= w.gust_mph;
       if (!sOK && !gOK) why.push(`wind ${f0(ws)} mph${w.sustained_mph != null ? ` (needs ${w.sustained_mph})` : ""} and gusts ${f0(gu)}${w.gust_mph != null ? ` (needs ${w.gust_mph})` : ""}`);
@@ -3781,32 +3781,30 @@ async function trigStations(p, d, L) {
       else if (!q) why.push("not enough history for a 95th percentile");
       else if (tx == null || tx < q.v) why.push(`max ${f0(tx)}&deg;F (95th percentile for the date is ${q.v}&deg;F, from ${q.n} highs)`);
       if (rhMax != null && (rh == null || rh > rhMax)) why.push(`RH ${f0(rh)}% (needs ${rhMax}% or less)`);
-      const nm = norms.get(String(r.station_id));
-      if (nm && tx != null) { const dep = tx - normalFor(nm, d); extra = `${dep >= 0 ? "+" : "&minus;"}${Math.abs(Math.round(dep))}&deg;F`; }
-      if (q) extra = `${q.v}&deg;${extra ? ` <span class="note">(${extra} vs. normal)</span>` : ""}`;
+      if (q) p95 = q.v;
     } else if (L === "B") {
       const need = typ != null && t.temp_above_typical != null ? typ + +t.temp_above_typical : null;
       if (need != null && (tx == null || tx < need)) { const f1 = v => Number.isInteger(+v) ? String(v) : (+v).toFixed(1); why.push(`max ${f0(tx)}&deg;F (needs ${f1(need)}: typical peak ${f1(typ)} + ${t.temp_above_typical})`); }
       if (rhMax != null && (rh == null || rh > rhMax)) why.push(`RH ${f0(rh)}% (needs ${rhMax}% or less)`);
       if (!met && !why.length) why.push("the heat and low RH didn&rsquo;t happen in the same hours");
-      const nm = norms.get(String(r.station_id));
-      if (nm && tx != null) { const dep = tx - normalFor(nm, d); extra = `${dep >= 0 ? "+" : "&minus;"}${Math.abs(Math.round(dep))}&deg;F`; }
     } else if (L === "L") {
       if (lim != null && (rh == null || rh >= lim)) why.push(`RH ${f0(rh)}% (needs under ${lim}%)`);
     } else {
       if (rhMax != null && (rh == null || rh > rhMax)) why.push(`RH ${f0(rh)}% (needs ${rhMax}% or less)`);
       if (t.erc_min != null && (n(r.erc) == null || n(r.erc) < t.erc_min)) why.push(`ERC ${f0(n(r.erc))} (needs ${t.erc_min})`);
     }
+    if (L === "B") { const nm = norms.get(String(r.station_id)); if (nm && tx != null) dep = tx - normalFor(nm, d); }
     const ok = L === "L" || (L === "B" && p90s.size) ? !why.length : met;
-    return { name, type, hours: r.hours, ws, gu, rh, tx, typ, extra, ok, why, qc: r.qc || "", erc: n(r.erc) };
+    return { name, type, hours: r.hours, ws, gu, rh, tx, typ, extra, ok, why, qc: r.qc || "", erc: n(r.erc), p95, dep };
   }).sort((a, b) => b.ok - a.ok || (a.why.length - b.why.length) || String(a.name).localeCompare(String(b.name)));
   const okN = out.filter(x => x.ok).length;
-  const note = L === "B" && p90s.size ? `${okN} of ${out.length} station${out.length === 1 ? "" : "s"} had a high at or above their own 95th percentile for this time of year (the top 5% of their highs within 15 days of the date, every year on hand since 2015) with RH 15% or less. April&ndash;September only.`
+  const note = L === "B" && !p90s.size ? `The 95th percentile values haven&rsquo;t been worked out yet (the next backfill run does it), so for now this shows the old test, 5&deg;F over the typical peak. ${okN} of ${out.length} station${out.length === 1 ? "" : "s"} met that.`
+    : L === "B" && p90s.size ? `${okN} of ${out.length} station${out.length === 1 ? "" : "s"} had a high at or above their own 95th percentile for this time of year (the top 5% of their highs within 15 days of the date, every year on hand since 2015) with RH 15% or less. April&ndash;September only.`
     : L === "L" ? `Lightning itself is judged for the whole PSA (see above); this lists each station&rsquo;s RH against the ${lim != null ? lim + "%" : "RH"} limit.`
     : `${okN} of ${out.length} station${out.length === 1 ? "" : "s"} met it. The check uses each station&rsquo;s hourly values in the afternoon, so a station can pass on its daily highs and lows but still miss when the wind (or heat) and low RH didn&rsquo;t line up in the same hours.`;
   return `<p class="note" style="margin:4px 0 6px">${note}</p><div class="scroll"><table class="list num sttbl">
-    <tr><th style="text-align:left">Station</th><th>Hours</th><th>Wind</th><th>Gust</th><th>Min RH</th><th>Max temp</th>${L === "B" ? `<th>${p90s.size ? "95th percentile" : "vs. normal"}</th>` : ""}<th style="text-align:left">Result</th></tr>
-    ${out.map(x => `<tr><td style="text-align:left">${esc(x.name)} <span class="note">${esc(x.type)}</span>${x.qc ? ` <span class="note" title="${esc(x.qc)}">(QC)</span>` : ""}</td><td>${x.hours || "&ndash;"}</td><td>${f0(x.ws)}</td><td>${f0(x.gu)}</td><td>${x.rh == null ? "&ndash;" : f0(x.rh) + "%"}</td><td>${x.tx == null ? "&ndash;" : f0(x.tx) + "&deg;"}</td>${L === "B" ? `<td>${x.extra || "&ndash;"}</td>` : ""}
+    <tr><th style="text-align:left">Station</th><th>Hours</th><th>Wind</th><th>Gust</th><th>Min RH</th><th>Max temp</th>${L === "B" ? `<th title="The station's 95th percentile high for this time of year">95th pct.</th><th title="Departure from the 1991-2020 normal high for the date">vs. normal</th>` : ""}<th style="text-align:left">Result</th></tr>
+    ${out.map(x => `<tr><td style="text-align:left">${esc(x.name)} <span class="note">${esc(x.type)}</span>${x.qc ? ` <span class="note" title="${esc(x.qc)}">(QC)</span>` : ""}</td><td>${x.hours || "&ndash;"}</td><td>${f0(x.ws)}</td><td>${f0(x.gu)}</td><td>${x.rh == null ? "&ndash;" : f0(x.rh) + "%"}</td><td>${x.tx == null ? "&ndash;" : f0(x.tx) + "&deg;"}</td>${L === "B" ? `<td>${x.p95 != null ? x.p95 + "&deg;" : `<span class="note">${p90s.size ? "&ndash;" : "not yet"}</span>`}</td><td>${x.dep != null ? (x.dep >= 0 ? "+" : "&minus;") + Math.abs(Math.round(x.dep)) + "&deg;" : "&ndash;"}</td>` : ""}
       <td style="text-align:left;white-space:normal">${x.ok ? `<b style="color:var(--good)">met</b>` : `<span style="color:var(--warn)">not met</span>: ${x.why.join("; ")}`}</td></tr>`).join("")}</table></div>`;
 }
 function closeObsModal() { const m = $("obsModal"); if (m) m.hidden = true; document.body.classList.remove("noscroll"); }
