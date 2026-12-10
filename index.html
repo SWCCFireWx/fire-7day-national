@@ -294,6 +294,21 @@
   .dsbar i { display: block; height: 100%; }
   .dsn { font-size: 13.5px; }
   .dstbl td { vertical-align: middle; text-align: left; }
+  .modal { position: fixed; inset: 0; z-index: 1000; background: rgba(10, 12, 10, .55); display: flex; align-items: flex-start; justify-content: center; padding: 4vh 16px; overflow-y: auto; }
+  .modal[hidden] { display: none; }
+  .modal-box { width: min(720px, 100%); position: relative; }
+  .modal-box > .card { margin: 0; padding: 14px 16px; box-shadow: 0 18px 50px rgba(0,0,0,.35); font-size: 13px; }
+  .modal-box h2 { font-size: 16px; margin: 0 0 2px; padding-right: 230px; }
+  .modal-box h3 { font-size: 13px; margin: 10px 0 4px; }
+  .modal-box .stats { gap: 6px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .modal-box .stat { padding: 6px 8px; }
+  .modal-box .stat b { font-size: 17px; }
+  .modal-box .stat small { font-size: 10.5px; }
+  .modal-box table.list td, .modal-box table.list th { padding: 4px 6px; font-size: 12px; }
+  .modal-box .note { font-size: 11.5px; }
+  .modal-bar { position: absolute; top: 10px; right: 12px; display: flex; gap: 6px; z-index: 1; }
+  .modal-x { font-size: 18px; line-height: 1; padding: 4px 12px; }
+  body.noscroll { overflow: hidden; }
   tr.offband td { background: color-mix(in srgb, var(--accent) 10%, transparent); border-left: 4px solid var(--accent); padding: 10px 14px; text-align: left; font-family: inherit; }
   tr.offband.gap td { background: color-mix(in srgb, var(--warn) 10%, transparent); border-left-color: var(--warn); }
   tr.offrow td { opacity: .55; padding-top: 2px; padding-bottom: 2px; }
@@ -1482,20 +1497,22 @@ function renderScore() {
   // ---- 3. hits & misses
   const lowLabel = def === "hr" ? "Little or No, Low or Moderate Risk" : "Little or No or Low Risk", noN = S.c + S.d;
   const pofd = S.b / (S.b + S.d), pss = X.pod - pofd;
-  const nn = x => x.toLocaleString("en-US"), ev = esc(evWord), times = isFinite(X.bias) ? (X.bias >= 10 ? Math.round(X.bias) : X.bias.toFixed(1)) + "×" : "–";
+  const WXT = obsDef === "wx";
+  const nn = x => x.toLocaleString("en-US"), ev = WXT ? "trigger conditions met" : esc(evWord), times = isFinite(X.bias) ? (X.bias >= 10 ? Math.round(X.bias) : X.bias.toFixed(1)) + "×" : "–";
   h += `<div class="card"><h2>How the ${LEADNM(lead)} forecast did</h2>
     <div class="stats verdict" style="margin-top:12px">
       <div class="stat"><span class="vk">${yesLabel} forecasts that verified</span><b>${pct(S.a / yesN)}</b>
-        <small>Of ${nn(yesN)} ${yesLabel} forecasts, ${nn(S.a)} were followed by ${ev}. Low means over-forecasting.</small></div>
-      <div class="stat"><span class="vk">${ev[0].toUpperCase() + ev.slice(1)} that was forecast</span><b>${pct(X.pod)}</b>
-        <small>${ev[0].toUpperCase() + ev.slice(1)} occurred ${nn(evN)} times; ${nn(S.a)} of those had been forecast ${yesLabel}. Low means events were missed.</small></div>
+        <small>Of ${nn(yesN)} ${yesLabel} forecasts, ${nn(S.a)} were followed by ${WXT ? "their own trigger&rsquo;s conditions" : ev}. Low means over-forecasting.</small></div>
+      <div class="stat"><span class="vk">${WXT ? "Days trigger conditions were met that had a High Risk forecast" : ev[0].toUpperCase() + ev.slice(1) + " that was forecast"}</span><b>${pct(X.pod)}</b>
+        <small>${WXT ? "Trigger conditions were met on" : ev[0].toUpperCase() + ev.slice(1) + " occurred"} ${nn(evN)} ${WXT ? "PSA-days" : "times"}; ${nn(S.a)} of those had been forecast ${yesLabel}. Low means events were missed.</small></div>
       <div class="stat"><span class="vk">${lowLabel} forecasts that verified</span><b>${pct(S.d / noN)}</b>
         <small>Of ${nn(noN)} ${lowLabel} forecasts, ${nn(S.d)} had no ${ev}.</small></div>
-      <div class="stat"><span class="vk">Over-forecasting ratio</span><b>${times}</b>
-        <small>${yesLabel} was forecast ${times.replace("×", "")} times as often as ${ev} occurred. 1× would be even; above 1× is over-forecasting.</small></div>
+      <div class="stat"><span class="vk">${WXT ? "Forecasts per event" : "Over-forecasting ratio"}</span><b>${times}</b>
+        <small>${yesLabel} was forecast ${times.replace("×", "")} times as often as ${ev}${WXT ? " happened" : " occurred"}. 1× would be even; above 1× is over-forecasting${WXT ? ", below 1× means the written criteria were met far more often than High Risk was issued" : ""}.</small></div>
       <div class="stat"><span class="vk">Skill compared with chance</span><b>${isFinite(pss) ? pss.toFixed(2) : "–"}</b>
         <small>0 = no better than chance, 1 = perfect. ${pct(X.pod)} of ${ev} was forecast ${yesLabel}, against ${pct(pofd)} of quiet days (Peirce skill score).</small></div>
     </div>
+    ${WXT ? `<p class="note" style="margin-top:8px"><b>Why these look low:</b> here an &ldquo;event&rdquo; is any day a trigger&rsquo;s written criteria were met in the PSA (for example 2 stations with Wind conditions), whatever the fuels. The criteria are met far more often than High Risk is issued, since High Risk is reserved for the most critical days, so most of those days count as missed and the forecasts-per-event ratio sits well below 1. The first card (High Risk forecasts whose own trigger&rsquo;s conditions were met) is the one that says whether High Risk days were justified.</p>` : ""}
     <p class="note" style="margin-top:4px">Standard scores, for reference: POD ${pct(X.pod)} · FAR ${pct(X.far)} · CSI ${num(X.csi)} · bias ${num(X.bias)} · Peirce ${isFinite(pss) ? pss.toFixed(2) : "–"}.</p>
   </div>`;
 
@@ -3666,9 +3683,87 @@ function renderMap() {
       ? `Showing the forecast issued <b>${fmtDay(picked)}</b>, Day ${lead}, which is the forecast for <b>${fmtDay(date)}</b>.`
       : `Showing the Day ${lead} forecast for <b>${fmtDay(date)}</b>, which was issued ${fmtDay(addDays(date, -(lead - 1)))}.`) : "";
   box.innerHTML = `<h2 style="margin-bottom:${what ? 2 : 8}px">${esc(title)}</h2>${what ? `<p class="note" style="margin:0 0 10px">${what}</p>` : ""}<div class="mapgrid"><div><div class="mapwrap ${M.shapes.length > 40 ? "nat" : ""}" id="mpWrap">${svg}<div class="tip" id="mpTip"></div></div><div class="mapattr ${M.shapes.length > 40 ? "nat" : ""}">Map tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors</div><div class="legend">${legend}</div>
-    <p class="note" style="margin-top:8px">Hover a PSA for details; click to open its verification.</p></div><aside class="stpanel" aria-label="Statistics">${stats}</aside></div>`;
+    <p class="note" style="margin-top:8px">Hover a PSA for a summary; click it to see the observed conditions that day.</p></div><aside class="stpanel" aria-label="Statistics">${stats}</aside></div>`;
   bindTips($("mpWrap"), $("mpTip"), "g.psa", el => (info[el.dataset.psa] || {}).tip || el.dataset.psa);
-  $("mpWrap").querySelectorAll("g.psa").forEach(g => { g.onclick = () => openPsaScorecard(g.dataset.psa); g.onkeydown = e => { if (e.key === "Enter") openPsaScorecard(g.dataset.psa); }; });
+  const showObs = p => date ? openObsModal(p, date, lead) : openPsaScorecard(p);
+  $("mpWrap").querySelectorAll("g.psa").forEach(g => { g.onclick = () => showObs(g.dataset.psa); g.onkeydown = e => { if (e.key === "Enter") showObs(g.dataset.psa); }; });
+}
+// the observed-conditions pop-up: day before / day after step through the same PSA
+function openObsModal(p, d, lead) {
+  let m = $("obsModal");
+  if (!m) {
+    m = document.createElement("div"); m.id = "obsModal"; m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+    document.body.appendChild(m);
+    m.addEventListener("click", e => { if (e.target === m) closeObsModal(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && $("obsModal") && !$("obsModal").hidden) closeObsModal(); });
+  }
+  m.innerHTML = `<div class="modal-box"><div class="modal-bar">
+      <button type="button" class="btn small" data-step="-1">&larr; Day before</button>
+      <button type="button" class="btn small" data-step="1">Day after &rarr;</button>
+      <button type="button" class="btn small modal-x" aria-label="Close">&times;</button></div>
+    ${obsDetail(p, d, byPsaValidLead.get(`${p}|${d}|${lead}`), lead)}</div>`;
+  m.hidden = false; document.body.classList.add("noscroll");
+  m.querySelector(".modal-x").onclick = closeObsModal;
+  m.querySelectorAll("[data-step]").forEach(b => b.onclick = () => openObsModal(p, addDays(d, +b.dataset.step), lead));
+  m.querySelector("[data-open]")?.addEventListener("click", () => { closeObsModal(); openPsaScorecard(p); });
+  m.querySelector(".modal-x").focus();
+}
+function closeObsModal() { const m = $("obsModal"); if (m) m.hidden = true; document.body.classList.remove("noscroll"); }
+// What was observed in a PSA on a day, laid out against each trigger's criteria and the dryness breakpoints
+function obsDetail(p, d, r, lead) {
+  const o = OBSROW.get(p + "|" + d), g = gaccOf(p), cfg = CFGS[g] || {};
+  const fv = (v, u = "", dp = 0) => v === "" || v == null || !isFinite(+v) ? "&ndash;" : (+v).toFixed(dp) + u;
+  const k = r ? keyOf(r) : null, T = r ? (trigOf(r) || "").toUpperCase() : "";
+  const head = `<h2>${p} &middot; ${fmtDay(d)}, ${d.slice(0, 4)}</h2>
+    <p class="note" style="margin:0 0 10px">Forecast (Day ${lead}): <b>${k ? CAT[k].label : "none archived"}</b>${o && o.criteria_set ? ` &middot; criteria set: ${esc(o.criteria_set)}` : ""}</p>`;
+  if (!o || o.akff_only) return `<div class="card">${head}<div class="empty">This day&rsquo;s station weather hasn&rsquo;t been checked yet${d >= todayMT() ? " (it&rsquo;s checked the night after)" : " (the backfill is still filling in past days)"}.</div>
+    <button type="button" class="btn small" data-open>Open ${p}&rsquo;s verification</button></div>`;
+  const hits = {}; for (const x of String(o.trigger_hits || "").split(";")) { const [a, b] = x.split("="); if (a) hits[a.trim().toUpperCase()] = +b; }
+  const obsL = (o.observed || "").toUpperCase(), need = +o.stations_needed || 0, rep_ = (+o.raws_reporting || 0) + (+o.asos_reporting || 0);
+  const set = (cfg.criteria_sets || {})[o.criteria_set] || Object.values(cfg.criteria_sets || {})[0] || { triggers: [] };
+  const yes = `<b style="color:var(--good)">met</b>`, no = `<span style="color:var(--warn)">not met</span>`;
+  const trows = (set.triggers || []).map(t => {
+    const L = (t.letter || "").toUpperCase(), fc = T.includes(L);
+    let what = "", met = obsL.includes(L);
+    if (t.method === "auto") {
+      const n = hits[L] ?? 0;
+      what = `${n} of ${rep_} reporting station${rep_ === 1 ? "" : "s"} met it (needs ${need})`;
+    } else if (L === "L") {
+      const lw = lightningWx(p + "|" + d), cv = coverOf(p, d), lim = lRhLimit(g), fl = flashOf(p, d);
+      met = met || lw === true;
+      what = !flLast(g) || d > flLast(g) ? "lightning counts don&rsquo;t cover this day yet" :
+        `${fl.toLocaleString("en-US")} cloud-to-ground ${g === "AK" ? "strikes" : "flashes"}${cv ? `, lightning in ${Math.round(cv.frac * 100)}% of the PSA (needs ${Math.round(LWX_COVER * 100)}%)` : fl ? ", coverage not computed yet" : ""}` +
+        `${lim != null ? `; lowest station min RH ${fv(o.min_rh, "%")} (needs under ${lim}%)` : ""}` + (lw === null ? " &mdash; not known yet" : "");
+      const hb = hotBefore(p, d); if (hb) what += `; hot days before: ${hb.n} of ${hb.of}`;
+      if (obsL.includes("L")) what += " &middot; confirmed by hand";
+    } else what = obsL.includes(L) ? "confirmed by hand" : "checked by hand (Confirm triggers tab)";
+    return `<tr${fc ? ' style="background:color-mix(in srgb, var(--accent) 9%, transparent)"' : ""}><td><span class="tag ${CAT[L] ? CAT[L].cls : ""}">${esc(L)}</span> ${esc(t.name || L)}${fc ? ` <span class="note">(forecast)</span>` : ""}</td>
+      <td style="font-family:inherit;white-space:normal;max-width:380px" class="note">${esc(t.description || "")}</td><td style="text-align:left;white-space:normal">${what}</td><td>${met ? yes : no}</td></tr>`;
+  }).join("");
+  const dr = obsDryness(p, d), dryRows = dr ? dr.parts.map(x => `<tr><td>${esc(x.label)}</td><td>${fv(x.val, x.unit, x.k === "fm" || x.k === "rhmin" ? 1 : 0)}</td><td class="dl-y">${x.low}</td><td class="dl-b">${x.mod}</td><td>${DRY_NAME[x.lvl]}</td></tr>`).join("") : "";
+  const fire = fireSet.get(p + "|" + d), st = startsOf(p, d);
+  const ft = (o.hit_stations || "").split(" | ").filter(Boolean);
+  return `<div class="card">${head}
+    <div class="stats" style="margin:6px 0 12px">
+      <div class="stat"><small>Stations reporting</small><b>${rep_}</b><small>${o.raws_reporting} RAWS${+o.asos_reporting ? `, ${o.asos_reporting} ASOS/AWOS` : ""}</small></div>
+      <div class="stat"><small>Lowest min RH</small><b>${fv(o.min_rh, "%")}</b><small>${o.dry_stations !== "" && o.dry_stations != null ? `${o.dry_stations} station${+o.dry_stations === 1 ? "" : "s"} under ${cfg.dry_rh_context || 20}%` : "&nbsp;"}</small></div>
+      <div class="stat"><small>Max wind / gust</small><b>${fv(o.max_wind_mph)} / ${fv(o.max_gust_mph)}</b><small>mph, highest station</small></div>
+      <div class="stat"><small>Max temperature</small><b>${fv(o.max_temp_f, "&deg;F")}</b><small>${PSA_TYP.get(p) ? `typical peak max ${Math.round(PSA_TYP.get(p))}&deg;F` : "highest station"}</small></div>
+      <div class="stat"><small>ERC / BI</small><b>${fv(o.erc)} / ${fv(o.bi)}</b><small>PSA median of RAWS daily max</small></div>
+    </div>
+    <h3>High Risk triggers</h3>
+    <div class="scroll"><table class="list"><tr><th>Trigger</th><th>Criterion</th><th>Observed</th><th>Conditions</th></tr>${trows || `<tr><td colspan="4" class="note">No trigger criteria set for ${esc(gName(g))}.</td></tr>`}</table></div>
+    ${ft.length ? `<p class="note" style="margin-top:6px"><b>Stations that hit:</b> ${ft.map(esc).join("; ")}</p>` : ""}
+    <h3 style="margin-top:14px">Fuel dryness</h3>
+    ${dryRows ? `<div class="scroll"><table class="list drytbl"><tr><th>Index</th><th>Observed</th><th class="dl-y">Low (yellow)</th><th class="dl-b">Moderate (brown)</th><th>Level</th></tr>${dryRows}</table></div>
+      <p class="note">Observed level: <b>${DRY_NAME[dr.lvl]}</b>${dr.parts.length > 1 ? " (both indices must reach a level)" : ""}${k && ["1", "2", "3"].includes(k) ? ` &middot; forecast ${CAT[k].label}: ${+k === dr.lvl ? "<b style='color:var(--good)'>matched</b>" : "<span style='color:var(--warn)'>didn&rsquo;t match</span>"}` : ""}.</p>`
+      : `<p class="note">${hasDry(p) ? "No dryness values for this day yet." : `Dryness thresholds for ${esc(p)} haven&rsquo;t been provided.`}</p>`}
+    <h3 style="margin-top:14px">Fire activity</h3>
+    ${(() => { const fs = FIRES.filter(f => f.psa.toUpperCase() === p && f.date === d), sig = sigFireSet(0).has(p + "|" + d), tt = thrOf(p);
+      const list = fs.map(f => `<li${tt.m === "size" && (+f.acres || 0) < tt.v ? ' class="note"' : ""}><b>${esc(f.fire_name || "Unnamed fire")}</b>: ${f.acres ? `${Number(f.acres).toLocaleString("en-US")} acres${f.total_acres ? ` grown that day (${Number(f.total_acres).toLocaleString("en-US")} acres total)` : ""}` : "acreage not given"}${f.cause ? ` &middot; ${esc(f.cause)}` : ""}</li>`).join("");
+      return `<p style="margin:4px 0"><b>${sig ? "Significant fire" : "No significant fires"}</b> <span class="note">(${p}&rsquo;s threshold: ${esc(thrTxt(thrOf(p)))})</span></p>${fs.length ? `<ul style="margin:4px 0 0 18px">${list}</ul>` : ""}`; })()}
+    <p class="note">${st ? `New starts that day: ${st.n} (${st.l} lightning${st.ho ? `, ${st.ho} holdover${st.ho === 1 ? "" : "s"}` : ""}).` : "New starts not counted for this day."}</p>
+    <button type="button" class="btn small" data-open style="margin-top:6px">Open ${p}&rsquo;s verification</button></div>`;
 }
 
 // ------------------------------------------------------------------ Analysis
