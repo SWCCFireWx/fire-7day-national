@@ -307,6 +307,12 @@
   .modal-box table.list td, .modal-box table.list th { padding: 6px 8px; font-size: 13.5px; }
   .modal-box .note { font-size: 13px; }
   .modal-bar { position: absolute; top: 10px; right: 12px; display: flex; gap: 6px; z-index: 1; }
+  tr.trigrow { cursor: pointer; }
+  tr.trigrow:hover td { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  tr.trigrow .twist { display: inline-block; transition: transform .15s; color: var(--muted, #888); }
+  tr.trigrow.open .twist { transform: rotate(90deg); }
+  tr.tdet > td { background: color-mix(in srgb, var(--ink) 4%, transparent); padding: 8px 10px 12px; }
+  .sttbl td, .sttbl th { font-size: 12.5px; }
   .modal-x { font-size: 18px; line-height: 1; padding: 4px 12px; }
   body.noscroll { overflow: hidden; }
   tr.offband td { background: color-mix(in srgb, var(--accent) 10%, transparent); border-left: 4px solid var(--accent); padding: 10px 14px; text-align: left; font-family: inherit; }
@@ -994,7 +1000,7 @@ function sigFireSet(minA) {
 // lightning counts don't cover yet fall back to a high lightning day.
 const LWX_FLASHES = 10;        // only used until the coverage (tiles) column has been added to the lightning files
 const LWX_COVER = 0.30;        // scattered storms: lightning in at least 30% of the PSA's 6-mile squares
-let PSA_TILES = new Map(), TILEN = new Map(), PSA_TYP = new Map();
+let PSA_TILES = new Map(), TILEN = new Map(), PSA_TYP = new Map(), STMETA = new Map();
 function coverOf(p, d) {       // {n, of, frac} or null when the coverage isn't known for that day
   const n = TILEN.get(p + "|" + d), of = PSA_TILES.get(p);
   if (n == null || !of) return null;
@@ -3706,7 +3712,86 @@ function openObsModal(p, d, lead) {
   m.querySelector(".modal-x").onclick = closeObsModal;
   m.querySelectorAll("[data-step]").forEach(b => b.onclick = () => openObsModal(p, addDays(d, +b.dataset.step), lead));
   m.querySelector("[data-open]")?.addEventListener("click", () => { closeObsModal(); openPsaScorecard(p); });
+  m.querySelectorAll("tr.trigrow").forEach(tr => {
+    const go = async () => {
+      const det = m.querySelector(`tr.tdet[data-for="${tr.dataset.trig}"]`); if (!det) return;
+      if (!det.hidden) { det.hidden = true; tr.classList.remove("open"); return; }
+      det.hidden = false; tr.classList.add("open"); det.firstElementChild.innerHTML = `<span class="note">Loading stations&hellip;</span>`;
+      det.firstElementChild.innerHTML = await trigStations(p, d, tr.dataset.trig);
+    };
+    tr.onclick = go; tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+  });
   m.querySelector(".modal-x").focus();
+}
+// station values for a day (the daily files the site keeps), cached per GACC-month
+const SDAY = new Map(), SNORM = new Map();
+async function stationDay(g, d) {
+  const ym = d.slice(0, 7), key = g + "|" + ym;
+  if (!SDAY.has(key)) {
+    const [live, hist, recent] = await Promise.all([getCSV(`data/${g}/station_days/${ym}.csv`), getCSV(`data/${g}/history/station_days/${ym}.csv`), SDAY.has(g + "|recent") ? [] : getCSV(`data/${g}/station_obs.csv`)]);
+    if (!SDAY.has(g + "|recent")) SDAY.set(g + "|recent", recent);
+    SDAY.set(key, live.concat(hist));
+  }
+  const rec = SDAY.get(g + "|recent").filter(r => r.date === d);
+  const byId = new Map();
+  for (const r of SDAY.get(key)) if (r.date === d) byId.set(String(r.station_id), { ...r, met: r.met || "" });
+  for (const r of rec) byId.set(String(r.station_id), { ...r, met: r.triggers_hit || "" });      // the recent file is the most complete
+  return [...byId.values()];
+}
+async function stationNormals(g) {
+  if (!SNORM.has(g)) SNORM.set(g, new Map((await getCSV(`data/${g}/history/station_normals.csv`)).map(r => [String(r.station_id), [...Array(12)].map((_, i) => +r["m" + String(i + 1).padStart(2, "0")])])));
+  return SNORM.get(g);
+}
+function normalFor(months, d) {          // linear between mid-month values, as heat_check.py does
+  const dt = new Date(d + "T12:00:00Z"), y = dt.getUTCFullYear();
+  const mids = []; for (const yy of [y - 1, y, y + 1]) for (let m = 0; m < 12; m++) mids.push([Date.UTC(yy, m, 15, 12), months[m]]);
+  const t = dt.getTime(); let i = mids.findIndex(x => x[0] > t);
+  const [t0, v0] = mids[i - 1], [t1, v1] = mids[i]; return v0 + (v1 - v0) * (t - t0) / (t1 - t0);
+}
+async function trigStations(p, d, L) {
+  const g = gaccOf(p), cfg = CFGS[g] || {}, o = OBSROW.get(p + "|" + d) || {};
+  const set = (cfg.criteria_sets || {})[o.criteria_set] || Object.values(cfg.criteria_sets || {})[0] || { triggers: [] };
+  const t = (set.triggers || []).find(x => (x.letter || "").toUpperCase() === L) || {};
+  let rows;
+  try { rows = (await stationDay(g, d)).filter(r => ((r.psa || (STMETA.get(String(r.station_id)) || {}).psa || "") + "").toUpperCase() === p); }
+  catch (e) { return `<span class="note">Station values for this day couldn&rsquo;t be loaded.</span>`; }
+  if (!rows.length) return `<span class="note">No station values saved for ${p} on this day.</span>`;
+  const norms = L === "B" ? await stationNormals(g).catch(() => new Map()) : new Map();
+  const n = v => v === "" || v == null || !isFinite(+v) ? null : +v, f0 = v => v == null ? "&ndash;" : Math.round(v);
+  const w = t.wind || {}, rhMax = t.rh_max != null ? +t.rh_max : null, lim = L === "L" ? lRhLimit(g) : null;
+  const out = rows.map(r => {
+    const m = STMETA.get(String(r.station_id)) || {}, name = r.name || m.name || r.station_id, type = r.type || m.type || "RAWS";
+    const ws = n(r.max_wind_mph), gu = n(r.max_gust_mph), rh = n(r.min_rh), tx = n(r.max_temp_f), typ = n(r.typical_max_f ?? m.typical_max_f);
+    const met = String(r.met || "").toUpperCase().includes(L), why = [];
+    let extra = "";
+    if (L === "W") {
+      const sOK = w.sustained_mph != null && ws != null && ws >= w.sustained_mph, gOK = w.gust_mph != null && gu != null && gu >= w.gust_mph;
+      if (!sOK && !gOK) why.push(`wind ${f0(ws)} mph${w.sustained_mph != null ? ` (needs ${w.sustained_mph})` : ""} and gusts ${f0(gu)}${w.gust_mph != null ? ` (needs ${w.gust_mph})` : ""}`);
+      if (rhMax != null && (rh == null || rh > rhMax)) why.push(`RH ${f0(rh)}% (needs ${rhMax}% or less)`);
+      if (!met && !why.length) why.push(`the wind and low RH didn&rsquo;t happen in the same hours${w.gust_hours ? `, or gusts lasted under ${w.gust_hours} hours` : ""}`);
+    } else if (L === "B") {
+      const need = typ != null && t.temp_above_typical != null ? typ + +t.temp_above_typical : null;
+      if (need != null && (tx == null || tx < need)) why.push(`max ${f0(tx)}&deg;F (needs ${f0(need)}: typical peak ${f0(typ)} + ${t.temp_above_typical})`);
+      if (rhMax != null && (rh == null || rh > rhMax)) why.push(`RH ${f0(rh)}% (needs ${rhMax}% or less)`);
+      if (!met && !why.length) why.push("the heat and low RH didn&rsquo;t happen in the same hours");
+      const nm = norms.get(String(r.station_id));
+      if (nm && tx != null) { const dep = tx - normalFor(nm, d); extra = `${dep >= 0 ? "+" : "&minus;"}${Math.abs(Math.round(dep))}&deg;F`; }
+    } else if (L === "L") {
+      if (lim != null && (rh == null || rh >= lim)) why.push(`RH ${f0(rh)}% (needs under ${lim}%)`);
+    } else {
+      if (rhMax != null && (rh == null || rh > rhMax)) why.push(`RH ${f0(rh)}% (needs ${rhMax}% or less)`);
+      if (t.erc_min != null && (n(r.erc) == null || n(r.erc) < t.erc_min)) why.push(`ERC ${f0(n(r.erc))} (needs ${t.erc_min})`);
+    }
+    const ok = L === "L" ? !why.length : met;
+    return { name, type, hours: r.hours, ws, gu, rh, tx, typ, extra, ok, why, qc: r.qc || "", erc: n(r.erc) };
+  }).sort((a, b) => b.ok - a.ok || (a.why.length - b.why.length) || String(a.name).localeCompare(String(b.name)));
+  const okN = out.filter(x => x.ok).length;
+  const note = L === "L" ? `Lightning itself is judged for the whole PSA (see above); this lists each station&rsquo;s RH against the ${lim != null ? lim + "%" : "RH"} limit.`
+    : `${okN} of ${out.length} station${out.length === 1 ? "" : "s"} met it. The check uses each station&rsquo;s hourly values in the afternoon, so a station can pass on its daily highs and lows but still miss when the wind (or heat) and low RH didn&rsquo;t line up in the same hours.`;
+  return `<p class="note" style="margin:4px 0 6px">${note}</p><div class="scroll"><table class="list num sttbl">
+    <tr><th style="text-align:left">Station</th><th>Hours</th><th>Wind</th><th>Gust</th><th>Min RH</th><th>Max temp</th>${L === "B" ? "<th>vs. normal</th>" : ""}<th style="text-align:left">Result</th></tr>
+    ${out.map(x => `<tr><td style="text-align:left">${esc(x.name)} <span class="note">${esc(x.type)}</span>${x.qc ? ` <span class="note" title="${esc(x.qc)}">(QC)</span>` : ""}</td><td>${x.hours || "&ndash;"}</td><td>${f0(x.ws)}</td><td>${f0(x.gu)}</td><td>${x.rh == null ? "&ndash;" : f0(x.rh) + "%"}</td><td>${x.tx == null ? "&ndash;" : f0(x.tx) + "&deg;"}</td>${L === "B" ? `<td>${x.extra || "&ndash;"}</td>` : ""}
+      <td style="text-align:left;white-space:normal">${x.ok ? `<b style="color:var(--good)">met</b>` : `<span style="color:var(--warn)">not met</span>: ${x.why.join("; ")}`}</td></tr>`).join("")}</table></div>`;
 }
 function closeObsModal() { const m = $("obsModal"); if (m) m.hidden = true; document.body.classList.remove("noscroll"); }
 // What was observed in a PSA on a day, laid out against each trigger's criteria and the dryness breakpoints
@@ -3738,8 +3823,8 @@ function obsDetail(p, d, r, lead) {
       const hb = hotBefore(p, d); if (hb) what += `; hot days before: ${hb.n} of ${hb.of}`;
       if (obsL.includes("L")) what += " &middot; confirmed by hand";
     } else what = obsL.includes(L) ? "confirmed by hand" : "checked by hand (Confirm triggers tab)";
-    return `<tr${fc ? ' style="background:color-mix(in srgb, var(--accent) 9%, transparent)"' : ""}><td><span class="tag ${CAT[L] ? CAT[L].cls : ""}">${esc(L)}</span> ${esc(t.name || L)}${fc ? ` <span class="note">(forecast)</span>` : ""}</td>
-      <td style="font-family:inherit;white-space:normal;max-width:380px" class="note">${esc(t.description || "")}</td><td style="text-align:left;white-space:normal">${what}</td><td>${met ? yes : no}</td></tr>`;
+    return `<tr class="trigrow" data-trig="${esc(L)}" tabindex="0" title="Click to see each station"${fc ? ' style="background:color-mix(in srgb, var(--accent) 9%, transparent)"' : ""}><td><span class="twist">&#9656;</span> <span class="tag ${CAT[L] ? CAT[L].cls : ""}">${esc(L)}</span> ${esc(t.name || L)}${fc ? ` <span class="note">(forecast)</span>` : ""}</td>
+      <td style="font-family:inherit;white-space:normal;max-width:380px" class="note">${esc(t.description || "")}</td><td style="text-align:left;white-space:normal">${what}</td><td>${met ? yes : no}</td></tr><tr class="tdet" data-for="${esc(L)}" hidden><td colspan="4"></td></tr>`;
   }).join("");
   const dr = obsDryness(p, d), dryRows = dr ? dr.parts.map(x => `<tr><td>${esc(x.label)}</td><td>${fv(x.val, x.unit, x.k === "fm" || x.k === "rhmin" ? 1 : 0)}</td><td class="dl-y">${x.low}</td><td class="dl-b">${x.mod}</td><td>${DRY_NAME[x.lvl]}</td></tr>`).join("") : "";
   const fire = fireSet.get(p + "|" + d), st = startsOf(p, d);
@@ -3752,7 +3837,7 @@ function obsDetail(p, d, r, lead) {
       <div class="stat"><small>Max temperature</small><b>${fv(o.max_temp_f, "&deg;F")}</b><small>${PSA_TYP.get(p) ? `typical peak max ${Math.round(PSA_TYP.get(p))}&deg;F` : "highest station"}</small></div>
       <div class="stat"><small>ERC / BI</small><b>${fv(o.erc)} / ${fv(o.bi)}</b><small>PSA median of RAWS daily max</small></div>
     </div>
-    <h3>High Risk triggers</h3>
+    <h3>High Risk triggers <span class="note" style="font-weight:400">(click one to see each station)</span></h3>
     <div class="scroll"><table class="list"><tr><th>Trigger</th><th>Criterion</th><th>Observed</th><th>Conditions</th></tr>${trows || `<tr><td colspan="4" class="note">No trigger criteria set for ${esc(gName(g))}.</td></tr>`}</table></div>
     ${ft.length ? `<p class="note" style="margin-top:6px"><b>Stations that hit:</b> ${ft.map(esc).join("; ")}</p>` : ""}
     <h3 style="margin-top:14px">Fuel dryness</h3>
@@ -4344,6 +4429,7 @@ async function loadGacc(g) {
   FIREG = new Set(per.filter(x => x.hasFire).map(x => x.c));
   FC = per.flatMap(x => x.fc); FIRES = per.flatMap(x => x.fi).filter(f => f.date && f.psa && !/exclude/i.test(f.notes || ""));
   setFlashes(per.flatMap(x => x.fl || []), per.flatMap(x => x.mr || []));
+  STMETA = new Map(per.flatMap(x => (x.stl || []).map(r => [String(r.station_id), r])));
   { const by = new Map(); for (const r of per.flatMap(x => x.stl || [])) { const t = +r.typical_max_f; if (!r.psa || !isFinite(t) || !t) continue; const k = r.psa.toUpperCase(); (by.get(k) || by.set(k, []).get(k)).push(t); }
     PSA_TYP = new Map([...by].map(([k, v]) => [k, Math.max(...v)])); }   // the hottest station's typical, to compare with the PSA's highest max temp
   if (!PSA_TILES.size) PSA_TILES = new Map((await getCSV("data/psa_tile_counts.csv")).map(r => [r.psa.toUpperCase(), +r.tiles]));
