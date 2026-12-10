@@ -1006,7 +1006,8 @@ function lightningWx(k) {
   const [p, d] = k.split("|"), last = flLast(gaccOf(p));
   if (!last || d > last) return LSURGE.has(k);
   const cv = coverOf(p, d);
-  if (cv ? cv.frac < LWX_COVER : flashOf(p, d) < LWX_FLASHES) return false;
+  if (!cv) return flashOf(p, d) ? null : false;      // lightning but no coverage yet: not known (the backfill adds it)
+  if (cv.frac < LWX_COVER) return false;
   const lim = lRhLimit(gaccOf(p)); if (lim == null) return true;
   const o = OBSROW.get(k); const rh = o ? o.min_rh : "";
   return rh !== "" && rh != null && isFinite(+rh) && +rh < lim;
@@ -1015,7 +1016,7 @@ function makeEv(mode, fireObs) {
   const obsL = new Map(OBS.map(o => [o.psa + "|" + o.date, (o.observed || "").toUpperCase()]));
   return (r, k) => {
     const T = (trigOf(r) || "").toUpperCase(), ol = obsL.get(k) || "", lsd = T.includes("L") && LSURGE.has(k);
-    const lwx = T.includes("L") && (mode === "wx" ? lightningWx(k) : LSURGE.has(k));
+    const lwx = T.includes("L") && (mode === "wx" ? lightningWx(k) === true : LSURGE.has(k));
     const wx = T ? ([...T].some(c => ol.includes(c)) || lwx) : ol.length > 0;
     const fire = fireObs.has(k) || lsd;
     return mode === "fire" ? fire : mode === "wx" ? wx : (fire || wx);
@@ -2917,6 +2918,7 @@ const LGC = {
   fa: { col: "#f0a33a", label: "Forecast, but the trigger weather didn't happen" },
   miss: { col: "#d6383a", label: "Trigger weather happened, not forecast" },
   none: { col: "transparent", label: "Neither" },
+  pend: { col: "#9aa1a8", label: "Lightning, but its coverage isn't computed yet" },
 };
 function lgDayMap() {
   const M = mapProject(); if (!M) return `<div class="empty">No PSA boundaries to draw for this area.</div>`;
@@ -2928,20 +2930,21 @@ function lgDayMap() {
   LGMAP_TIP = {};
   // the Lightning trigger's weather: lightning in the PSA with a station min RH under the GACC's limit (as on the
   // Weather and fuel conditions tab)
-  const trigOn = p => flashOK && lightningWx(p + "|" + d);
-  const covTxt = p => { const cv = coverOf(p, d); return cv ? `lightning in ${Math.round(cv.frac * 100)}% of the PSA (${cv.n} of ${cv.of} squares; needs ${Math.round(LWX_COVER * 100)}%)` : `${flashOf(p, d).toLocaleString("en-US")} flashes (coverage not computed yet, so ${LWX_FLASHES}+ flashes stands in)`; };
+  const trigOn = p => flashOK && lightningWx(p + "|" + d) === true;
+  const trigPend = p => flashOK && lightningWx(p + "|" + d) === null;
+  const covTxt = p => { const cv = coverOf(p, d); return cv ? `lightning in ${Math.round(cv.frac * 100)}% of the PSA (${cv.n} of ${cv.of} squares; needs ${Math.round(LWX_COVER * 100)}%)` : `${flashOf(p, d).toLocaleString("en-US")} flashes; coverage not computed yet`; };
   const rhTxt = p => { const o = OBSROW.get(p + "|" + d), lim = lRhLimit(gaccOf(p)), rh = o && o.min_rh !== "" && o.min_rh != null ? Math.round(+o.min_rh) : null;
     return lim == null ? "no RH limit in the criterion" : rh == null ? `min RH not checked yet (needs under ${lim}%)` : `lowest station min RH ${rh}% (needs under ${lim}%)`; };
   let totF = 0, totS = 0, totH = 0, highN = 0;
-  const OCN = { hit: 0, fa: 0, miss: 0, none: 0 };
+  const OCN = { hit: 0, fa: 0, miss: 0, none: 0, pend: 0, lf: 0 };
   for (const sh of M.shapes) {
     const p = sh.psa, st = startsOf(p, d), fl = flashOf(p, d), l = st ? st.l : 0, ho = st ? st.ho : 0;
     const v = by === "flashes" ? fl : l, b = v > 0 ? lgBin(v, by) : -1;
     const lt = lrule(gaccOf(p)); let t3 = 0; for (let i = 0; i < lt.win; i++) { const s2 = startsOf(p, addDays(d, i)); if (s2) t3 += s2.lc; }
     const high = LSURGE.has(p + "|" + d), Lfc = ((latest.get(p + "|" + d) || {}).t || "").includes("L");
     totF += fl; totS += l; totH += ho; if (high) highN++;
-    const met = flashOK ? trigOn(p) : high, oc = Lfc && met ? "hit" : Lfc ? "fa" : met ? "miss" : "none";
-    OCN[oc]++;
+    const met = flashOK ? trigOn(p) : high, oc = flashOK && trigPend(p) ? "pend" : Lfc && met ? "hit" : Lfc ? "fa" : met ? "miss" : "none";
+    OCN[oc]++; if (Lfc) OCN.lf++;
     svg += `<g class="psa" tabindex="0" data-psa="${p}"><path d="${sh.d}" fill="${LGC[oc].col}" fill-opacity="${oc === "none" ? 0 : .78}" fill-rule="evenodd"/></g>`;
     const need = t3 ? lightningNeed(p, d, 1) : null;
     const ft = flashTop(p, d);
@@ -2951,7 +2954,7 @@ function lgDayMap() {
       (ft ? `${lt.win}-day flashes from this day: <b>${ft.t.toLocaleString("en-US")}</b> (top 15% needs ${ft.need.toLocaleString("en-US")}${ft.years ? ", " + ft.years : ""})${ft.top ? ` &mdash; <b style="color:var(--warn)">top 15%</b>` : ""}<br>` : "") +
       `New lightning starts: <b>${l}</b>${ho ? ` (${ho} holdover${ho === 1 ? "" : "s"}, left out of counts)` : ""}<br>${lt.win}-day total from this day: <b>${t3}</b>${need ? ` (high day needs ${need})` : ""}` +
       (high ? `<br><b style="color:var(--red)">High lightning day</b>` : "") +
-      (flashOK && (fl || Lfc) ? `<br>Lightning trigger weather: ${trigOn(p) ? "<b>met</b>" : "not met"} &mdash; ${covTxt(p)}, ${rhTxt(p)}` : "") +
+      (flashOK && (fl || Lfc) ? `<br>Lightning trigger weather: ${trigPend(p) ? "not known yet" : trigOn(p) ? "<b>met</b>" : "not met"} &mdash; ${covTxt(p)}, ${rhTxt(p)}` : "") +
       (hb ? `<br>Hot days before: ${hb.n} of ${hb.of} at or above ${hb.typ}&deg;F (typical peak max)${hb.hot ? " &#9728;" : ""}` : "") +
       (Lfc ? `<br>Lightning (L) was forecast` : "");
     if (fl || l || high || Lfc) rows.push({ p, fl, l, ho, t3, need, high, Lfc, ft, trig: trigOn(p), oc });
@@ -2971,7 +2974,8 @@ function lgDayMap() {
       <button type="button" class="btn small" data-lgj="${prevL || ""}"${prevL ? "" : " disabled"}>&larr; Previous lightning day</button>
       <button type="button" class="btn small" data-lgj="${nextL || ""}"${nextL ? "" : " disabled"}>Next lightning day &rarr;</button>
     </div>
-    <p class="summary" style="margin:8px 0">Lightning forecast in <b>${OCN.hit + OCN.fa}</b> PSA${OCN.hit + OCN.fa === 1 ? "" : "s"} &middot; trigger weather in <b>${OCN.hit + OCN.miss}</b> &middot; <span style="color:${LGC.hit.col}">&#9632;</span> ${OCN.hit} matched, <span style="color:${LGC.fa.col}">&#9632;</span> ${OCN.fa} didn&rsquo;t happen, <span style="color:${LGC.miss.col}">&#9632;</span> ${OCN.miss} missed</p>
+    <p class="summary" style="margin:8px 0">Lightning forecast in <b>${OCN.lf}</b> PSA${OCN.lf === 1 ? "" : "s"} &middot; trigger weather in <b>${OCN.hit + OCN.miss}</b> &middot; <span style="color:${LGC.hit.col}">&#9632;</span> ${OCN.hit} matched, <span style="color:${LGC.fa.col}">&#9632;</span> ${OCN.fa} didn&rsquo;t happen, <span style="color:${LGC.miss.col}">&#9632;</span> ${OCN.miss} missed${OCN.pend ? ` &middot; <span style="color:${LGC.pend.col}">&#9632;</span> ${OCN.pend} not computed yet` : ""}</p>
+    ${OCN.pend ? `<p class="note" style="margin:0 0 6px"><b>Coverage not computed yet for this day.</b> The backfill is re-reading the lightning files to count how much of each PSA had lightning; grey PSAs had lightning but can&rsquo;t be judged until then.</p>` : ""}
     <p class="note" style="margin:0 0 8px">${flashOK ? `<b>${totF.toLocaleString("en-US")}</b> ${S.unit} &middot; ` : ""}<b>${totS}</b> new lightning start${totS === 1 ? "" : "s"}${totH ? ` (${totH} holdover${totH === 1 ? "" : "s"})` : ""} &middot; <b>${highN}</b> PSA${highN === 1 ? "" : "s"} on a high lightning day</p>
     ${flashOK && isPrelim(d) ? `<p class="note"><b>Preliminary:</b> NCEI hasn&rsquo;t posted this month yet, so flashes are MRMS estimates from its 30-minute lightning density. They&rsquo;re replaced when NCEI posts.</p>` : ""}
     ${flashOK ? "" : GACC === "AK" && !LAST ? `<p class="note">Alaska lightning (AICC&rsquo;s detection files) hasn&rsquo;t been loaded yet; the <b>Backfill past years</b> action reads it. Until then the PSA map is shaded by new lightning starts.</p>` : !LAST ? `<p class="note">NOAA lightning counts haven&rsquo;t been loaded yet. The <b>Backfill past years</b> action reads them (2015 on, a share of each run); the Data status tab shows how far it has got. Until then the PSA map is shaded by new lightning starts.</p>` : `<p class="note">Lightning counts don&rsquo;t reach this day yet (through ${fmtDay(LAST)}, ${LAST.slice(0, 4)}), so the PSA map is shaded by new lightning starts.</p>`}
@@ -2979,7 +2983,7 @@ function lgDayMap() {
       <div>
         <h3 class="lgmh">Lightning forecast vs. trigger weather <span class="note">(latest forecast for the day)</span></h3>
         <div class="mapwrap" id="lgMap">${svg}<div class="tip" id="lgMapTip"></div></div>
-        <div class="legend">${["hit", "fa", "miss"].map(k => `<span><i class="sw" style="background:${LGC[k].col}"></i>${LGC[k].label}</span>`).join("")}</div>
+        <div class="legend">${["hit", "fa", "miss", ...(OCN.pend ? ["pend"] : [])].map(k => `<span><i class="sw" style="background:${LGC[k].col}"></i>${LGC[k].label}</span>`).join("")}</div>
         <p class="note" style="margin-top:4px">${flashOK ? `Trigger weather: scattered storms, meaning lightning in at least ${Math.round(LWX_COVER * 100)}% of the PSA&rsquo;s 6-mile squares, with a station min RH under the GACC&rsquo;s Lightning RH limit${lRhLimit(GACC === "ALL" ? "SW" : GACC) != null ? ` (${lRhLimit(GACC === "ALL" ? "SW" : GACC)}% here)` : ""}. &#9728; = hot days before (2 of the 3 days at or above the PSA&rsquo;s typical peak max); shown, not required.` : "Lightning counts don&rsquo;t cover this day, so a high lightning day (new starts in the top 15%) stands in for the trigger weather."}</p>
       </div>
       <div>
@@ -2991,7 +2995,7 @@ function lgDayMap() {
     <div class="mapattr">Map tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors</div>
     <p class="note">Hover a PSA for details, or click it to see its charts below.${flashOK ? " " + S.note : ""}</p>
     <details class="lgmore"><summary>PSA details for this day (${rows.length})</summary><div class="scroll" style="margin-top:8px">${rows.length ? `<table class="num"><tr><th style="text-align:left">PSA</th>${flashOK ? "<th>Flashes</th><th>3-day flashes</th><th>High flash day</th><th>Coverage</th><th>Trigger weather</th><th>Hot days before</th><th>Outcome</th>" : ""}<th>Starts</th><th>${lrule(GACC === "ALL" ? "" : GACC).win}-day starts</th><th>High lightning day</th><th>L forecast</th></tr>
-      ${rows.map(r => `<tr data-lgp="${r.p}" style="cursor:pointer"><td style="text-align:left"><b>${r.p}</b></td>${flashOK ? `<td>${r.fl.toLocaleString("en-US")}</td><td>${r.ft ? `${r.ft.t.toLocaleString("en-US")}<span class="note"> / ${r.ft.need.toLocaleString("en-US")}</span>` : "&ndash;"}</td><td>${r.ft && r.ft.top ? "&#10003;" : ""}</td><td>${(cv => cv ? Math.round(cv.frac * 100) + "%" : "&ndash;")(coverOf(r.p, d))}</td><td>${r.trig ? "&#10003;" : ""}</td><td>${(hb => hb ? `${hb.n} of ${hb.of}${hb.hot ? " &#9728;" : ""}` : "&ndash;")(hotBefore(r.p, d))}</td><td style="text-align:left">${r.oc === "none" ? "" : `<i class="sw" style="background:${LGC[r.oc].col}"></i> ${{ hit: "Matched", fa: "Didn&rsquo;t happen", miss: "Missed" }[r.oc]}`}</td>` : ""}<td>${r.l}${r.ho ? `<span class="note"> (${r.ho} h)</span>` : ""}</td><td>${r.t3}${r.need ? `<span class="note"> / ${r.need}</span>` : ""}</td><td>${r.high ? "&#10003;" : ""}</td><td>${r.Lfc ? "L" : ""}</td></tr>`).join("")}</table>`
+      ${rows.map(r => `<tr data-lgp="${r.p}" style="cursor:pointer"><td style="text-align:left"><b>${r.p}</b></td>${flashOK ? `<td>${r.fl.toLocaleString("en-US")}</td><td>${r.ft ? `${r.ft.t.toLocaleString("en-US")}<span class="note"> / ${r.ft.need.toLocaleString("en-US")}</span>` : "&ndash;"}</td><td>${r.ft && r.ft.top ? "&#10003;" : ""}</td><td>${(cv => cv ? Math.round(cv.frac * 100) + "%" : "&ndash;")(coverOf(r.p, d))}</td><td>${r.trig ? "&#10003;" : ""}</td><td>${(hb => hb ? `${hb.n} of ${hb.of}${hb.hot ? " &#9728;" : ""}` : "&ndash;")(hotBefore(r.p, d))}</td><td style="text-align:left">${r.oc === "none" ? "" : `<i class="sw" style="background:${LGC[r.oc].col}"></i> ${{ hit: "Matched", fa: "Didn&rsquo;t happen", miss: "Missed", pend: "Not computed yet" }[r.oc]}`}</td>` : ""}<td>${r.l}${r.ho ? `<span class="note"> (${r.ho} h)</span>` : ""}</td><td>${r.t3}${r.need ? `<span class="note"> / ${r.need}</span>` : ""}</td><td>${r.high ? "&#10003;" : ""}</td><td>${r.Lfc ? "L" : ""}</td></tr>`).join("")}</table>`
       : `<div class="empty">No lightning recorded on this day.</div>`}</div></details></div>`;
 }
 // the tile map: every NOAA 0.1-degree tile with lightning that day, over the PSA outlines
@@ -3338,7 +3342,7 @@ function condCard(scored, lead, evOf, scopeName, U) {
     for (const l of new Set([...fl, ...ol])) {
       if (!/[A-Z]/.test(l)) continue;
       const t = T[l] ||= { f: 0, hit: 0, miss: 0 };
-      const met = ol.includes(l) || (l === "L" && lightningWx(k));
+      const met = ol.includes(l) || (l === "L" && lightningWx(k) === true);
       if (fl.includes(l)) { t.f++; if (met) t.hit++; } else if (met) t.miss++;
     }
   }
