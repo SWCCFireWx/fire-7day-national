@@ -758,6 +758,12 @@ def main():
         save_index(idx, codes)
     except Exception as e:
         print(f"Alaska lightning not updated this run: {e}")
+    try:                                        # Alaska: daily FWI indices (FFMC, DMC, DC, ISI, BUI, FWI) from AKFF
+        import akff_daily
+        akff_daily.run(share(0.15), idx)
+        save_index(idx, codes)
+    except Exception as e:
+        print(f"AKFF indices not updated this run: {e}")
     try:                                        # MRMS lightning density: the recent weeks NCEI hasn't posted yet, and a check on NCEI (up to 30% of the run)
         import lightning_mrms
         lightning_mrms.run(lightning_mrms.FIRST, share(0.3), idx)
