@@ -1,0 +1,102 @@
+date,psa,fire_name,acres,cause,notes,source_id,total_acres
+2023-05-12,AK01W,Tower,34,Human,"past year: new fire, 34 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKMID-000031,34
+2023-05-20,AK01W,Barley Way,310,Human,"past year: new fire, 310 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKDAS-312057,310
+2023-05-26,AK01W,Little Panguingue,20,Human,"past year: new fire, 20 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311081,20
+2023-06-05,AK08,Chevak,13,Human,"past year: new fire, 13 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKSWS-304096,13
+2023-06-07,AK01W,Birch Lake,11,Human,"past year: new fire, 11 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311104,11
+2023-06-07,AK03N,John,128,Natural,"past year: new fire, 128 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000101,128
+2023-06-07,AK04,Selawik Lake,113,Natural,"past year: new fire, 113 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKGAD-000103,113
+2023-06-11,AK01E,Lake Mansfield,28,Natural,"past year: new fire, 28 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAS-313113,28
+2023-06-12,AK01W,Ridgetop,246,Human,"past year: new fire, 246 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311117,246
+2023-06-14,AK01W,Louise Creek Coal Seam,250,Natural,"past year: new fire, 250 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311122,250
+2023-06-17,AK03S,Orum,58,Natural,"past year: new fire, 58 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000127,58
+2023-06-22,AK03S,Thanksgiving Ditch,16,Natural,"past year: new fire, 16 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000140,16
+2023-06-25,AK01E,Billy Creek,508,Natural,"past year: new fire, 508 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAS-313146,508
+2023-06-30,AK01W,Emory,47,Human,"past year: new fire, 47 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKMID-000155,47
+2023-07-02,AK01W,Lake George,42,Natural,"past year: new fire, 42 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKDAS-312161,42
+2023-07-05,AK01W,French Gulch Coal Seam,85,Natural,"past year: new fire, 85 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311168,85
+2023-07-24,AK01W,6 Mile Pogo,4963,Natural,"past year: new fire, 4,963 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKDAS-312196,4963
+2023-07-24,AK01W,Central Creek,889,Natural,"past year: new fire, 889 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKDAS-312208,889
+2023-07-24,AK01W,Keystone Creek,54,Natural,"past year: new fire, 54 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKDAS-312217,54
+2023-07-24,AK01W,McCoy Creek,13792,Natural,"past year: new fire, 13,792 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311201,13792
+2023-07-24,AK01W,North Fork,12,Natural,"past year: new fire, 12 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKDAS-312211,12
+2023-07-24,AK01W,Pogo Mine Road,48792,Natural,"past year: new fire, 48,792 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKDAS-312191,48792
+2023-07-24,AK01W,Shaw Creek Flats,54,Natural,"past year: new fire, 54 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKDAS-312214,54
+2023-07-24,AK02,Biederman,76,Natural,"past year: new fire, 76 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000192,76
+2023-07-24,AK02,Champion,22,Natural,"past year: new fire, 22 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000197,22
+2023-07-24,AK03N,Kilolitna,11,Natural,"past year: new fire, 11 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000190,11
+2023-07-24,AK03N,Torment,138,Natural,"past year: new fire, 138 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000207,138
+2023-07-24,AK03S,Cosna,411,Natural,"past year: new fire, 411 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000199,411
+2023-07-24,AK03S,Jordan,1640,Natural,"past year: new fire, 1,640 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000204,1640
+2023-07-24,AK03S,Moose,12,Natural,"past year: new fire, 12 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000200,12
+2023-07-24,AK03S,Morelock,150,Natural,"past year: new fire, 150 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000205,150
+2023-07-24,AK03S,Rock,403,Natural,"past year: new fire, 403 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000203,403
+2023-07-24,AK04,Eli,12,Natural,"past year: new fire, 12 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKGAD-000216,12
+2023-07-24,AK04,Pick,1803,Natural,"past year: new fire, 1,803 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKGAD-000218,1803
+2023-07-24,AK05,Duck,63,Natural,"past year: new fire, 63 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKGAD-000193,63
+2023-07-25,AK01W,Big El Dorado Creek,20,Natural,"past year: new fire, 20 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311248,20
+2023-07-25,AK01W,Delta,57227,Natural,"past year: new fire, 57,227 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKMID-000221,57227
+2023-07-25,AK01W,Middle River,68,Natural,"past year: new fire, 68 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311229,68
+2023-07-25,AK02,Grouse,138,Natural,"past year: new fire, 138 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000245,138
+2023-07-25,AK02,Ikheenjik,96,Natural,"past year: new fire, 96 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000234,96
+2023-07-25,AK02,Volcano,30,Natural,"past year: new fire, 30 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000228,30
+2023-07-25,AK02,Wickersham,1842,Natural,"past year: new fire, 1,842 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000240,1842
+2023-07-25,AK03N,Holonada,210,Natural,"past year: new fire, 210 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000235,210
+2023-07-25,AK03N,Klaluthyiit Bluff,165,Natural,"past year: new fire, 165 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000219,165
+2023-07-25,AK03N,Mentanontly,57,Natural,"past year: new fire, 57 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000236,57
+2023-07-25,AK03S,Browns,100,Natural,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000241,100
+2023-07-25,AK03S,Chitanana,67,Natural,"past year: new fire, 67 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000238,67
+2023-07-25,AK03S,Dagislakhna,160,Natural,"past year: new fire, 160 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000232,160
+2023-07-25,AK03S,Hot Springs,58,Natural,"past year: new fire, 58 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000222,58
+2023-07-25,AK03S,Mooseheart,341,Natural,"past year: new fire, 341 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000227,341
+2023-07-25,AK03S,Nowitna,191,Natural,"past year: new fire, 191 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000223,191
+2023-07-25,AK03S,Titna,585,Natural,"past year: new fire, 585 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000225,585
+2023-07-25,AK04,Aloha,119,Natural,"past year: new fire, 119 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKGAD-000243,119
+2023-07-25,AK04,Asiksat,23,Natural,"past year: new fire, 23 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKGAD-000247,23
+2023-07-25,AK04,Lockwood 1,310,Natural,"past year: new fire, 310 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKGAD-000226,310
+2023-07-26,AK01E,Sand Lake,130,Natural,"past year: new fire, 130 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAS-313261,130
+2023-07-26,AK01W,Glacier Creek,168,Natural,"past year: new fire, 168 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKDAS-312252,168
+2023-07-26,AK01W,Indian Creek,506,Natural,"past year: new fire, 506 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKDAS-312251,506
+2023-07-26,AK01W,Sargent Creek,34,Natural,"past year: new fire, 34 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311255,34
+2023-07-26,AK01W,Teklanika River,8858,Natural,"past year: new fire, 8,858 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311257,8858
+2023-07-26,AK01W,Tractor,74,Natural,"past year: new fire, 74 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKMID-000258,74
+2023-07-26,AK02,Crooked,846,Natural,"past year: new fire, 846 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000262,846
+2023-07-26,AK02,Hodzana,905,Natural,"past year: new fire, 905 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000263,905
+2023-07-26,AK02,Judge,242,Natural,"past year: new fire, 242 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000259,242
+2023-07-26,AK04,Angutikada,48,Natural,"past year: new fire, 48 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKGAD-000253,48
+2023-07-26,AK04,Itinik,17,Natural,"past year: new fire, 17 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKGAD-000254,17
+2023-07-27,AK01W,Bear Creek,1410,Natural,"past year: new fire, 1,410 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311286,1410
+2023-07-27,AK01W,Birch Creek,7603,Natural,"past year: new fire, 7,603 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311285,7603
+2023-07-27,AK01W,Mosquito Creek,39,Natural,"past year: new fire, 39 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311290,39
+2023-07-27,AK01W,Our Creek,20,Natural,"past year: new fire, 20 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311271,20
+2023-07-27,AK01W,Rock Creek,33893,Natural,"past year: new fire, 33,893 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311287,33893
+2023-07-27,AK02,Dime,40,Natural,"past year: new fire, 40 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000275,40
+2023-07-27,AK02,Loper Creek,26,Natural,"past year: new fire, 26 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000274,26
+2023-07-27,AK02,Potato Creek,170,Natural,"past year: new fire, 170 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000276,170
+2023-07-27,AK02,Preacher,1860,Natural,"past year: new fire, 1,860 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000269,1860
+2023-07-27,AK02,Ruby Creek,60,Natural,"past year: new fire, 60 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000282,60
+2023-07-27,AK03S,Clear Creek,53289,Natural,"past year: new fire, 53,289 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000277,53289
+2023-07-28,AK01W,Kobe Road,100,Natural,"past year: new fire, 100 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311297,100
+2023-07-28,AK01W,Lost Horse Creek,9316,Natural,"past year: new fire, 9,316 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311296,9316
+2023-07-28,AK01W,Mount Hayes,6720,Natural,"past year: new fire, 6,720 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKDAS-312299,6720
+2023-07-28,AK02,Kocacho,125,Natural,"past year: new fire, 125 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000292,125
+2023-07-28,AK02,Lower Birch,165,Natural,"past year: new fire, 165 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000291,165
+2023-07-29,AK01W,Corda Creek,42,Natural,"past year: new fire, 42 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKDAS-312308,42
+2023-07-29,AK01W,Ponds,17108,Natural,"past year: new fire, 17,108 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKMID-000302,17108
+2023-07-29,AK02,Sunagun,157,Natural,"past year: new fire, 157 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000304,157
+2023-07-29,AK02,Wolf,76,Natural,"past year: new fire, 76 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000303,76
+2023-07-30,AK02,Kevinjik,3319,Natural,"past year: new fire, 3,319 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000309,3319
+2023-08-02,AK01W,Shores Landing,3786,Natural,"past year: new fire, 3,786 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311325,3786
+2023-08-03,AK01W,Baseline,653,Natural,"past year: new fire, 653 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKFAS-311336,653
+2023-08-03,AK02,Draanjik,1890,Natural,"past year: new fire, 1,890 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000332,1890
+2023-08-03,AK02,Flat,31,Natural,"past year: new fire, 31 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000331,31
+2023-08-03,AK02,Wood,1403,Natural,"past year: new fire, 1,403 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000330,1403
+2023-08-04,AK01E,Ladue River,85,Natural,"past year: new fire, 85 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAS-313341,85
+2023-08-04,AK02,Waterfall,1199,Natural,"past year: new fire, 1,199 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000337,1199
+2023-08-05,AK02,Gailey,27,Natural,"past year: new fire, 27 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000344,27
+2023-08-06,AK02,Napoleon,1036,Natural,"past year: new fire, 1,036 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000348,1036
+2023-08-06,AK03S,Chitsia,201,Natural,"past year: new fire, 201 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000347,201
+2023-08-07,AK02,Easy Moose,16,Natural,"past year: new fire, 16 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000350,16
+2023-08-08,AK02,Tetthajik,233,Natural,"past year: new fire, 233 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000352,233
+2023-08-11,AK02,Frozen Calf,12,Natural,"past year: new fire, 12 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKUYD-000355,12
+2023-08-12,AK03N,Bonanza,144,Natural,"past year: new fire, 144 ac final size, counted on its discovery day (day-by-day growth isn't available for past years)",2023-AKTAD-000357,144
