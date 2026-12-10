@@ -37,7 +37,7 @@ FILES = ["Historical_Lightning_2012_forward_as_txt.zip", "CurrentYearLightning_T
 FIRST_YEAR = 2015
 TILE_FIRST = 2023
 AKT = ZoneInfo("America/Anchorage")
-COLS = ["date", "psa", "flashes"]
+COLS = ["date", "psa", "flashes", "tiles"]
 TILE_COLS = ["d", "lon", "lat", "n"]
 
 
@@ -161,6 +161,9 @@ def run(deadline=None, idx=None):
     if own:
         idx = json.load(open(idx_path)) if os.path.exists(idx_path) else {}
     seen = idx.setdefault("ak_lightning_files", {})
+    if idx.get("ak_lightning_format") != 2:
+        seen.clear()
+        idx["ak_lightning_format"] = 2
     psas = {k: v for k, v in vw.load_psas().items() if k.startswith("AK")}
     if not psas:
         print("Alaska lightning: no Alaska PSA boundaries yet; skipped")
@@ -185,7 +188,7 @@ def run(deadline=None, idx=None):
             except Exception as e:
                 print(f"Alaska lightning: {f} download failed ({e}); will try again next run")
                 continue
-            per, tiles, days = defaultdict(int), defaultdict(lambda: defaultdict(int)), set()
+            per, tiles, days, sq = defaultdict(int), defaultdict(lambda: defaultdict(int)), set(), defaultdict(set)
             for d, lat, lon in strikes(zp):
                 k = (math.floor(lon * 10) / 10 + 0.05, math.floor(lat * 10) / 10 + 0.05)
                 k = (round(k[0], 2), round(k[1], 2))
@@ -195,6 +198,7 @@ def run(deadline=None, idx=None):
                 days.add(d)
                 if p:
                     per[(d, p)] += 1
+                    sq[(d, p)].add(k)
                     if int(d[:4]) >= TILE_FIRST:
                         tiles[d[:7]][(int(d[8:10]), k[0], k[1])] += 1
         if not days:
@@ -206,7 +210,7 @@ def run(deadline=None, idx=None):
         for y in years:
             path = os.path.join(hd, f"flashes_{y}.csv")
             old = [r for r in vw.read_csv(path) if not (span[0] <= r["date"] <= span[1])] if os.path.exists(path) else []
-            rows = [{"date": d, "psa": p, "flashes": n} for (d, p), n in per.items() if d.startswith(str(y))]
+            rows = [{"date": d, "psa": p, "flashes": n, "tiles": len(sq[(d, p)])} for (d, p), n in per.items() if d.startswith(str(y))]
             vw.write_csv(path, sorted(old + rows, key=lambda r: (r["date"], r["psa"])), COLS)
         for ym, t in tiles.items():
             tp = os.path.join(hd, "flash_tiles", f"{ym}.csv")

@@ -21,6 +21,7 @@ import csv
 import gzip
 import io
 import json
+import math
 import os
 import re
 import sys
@@ -37,7 +38,8 @@ BASE = "https://www.ncei.noaa.gov/pub/data/swdi/database-csv/v2/"
 FIRST_YEAR = 2015        # ten-plus seasons for each PSA's percentiles, all from the upgraded (post-2013) NLDN
 TILE_FIRST = 2023        # tile-by-tile values are kept from here on (the years the forecasts cover), for the tile map
 TILE_COLS = ["d", "lon", "lat", "n"]
-COLS = ["date", "psa", "flashes"]
+COLS = ["date", "psa", "flashes", "tiles"]     # tiles: how many 0.1-degree squares in the PSA had lightning that day
+FORMAT = 2                                     # bumped when the files gain a column: every file is read again once
 
 
 def get(url, tries=4):
@@ -99,6 +101,30 @@ def read_tiles(raw):
             continue
 
 
+TILE_COUNTS = os.path.join(gaccs.DATA, "psa_tile_counts.csv")
+
+
+def psa_tile_counts(psas):
+    """How many 0.1-degree squares (centers on the tenth of a degree, like NCEI's) fall in each PSA, for lightning
+    coverage: data/psa_tile_counts.csv (psa, tiles). Written when missing or when the PSAs change."""
+    have = {r["psa"] for r in vw.read_csv(TILE_COUNTS)} if os.path.exists(TILE_COUNTS) else set()
+    if have == set(psas):
+        return
+    locate, out = vw.make_locator(psas), []
+    for p, g in psas.items():
+        x0, y0, x1, y1 = vw.bbox(g)
+        n = 0
+        for i in range(int(math.floor(x0 * 10)), int(math.ceil(x1 * 10)) + 1):
+            for j in range(int(math.floor(y0 * 10)), int(math.ceil(y1 * 10)) + 1):
+                lon, lat = i / 10, j / 10
+                if any(vw.point_in_ring(lon, lat, poly[0]) and not any(vw.point_in_ring(lon, lat, h) for h in poly[1:])
+                       for poly in vw.polys_of(g) if poly):
+                    n += 1
+        out.append({"psa": p, "tiles": max(n, 1)})
+    vw.write_csv(TILE_COUNTS, sorted(out, key=lambda r: r["psa"]), ["psa", "tiles"])
+    print(f"Lightning: squares per PSA saved for {len(out)} PSAs")
+
+
 def run(first=FIRST_YEAR, deadline=None, idx=None):
     """idx: the backfill's history.json contents (it saves them); on its own, this reads and writes the file."""
     idx_path = os.path.join(gaccs.DATA, "history.json")
@@ -106,6 +132,10 @@ def run(first=FIRST_YEAR, deadline=None, idx=None):
     if own:
         idx = json.load(open(idx_path)) if os.path.exists(idx_path) else {}
     seen = idx.setdefault("flashes_files", {})
+    if idx.get("flashes_format") != FORMAT:     # files written before the tiles column: read them all again
+        seen.clear()
+        idx["flashes_format"] = FORMAT
+        print("Lightning flashes: adding the lightning coverage (tiles) column; every NOAA file is read again once")
     try:
         files = listing()
     except Exception as e:
@@ -126,6 +156,7 @@ def run(first=FIRST_YEAR, deadline=None, idx=None):
         return
     psas = vw.load_psas()
     locate, tile_psa = vw.make_locator(psas), {}
+    psa_tile_counts(psas)
     for f in todo:
         if deadline and time.time() > deadline:
             print("Lightning flashes: out of time this run; the next run continues")
@@ -140,6 +171,7 @@ def run(first=FIRST_YEAR, deadline=None, idx=None):
             print(f"Lightning flashes: {f}: no rows read; will try again next run")
             continue
         per = defaultdict(int)                     # (date, psa) -> flashes
+        ntile = defaultdict(int)                   # (date, psa) -> squares with lightning
         tiles = defaultdict(list)                  # (gacc, YYYY-MM) -> tile rows
         for d, x, y, n in got:
             k = (round(x, 2), round(y, 2))
@@ -148,6 +180,8 @@ def run(first=FIRST_YEAR, deadline=None, idx=None):
             p = tile_psa[k]
             if p:
                 per[(d, p)] += n
+                if n > 0:
+                    ntile[(d, p)] += 1
                 if int(d[:4]) >= TILE_FIRST:
                     tiles[(gaccs.gacc_of(p), d[:7])].append({"d": int(d[8:10]), "lon": k[0], "lat": k[1], "n": n})
         for (g, ym), rows in tiles.items():
@@ -157,7 +191,7 @@ def run(first=FIRST_YEAR, deadline=None, idx=None):
         days = {d for d, _ in per}
         by_gy = defaultdict(list)
         for (d, p), n in per.items():
-            by_gy[(gaccs.gacc_of(p), int(d[:4]))].append({"date": d, "psa": p, "flashes": n})
+            by_gy[(gaccs.gacc_of(p), int(d[:4]))].append({"date": d, "psa": p, "flashes": n, "tiles": ntile[(d, p)]})
         span = (min(days), max(days)) if days else None
         for (g, y), rows in by_gy.items():
             path = os.path.join(gaccs.gacc_dir(g), "history", f"flashes_{y}.csv")

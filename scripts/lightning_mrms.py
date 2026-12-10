@@ -45,7 +45,7 @@ LIVE = f"https://mrms.ncep.noaa.gov/2D/{PRODUCT}/"
 FIRST = "2025-05-01"       # one full season before today, so there's plenty of overlap with NCEI to compare
 WINDOW_MIN = 30
 IDX_PATH = os.path.join(gaccs.DATA, "history.json")       # progress is kept in history.json under "mrms" (the backfill saves it)
-COLS = ["date", "psa", "flashes", "halfhours"]
+COLS = ["date", "psa", "flashes", "halfhours", "tiles"]
 TILE_COLS = ["d", "lon", "lat", "n"]
 KM_PER_DEG = 111.195
 
@@ -145,6 +145,8 @@ def run(first=FIRST, deadline=None, idx=None):
     if own:
         idx = json.load(open(IDX_PATH)) if os.path.exists(IDX_PATH) else {}
     st = idx.setdefault("mrms", {})
+    if st.get("format") != 2:                # rows before the tiles column: read those days again once
+        st.update(done=[], partial={}, format=2)
     if not st.get("done"):                  # an older version kept it in its own file
         try:
             st.update(json.load(open(os.path.join(gaccs.DATA, "mrms_status.json"))))
@@ -226,7 +228,7 @@ def run(first=FIRST, deadline=None, idx=None):
                 read += 1
             except Exception as e:
                 print(f"MRMS lightning: {ds}: skipped one grid ({e})")
-        per, trows = defaultdict(float), defaultdict(list)
+        per, trows, ntile = defaultdict(float), defaultdict(list), defaultdict(int)
         for (lo, la), n in tiles.items():
             k = (round(lo, 2), round(la, 2))
             if k not in tile_psa:
@@ -234,10 +236,11 @@ def run(first=FIRST, deadline=None, idx=None):
             p = tile_psa[k]
             if p and n >= 0.5:
                 per[p] += n
+                ntile[p] += 1
                 trows[gaccs.gacc_of(p)].append({"d": day.day, "lon": k[0], "lat": k[1], "n": int(round(n))})
         by_g = defaultdict(list)
         for p, n in per.items():
-            by_g[gaccs.gacc_of(p)].append({"date": ds, "psa": p, "flashes": int(round(n)), "halfhours": read})
+            by_g[gaccs.gacc_of(p)].append({"date": ds, "psa": p, "flashes": int(round(n)), "halfhours": read, "tiles": ntile[p]})
         for g in {gaccs.gacc_of(p) for p in psas}:
             hd = os.path.join(gaccs.gacc_dir(g), "history")
             path = os.path.join(hd, f"mrms_flashes_{day.year}.csv")
