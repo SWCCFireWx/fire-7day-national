@@ -73,7 +73,7 @@ def load_index():
 
 
 def save_index(idx, codes):
-    idx["gaccs"] = {g: {k: years_of(g, k) for k in ("forecasts", "observed", "starts", "fires", "flashes", "mrms_flashes")} |
+    idx["gaccs"] = {g: {k: years_of(g, k) for k in ("forecasts", "observed", "starts", "fires", "flashes", "mrms_flashes", "akff_psa")} |
                     {"lightning_auto": os.path.exists(os.path.join(gaccs.gacc_dir(g), "history", "lightning_auto.csv"))}
                     for g in codes if os.path.isdir(os.path.join(gaccs.gacc_dir(g), "history"))}
     idx["years"] = sorted({y for v in idx["gaccs"].values() for y in v["forecasts"]})

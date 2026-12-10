@@ -994,7 +994,12 @@ const DRY_IDX = [
   { k: "bi", name: "BI", col: () => "dl_bi", lower: false, unit: "" },
   { k: "tmin", name: "Min temperature", col: () => "dl_tmin", lower: false, unit: "°F" },
   { k: "rhmin", name: "Min RH", col: () => "dl_rhmin", lower: true, unit: "%" },
+  { k: "ffmc", name: "FFMC", col: () => "dl_ffmc", lower: false, unit: "" },
+  { k: "dmc", name: "DMC", col: () => "dl_dmc", lower: false, unit: "" },
 ];
+// the editable breakpoint columns, in table order, with their headings
+const DRY_KEYS = DRY_IDX.map(d => d.k);
+const DRY_HEAD = { fm: "Fuel moisture (%)", erc: "ERC", bi: "BI", tmin: "Min temp (°F)", rhmin: "Min RH (%)", ffmc: "FFMC", dmc: "DMC" };
 // the indices a PSA uses, each with its breakpoints, or a problem note when they can't be used
 function dryIdx(psa) {
   const t = DRY.get(String(psa).toUpperCase());
@@ -1012,7 +1017,7 @@ function dryIdx(psa) {
 }
 const hasDry = psa => dryIdx(psa).some(x => !x.bad);
 // observed dryness level for a PSA-day: 1 green, 2 yellow, 3 brown; null when no index value is available
-let OBSROW = new Map();
+let OBSROW = new Map(), AKFF = [];
 function obsDryness(psa, date) {
   const o = OBSROW.get(psa + "|" + date); if (!o) return null;
   let lvl = null, parts = [];
@@ -1293,7 +1298,9 @@ function renderScore() {
   const yes = r => trigOf(r) ? true : (def === "hrvd" && r.dryness_code === "3");
 
   const scoredAll = FC.filter(r => r.valid_date < today && r.valid_date >= from && r.valid_date <= to && r.dryness_code !== "0"
-    && (obsDef === "wx" || FIREG.has(gaccOf(r.psa))) && (obsDef !== "wx" || wxChecked.has(r.psa + "|" + r.valid_date)));
+    && (obsDef === "wx" || FIREG.has(gaccOf(r.psa))) && (obsDef !== "wx" || wxChecked.has(r.psa + "|" + r.valid_date)
+      // Alaska days with AKFF indices but no station check yet: their green/yellow/brown can still be checked
+      || ["1", "2", "3"].includes(keyOf(r)) && (OBSROW.get(r.psa + "|" + r.valid_date) || {}).akff_only));
   if (lead === 0) scoredAll.push(...latestOf(scoredAll));
   const isG = psaSel.startsWith("G:"), selG = isG ? psaSel.slice(2) : "";
   const scored = !psaSel ? scoredAll : scoredAll.filter(r => isG ? gaccOf(r.psa) === selG : r.psa === psaSel);
@@ -1312,7 +1319,7 @@ function renderScore() {
   const cat = {}; CAT_ORDER.concat(["WB"]).forEach(k => cat[k] = { n: 0, f: 0 });
   for (const r of scored) {
     const k = r.psa + "|" + r.valid_date, o = evOf(r, k), f = yes(r), s = L[+r.lead_day];
-    if (f && o) s.a++; else if (f) s.b++; else if (o) s.c++; else s.d++;
+    if (wxChecked.has(k) || obsDef !== "wx") { if (f && o) s.a++; else if (f) s.b++; else if (o) s.c++; else s.d++; }   // AKFF-only days: dryness only
     // the probability chart is always the chance of a significant fire (the product's targets), unless checking weather only
     if (+r.lead_day === lead) { const kk = keyOf(r), c = cat[kk]; if (c) {
       if (obsDef === "wx" && ["1", "2", "3"].includes(kk)) {         // dryness levels: the observed level must match
@@ -1347,7 +1354,8 @@ function renderScore() {
   {
   // ---- 2. bar chart + table by issued category (trigger conditions: every level but Little or No Risk, no targets)
   const WXM = obsDef === "wx";
-  const keys = CAT_ORDER.filter(k => k !== "0" && !(WXM && ["1", "2", "3"].includes(k) && !cat[k].n)).concat(cat.WB.n ? ["WB"] : []);
+  // weather and fuel conditions: yellow, brown and the High Risk levels only (no green)
+  const keys = CAT_ORDER.filter(k => k !== "0" && !(WXM && (k === "1" || ["2", "3"].includes(k) && !cat[k].n))).concat(cat.WB.n ? ["WB"] : []);
   const FILL = CATCOLOR;
   // absolute probability for each level: the share of PSA-days forecast at that level that had the event,
   // checked against the target range for that level
@@ -1405,7 +1413,7 @@ function renderScore() {
   tbl += `<tr class="total"><td>${WXM ? "All shown" : "All categories"}</td><td>${tn}</td><td>${tf}</td><td>${pctD(tf / tn)}</td>${WXM ? "" : "<td></td>"}</tr></table>`;
 
   const NOTE_WX = `<p class="note">${esc(scopeName)}, ${lead ? `Day ${lead} forecasts` : "the latest forecast for each day (Day 1, or Day 2 or 3 of the last issuance on days a GACC didn&rsquo;t issue, such as weekends)"}. Each bar is how often the <b>observed conditions matched the forecast</b>.
-      <b>Little or No Risk, Low and Moderate Risk</b> are dryness levels: the day matches when the PSA&rsquo;s observed dryness, from the GACC&rsquo;s fuel and weather breakpoints (Criteria tab), is the same color. A PSA&rsquo;s value is the average of its reporting RAWS; when it uses two indices, both must reach a level.
+      <b>Low and Moderate Risk</b> (yellow and brown) are dryness levels: the day matches when the PSA&rsquo;s observed dryness, from the GACC&rsquo;s fuel and weather breakpoints (Criteria tab), is the same color. A PSA&rsquo;s value is the average of its reporting RAWS (Alaska: AKFF&rsquo;s PSA median); when it uses two indices, both must reach a level. Little or No Risk (green) isn&rsquo;t shown here.
       <b>High Risk</b> matches when its own trigger&rsquo;s conditions were met (a Wind forecast needs Wind): enough stations in the PSA meeting the trigger&rsquo;s criteria; Lightning on a <b>high lightning day</b>; hand-checked triggers on days confirmed on the Confirm triggers tab.
       Every bar should be close to 100%. PSAs without dryness breakpoints, and days whose weather hasn&rsquo;t been checked yet, aren&rsquo;t counted.</p>`;
   h += `<div class="card"><h2>${WXM ? "How often the observed conditions matched the forecast" : "Probability of a significant fire"}${WXM ? "" : " for each forecast level"}</h2>
@@ -1421,12 +1429,12 @@ function renderScore() {
   }
   if (obsDef === "wx") {
     const tot = k => DRYX[k][1] + DRYX[k][2] + DRYX[k][3], P = (x, n) => n ? Math.round(100 * x / n) + "%" : "–";
-    const anyD = [1, 2, 3].some(k => tot(k));
+    const anyD = [2, 3].some(k => tot(k));
     const cell = (k, o) => `<td${+k === o ? ' style="font-weight:700"' : ""}>${DRYX[k][o]}<span class="note"> ${P(DRYX[k][o], tot(k))}</span></td>`;
     h += `<div class="card"><h2>Forecast dryness level vs. observed</h2>
       <p class="note">Each row is a forecast color; the columns show what the PSA&rsquo;s observed dryness turned out to be. The bold cell is a match. Cells left of it mean conditions were less dry than forecast; right of it, drier.</p>
       ${anyD ? `<div class="scroll"><table class="num"><tr><th style="text-align:left">Forecast</th><th>Observed green</th><th>Observed yellow</th><th>Observed brown</th><th>Days</th></tr>
-        ${[1, 2, 3].map(k => `<tr><td style="text-align:left"><i class="sw ${CAT[k].cls}" style="margin-right:8px"></i>${CAT[k].label}</td>${cell(k, 1)}${cell(k, 2)}${cell(k, 3)}<td>${tot(k)}</td></tr>`).join("")}</table></div>`
+        ${[2, 3].map(k => `<tr><td style="text-align:left"><i class="sw ${CAT[k].cls}" style="margin-right:8px"></i>${CAT[k].label}</td>${cell(k, 1)}${cell(k, 2)}${cell(k, 3)}<td>${tot(k)}</td></tr>`).join("")}</table></div>`
         : `<div class="empty">No PSA-days with dryness values and breakpoints in this range yet.</div>`}</div>`;
     h += condCard(scored, lead, evOf, scopeName, U);
   }
@@ -1580,7 +1588,7 @@ const editable = c => ({
   lightning_threshold_note: c.lightning_threshold_note || "",
   editors: [...(c.editors || [])],
   psa_dryness_thresholds: Object.fromEntries(PSAS.filter(p => gaccOf(p) === GACC).map(p => { const r = DRY.get(p) || {};
-    return [p, Object.fromEntries(["fm_param", "fm_low", "fm_mod", "erc_low", "erc_mod", "bi_low", "bi_mod", "tmin_low", "tmin_mod", "rhmin_low", "rhmin_mod", "notes"]
+    return [p, Object.fromEntries(["fm_param", ...DRY_KEYS.flatMap(k => [k + "_low", k + "_mod"]), "notes"]
       .map(k => [k, k === "fm_param" || k === "notes" ? (r[k] || "") : (r[k] === "" || r[k] == null ? "" : +r[k])]))]; })),
   psa_fire_thresholds: Object.fromEntries(PSAS.filter(p => gaccOf(p) === GACC).map(p => { const r = THR.get(p) || {};
     return [p, { method: r.method || "", sig_fire_acres: r.sig_fire_acres === "" || r.sig_fire_acres == null ? "" : +r.sig_fire_acres,
@@ -1588,16 +1596,19 @@ const editable = c => ({
 });
 // Criteria tab: each PSA's dryness breakpoints, read-only
 function dryTable(psas) {
-  const have = psas.filter(p => dryIdx(p).length);
+  const have = psas.filter(p => dryIdx(p).length || (DRY.get(p) || {}).fen_low);
   if (!have.length) return `<p class="note" style="margin:2px 0 6px">Dryness thresholds for ${esc(gName(GACC))} haven&rsquo;t been provided yet. Once the GACC supplies the fuel and weather breakpoints it uses for green, yellow and brown, they&rsquo;ll be listed here and used to check those forecasts.</p>`;
   const v = x => x === "" || x == null ? "" : esc(String(x));
+  const fenCols = psas.some(p => { const t = DRY.get(p) || {}; return t.fen_low || t.fen2_low; });
+  const KEYS = DRY_KEYS.filter(k => psas.some(p => { const t = DRY.get(p) || {}; return t[k + "_low"] !== "" && t[k + "_low"] != null; }));
   const rows = psas.map(p => { const t = DRY.get(p) || {}, idx = dryIdx(p), bad = idx.filter(x => x.bad);
     const cell = (k, unitless) => { const lo = t[k + "_low"], mo = t[k + "_mod"]; if (lo === "" && mo === "" || lo == null) return `<td></td><td></td>`;
       return `<td class="dl-y">${v(lo)}</td><td class="dl-b">${v(mo)}</td>`; };
-    return `<tr><td><b>${esc(p)}</b>${bad.length ? ` <span class="vd vd-above" title="${esc(bad.map(b => b.label + ": " + b.bad).join("; "))}">check</span>` : ""}</td><td>${v(t.fm_param)}</td>${cell("fm")}${cell("erc")}${cell("bi")}${cell("tmin")}${cell("rhmin")}</tr>`; }).join("");
-  return `<p class="note" style="margin:2px 0 6px">Observed dryness is each PSA&rsquo;s daily average over its RAWS (fuel model Y). Past the yellow value is Low Risk; past the brown value is Moderate Risk. Fuel moisture and min RH count as drier when lower; ERC, BI and min temperature when higher. When a PSA uses two indices, both must reach a level.</p>
-    <div class="scroll"><table class="list drytbl"><tr><th rowspan="2">PSA</th><th rowspan="2">FM size</th><th colspan="2">Fuel moisture (%)</th><th colspan="2">ERC</th><th colspan="2">BI</th><th colspan="2">Min temp (°F)</th><th colspan="2">Min RH (%)</th></tr>
-    <tr>${"<th class='dl-y'>Low</th><th class='dl-b'>Mod</th>".repeat(5)}</tr>${rows}</table></div>`;
+    return `<tr><td><b>${esc(p)}</b>${bad.length ? ` <span class="vd vd-above" title="${esc(bad.map(b => b.label + ": " + b.bad).join("; "))}">check</span>` : ""}</td><td>${v(t.fm_param)}</td>${KEYS.map(k => cell(k)).join("")}${fenCols ? cell("fen") + cell("fen2") : ""}</tr>`; }).join("");
+  const ak = psas.some(isAK);
+  return `<p class="note" style="margin:2px 0 6px">Observed dryness is each PSA&rsquo;s daily average over its RAWS (fuel model Y)${ak ? "; Alaska&rsquo;s FFMC and DMC are the median over the PSA&rsquo;s stations in Alaska Fire &amp; Fuels (AKFF), as in its 7-Day Outlook" : ""}. Past the yellow value is Low Risk; past the brown value is Moderate Risk. Fuel moisture and min RH count as drier when lower; ERC, BI, min temperature, FFMC and DMC when higher. When a PSA uses two indices, both must reach a level.${fenCols ? " FEN values are listed as given and aren&rsquo;t used in the checks yet." : ""}</p>
+    <div class="scroll"><table class="list drytbl"><tr><th rowspan="2">PSA</th><th rowspan="2">FM size</th>${KEYS.map(k => `<th colspan="2">${DRY_HEAD[k]}</th>`).join("")}${fenCols ? `<th colspan="2">FEN</th><th colspan="2">FEN (2nd)</th>` : ""}</tr>
+    <tr>${"<th class='dl-y'>Low</th><th class='dl-b'>Mod</th>".repeat(KEYS.length + (fenCols ? 2 : 0))}</tr>${rows}</table></div>`;
 }
 function renderThr() {
   const T = EDIT.psa_fire_thresholds || {};
@@ -1613,10 +1624,10 @@ function renderThr() {
   });
 }
 function renderDry() {
-  const T = EDIT.psa_dryness_thresholds || {}, K = ["fm", "erc", "bi", "tmin", "rhmin"];
+  const T = EDIT.psa_dryness_thresholds || {}, K = GACC === "AK" ? ["rhmin", "ffmc", "dmc"] : ["fm", "erc", "bi", "tmin", "rhmin"];
   const inp = (p, k) => `<input type="number" step="any" style="width:62px" data-dry="${esc(p)}" data-k="${k}" value="${T[p][k] === "" ? "" : T[p][k]}">`;
-  $("dryEdit").innerHTML = `<table class="list drytbl"><tr><th rowspan="2">PSA</th><th rowspan="2">FM size</th><th colspan="2">Fuel moisture (%)</th><th colspan="2">ERC</th><th colspan="2">BI</th><th colspan="2">Min temp (°F)</th><th colspan="2">Min RH (%)</th><th rowspan="2">Notes</th></tr>
-    <tr>${"<th class='dl-y'>Low</th><th class='dl-b'>Mod</th>".repeat(5)}</tr>
+  $("dryEdit").innerHTML = `<table class="list drytbl"><tr><th rowspan="2">PSA</th><th rowspan="2">FM size</th>${K.map(k => `<th colspan="2">${DRY_HEAD[k]}</th>`).join("")}<th rowspan="2">Notes</th></tr>
+    <tr>${"<th class='dl-y'>Low</th><th class='dl-b'>Mod</th>".repeat(K.length)}</tr>
     ${Object.keys(T).sort().map(p => `<tr><td><b>${esc(p)}</b></td><td><select data-dry="${esc(p)}" data-k="fm_param">${["", "10-HR", "100-HR", "1000-HR"].map(o => `<option value="${o}"${(T[p].fm_param || "").toUpperCase() === o ? " selected" : ""}>${o || "–"}</option>`).join("")}</select></td>
       ${K.map(k => `<td class="dl-y">${inp(p, k + "_low")}</td><td class="dl-b">${inp(p, k + "_mod")}</td>`).join("")}
       <td><input type="text" maxlength="200" style="min-width:140px" data-dry="${esc(p)}" data-k="notes" value="${esc(T[p].notes || "")}"></td></tr>`).join("")}</table>`;
@@ -1857,7 +1868,7 @@ function renderEditor() {
 function validateEdit() {
   const inR = (v, lo, hi) => v !== "" && v != null && isFinite(v) && v >= lo && v <= hi;
   for (const [p, t] of Object.entries(EDIT.psa_dryness_thresholds || {})) {
-    for (const [k, lower] of [["fm", true], ["erc", false], ["bi", false], ["tmin", false], ["rhmin", true]]) {
+    for (const [k, lower] of DRY_IDX.map(d => [d.k, d.lower])) {
       const lo = t[k + "_low"], mo = t[k + "_mod"];
       if ((lo === "") !== (mo === "")) return `${p}: enter both the Low and Moderate value for ${k.toUpperCase()}, or neither.`;
       if (lo !== "" && (lower ? !(lo > mo) : !(lo < mo))) return `${p} ${k.toUpperCase()}: ${lower ? "Low should be higher than Moderate (drier is lower)" : "Low should be lower than Moderate (drier is higher)"}.`;
@@ -1929,7 +1940,7 @@ function requestSummary() {
     lines.push(`Lightning threshold: ${EDIT.lightning_window_days}-day total of new lightning starts reaches the PSA's ${EDIT.lightning_percentile}th percentile and at least ${EDIT.lightning_min_starts} starts (${EDIT.lightning_threshold_source === "local" ? "local statistical analysis" : "placeholder"}${EDIT.lightning_threshold_note ? "; " + EDIT.lightning_threshold_note : ""})`);
   for (const [p, t] of Object.entries(EDIT.psa_dryness_thresholds || {})) {
     const a = (o.psa_dryness_thresholds || {})[p] || {};
-    if (JSON.stringify(a) !== JSON.stringify(t)) lines.push(`${p} dryness thresholds: ${["fm", "erc", "bi", "tmin", "rhmin"].filter(k => t[k + "_low"] !== "").map(k => `${k === "fm" ? t.fm_param + " FM" : k.toUpperCase()} ${t[k + "_low"]}/${t[k + "_mod"]}`).join(", ") || "none"}`);
+    if (JSON.stringify(a) !== JSON.stringify(t)) lines.push(`${p} dryness thresholds: ${DRY_KEYS.filter(k => t[k + "_low"] !== "").map(k => `${k === "fm" ? t.fm_param + " FM" : k.toUpperCase()} ${t[k + "_low"]}/${t[k + "_mod"]}`).join(", ") || "none"}`);
   }
   for (const [p, t] of Object.entries(EDIT.psa_fire_thresholds || {})) {
     const a = (o.psa_fire_thresholds || {})[p] || {};
@@ -2781,12 +2792,22 @@ async function renderStatus() {
     const ys = []; for (let y = 2023; y <= +todayMT().slice(0, 4); y++) ys.push(y);
     DS_209 = (await Promise.all(ys.map(async y => [y, (await getCSV(`data/sit209/fire_days_${y}.csv`)).length]))).filter(([, n]) => n > 0).map(([y]) => y);
   }
-  const pctBar = (done, tot, extra = "") => {
+  const pctBar = (done, tot, extra = "", unit = "days") => {
     if (!tot) return `<span class="note">&ndash;</span>`;
     const p = Math.min(100, Math.round(100 * done / tot)), full = done >= tot;
-    return `<div class="dsbar" title="${done.toLocaleString("en-US")} of ${tot.toLocaleString("en-US")} days"><i style="width:${p}%;background:${full ? "var(--good)" : "var(--accent)"}"></i></div>
-      <span class="dsn">${full ? "Done" : `${p}% <span class="note">(${(tot - done).toLocaleString("en-US")} days to go)</span>`}${extra}</span>`;
+    return `<div class="dsbar" title="${done.toLocaleString("en-US")} of ${tot.toLocaleString("en-US")} ${unit}"><i style="width:${p}%;background:${full ? "var(--good)" : "var(--accent)"}"></i></div>
+      <span class="dsn">${full ? "Done" : `${p}% <span class="note">(${(tot - done).toLocaleString("en-US")} ${unit} to go)</span>`}${extra}</span>`;
   };
+  // progress bars for the lightning, AKFF and fire-start steps
+  const thisY = +todayMT().slice(0, 4);
+  const flBar = F && F.files ? pctBar(F.read || 0, F.files, F.through_month ? ` <span class="note">through ${esc(F.through_month)}</span>` : "", "files") : `<span class="note">Not started</span>`;
+  const mrDone = MR ? (MR.done || []).length : 0;
+  const mrBar = MR ? pctBar(mrDone, mrDone + (MR.left || 0), mrDone ? ` <span class="note">through ${(MR.done || []).slice(-1)[0]}</span>` : "") : `<span class="note">Not started</span>`;
+  const AK = H.akff || null, akTot = AK && AK.psas ? AK.psas.length * Math.max(0, thisY - 2015) : 0;
+  const akBar = AK && akTot ? pctBar(Math.max(0, akTot - (AK.left || 0)), akTot, AK.recent_through ? ` <span class="note">refreshed ${AK.recent_through}</span>` : "", "PSA-years") : `<span class="note">Not started</span>`;
+  const stYears = []; for (let y = 2023; y <= thisY; y++) stYears.push(y);
+  const stDone = stYears.filter(y => (H.starts_done || []).includes(y)).length;
+  const stBar = pctBar(stDone, stYears.length, stDone ? ` <span class="note">done: ${(H.starts_done || []).join(", ")}</span>` : "", "years");
   const yrs = H.years || [], first = yrs.length ? Math.min(...yrs) : 2023;
   const rows = codes.map(g => {
     const w = W[g] || {}, d = D[g] || {}, gh = (H.gaccs || {})[g] || {};
@@ -2797,8 +2818,8 @@ async function renderStatus() {
       <td>${noWx ? `<span class="note">${g === "AK" && !PSAS_GEO_AK ? "Waiting for PSA boundaries" : "Not started"}</span>` : pctBar(w.done || 0, w.days || 0)}</td>
       <td>${noWx ? "" : w.station_redo ? `<span class="dsn">${w.station_redo.toLocaleString("en-US")} days to re-pull</span>` : `<span class="dsn">Done</span>`}</td>
       <td>${noWx ? "" : d.days ? pctBar(d.done || 0, d.days || 0) : `<span class="note">Not started</span>`}</td>
-      <td>${(gh.flashes || []).length ? `<span class="dsn">${gh.flashes[0]}&ndash;${gh.flashes[gh.flashes.length - 1]}</span>` : `<span class="note">Not yet</span>`}</td>
-      <td><span class="dsn">${(gh.starts || []).length ? `${gh.starts[0]}&ndash;${gh.starts[gh.starts.length - 1]}` : "&ndash;"}</span></td>
+      <td>${(gh.flashes || []).length ? pctBar(gh.flashes.filter(y => y >= 2015).length, thisY - 2015 + 1, "", "years") : `<span class="note">Not yet</span>`}</td>
+      <td>${pctBar((gh.starts || []).filter(y => y >= 2023).length, thisY - 2023 + 1, "", "years")}</td>
       <td>${dryN ? `<span class="dsn">${dryN} of ${psaN} PSAs</span>` : `<span class="note">Not provided</span>`}</td>
       <td>${thrN ? `<span class="dsn">${thrN} of ${psaN} PSAs</span>` : `<span class="note">Not provided</span>`}</td></tr>`;
   }).join("");
@@ -2813,10 +2834,10 @@ async function renderStatus() {
       <div class="dscard"><div class="eyebrow">Station weather (FEMS RAWS + ASOS/AWOS)</div>${pctBar(dw, tw)}</div>
       <div class="dscard"><div class="eyebrow">Station values re-pull (quality check)</div><span class="dsn">${redo ? `${redo.toLocaleString("en-US")} days to go` : "Done"}</span></div>
       <div class="dscard"><div class="eyebrow">Dryness values (FEMS fuel moisture, ERC, BI, RH, temp)</div>${td ? pctBar(dd, td) : `<span class="note">Not started yet</span>`}</div>
-      <div class="dscard"><div class="eyebrow">Lightning flashes (NOAA NLDN)</div><span class="dsn">${esc(fl)}</span>${F && F.waiting && F.waiting.length ? `<div class="note">Waiting: ${F.waiting.slice(0, 4).map(esc).join(", ")}${F.waiting.length > 4 ? "&hellip;" : ""}</div>` : ""}<div class="note">NOAA posts each month about 5 days after it ends.</div></div>
-      <div class="dscard"><div class="eyebrow">Lightning check (NOAA MRMS)</div><span class="dsn">${MR ? (MR.left ? `${(MR.done || []).length} days read, ${MR.left} to go` : `Done through ${(MR.done || []).slice(-1)[0] || "&ndash;"}`) : "Not started"}</span><div class="note">Fills the weeks before NCEI posts, and checks NCEI where both cover a day.</div></div>
-      <div class="dscard"><div class="eyebrow">Alaska FWI indices (AKFF)</div><span class="dsn">${H.akff ? (H.akff.left ? `${H.akff.left} PSA-years to go` : "Done" + (H.akff.recent_through ? ` (refreshed ${H.akff.recent_through})` : "")) : "Not started"}</span><div class="note">Daily FFMC, DMC, DC, ISI, BUI and FWI for Alaska&rsquo;s stations, 2015 on, with PSA medians.</div></div>
-      <div class="dscard"><div class="eyebrow">Fire starts (NIFC)</div><span class="dsn">${(H.starts_done || []).length ? `Years done: ${H.starts_done.join(", ")}` : "Not started"}</span></div>
+      <div class="dscard"><div class="eyebrow">Lightning flashes (NOAA NLDN)</div>${flBar}${F && F.waiting && F.waiting.length ? `<div class="note">Waiting: ${F.waiting.slice(0, 4).map(esc).join(", ")}${F.waiting.length > 4 ? "&hellip;" : ""}</div>` : ""}<div class="note">NOAA posts each month about 5 days after it ends.</div></div>
+      <div class="dscard"><div class="eyebrow">Lightning check (NOAA MRMS)</div>${mrBar}<div class="note">Fills the weeks before NCEI posts, and checks NCEI where both cover a day.</div></div>
+      <div class="dscard"><div class="eyebrow">Alaska FWI indices (AKFF)</div>${akBar}<div class="note">Daily FFMC, DMC, DC, ISI, BUI and FWI for Alaska&rsquo;s stations, 2015 on, with PSA medians.</div></div>
+      <div class="dscard"><div class="eyebrow">Fire starts (NIFC)</div>${stBar}</div>
       <div class="dscard"><div class="eyebrow">SIT-209 daily growth</div><span class="dsn">${DS_209.length ? `Loaded: ${DS_209.join(", ")}` : "None loaded"}</span>${DS_209.length ? `<div class="note">Missing: ${[...Array(+todayMT().slice(0, 4) - 2022).keys()].map(i => 2023 + i).filter(y => !DS_209.includes(y)).join(", ") || "none"} (run Import SIT-209 when a year&rsquo;s file is out)</div>` : ""}</div>
     </div></div>
     <div class="card"><h2>By GACC</h2>
@@ -4150,12 +4171,12 @@ async function loadGacc(g) {
   const per = await Promise.all(codes.map(async c => {
     const H = HIST?.gaccs?.[c] || {}, hy = k => (H[k] || []).filter(y => yrs.includes(y));
     const hist = k => Promise.all(hy(k).map(y => getCSV(`data/${c}/history/${k}_${y}.csv`))).then(a => a.flat());
-    const [fc, fi, ob, cf, st, rv, cfg, hfc, hfi, hob, hst, hau, lb, hfl, fb, hmr] = await Promise.all([getCSV(`data/${c}/forecasts.csv`), getCSV(`data/${c}/fires.csv`),
+    const [fc, fi, ob, cf, st, rv, cfg, hfc, hfi, hob, hst, hau, lb, hfl, fb, hmr, hak] = await Promise.all([getCSV(`data/${c}/forecasts.csv`), getCSV(`data/${c}/fires.csv`),
       getCSV(`data/${c}/observed.csv`), getCSV(`data/${c}/confirmed.csv`), getCSV(`data/${c}/starts.csv`), getCSV(`data/${c}/review_notes.csv`),
       fetch(`config/gaccs/${c}.json?v=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
       Promise.all(hy("forecasts").map(y => getText(`data/${c}/history/forecasts_${y}.csv`).then(parseHistFC))).then(a => a.flat()),
       hist("fires"), hist("observed"), hist("starts"), H.lightning_auto ? getCSV(`data/${c}/history/lightning_auto.csv`) : [],
-      getCSV(`data/${c}/history/lightning_baseline.csv`), hist("flashes"), getCSV(`data/${c}/history/flash_baseline.csv`), hist("mrms_flashes")]);
+      getCSV(`data/${c}/history/lightning_baseline.csv`), hist("flashes"), getCSV(`data/${c}/history/flash_baseline.csv`), hist("mrms_flashes"), hist("akff_psa")]);
     // nightly files hold the most recent days; history files the years before. Keep only the years asked for.
     const ex = new Set(cf.filter(x => /^exclude/i.test(x.notes || "")).map(x => `${x.date}|${(x.psa || "").toUpperCase()}|${(x.trigger || "").toUpperCase()}`));
     const liveFc = fc.filter(r => inY(r.issue_date)), liveIss = new Set(liveFc.map(r => r.issue_date));
@@ -4164,11 +4185,12 @@ async function loadGacc(g) {
       fi: add209(c, cfg, fi.filter(r => inY(r.date)).concat(hfi), s209), ob: ob.filter(r => inY(r.date)).concat(hob),
       cf: cf.filter(r => inY(r.date)).concat(hau.filter(r => inY(r.date) && !ex.has(`${r.date}|${r.psa.toUpperCase()}|${(r.trigger || "").toUpperCase()}`))),
       st: st.filter(r => inY(r.date)).concat(hst), rv: rv.filter(r => inY(r.date)),
-      wx: HIST?.weather?.[c] || null, lb, ex, fl: hfl, fb, mr: hmr, hasFire: (H.fires || []).length > 0 || st.length > 0 };
+      wx: HIST?.weather?.[c] || null, lb, ex, fl: hfl, fb, mr: hmr, ak: hak, hasFire: (H.fires || []).length > 0 || st.length > 0 };
   }));
   FIREG = new Set(per.filter(x => x.hasFire).map(x => x.c));
   FC = per.flatMap(x => x.fc); FIRES = per.flatMap(x => x.fi).filter(f => f.date && f.psa && !/exclude/i.test(f.notes || ""));
   setFlashes(per.flatMap(x => x.fl || []), per.flatMap(x => x.mr || []));
+  AKFF = per.flatMap(x => x.ak || []).filter(r => r.date && r.psa).map(r => ({ ...r, psa: r.psa.toUpperCase() }));
   OBS = per.flatMap(x => x.ob); setStarts(per.flatMap(x => x.st)); setNotes(per.flatMap(x => x.rv)); CONF = per.flatMap(x => x.cf).filter(x => x.date && x.psa && x.trigger && !/^exclude/i.test(x.notes || ""));
   CFGS = Object.fromEntries(per.filter(x => x.cfg).map(x => [x.c, x.cfg]));
   // Lightning days now come from the 3-day lightning-start rule below, not the older one-day automatic rows
@@ -4190,7 +4212,16 @@ async function loadGacc(g) {
 
   // merge hand-confirmed triggers into the observed rows
   const obsIdx = new Map(OBS.map(o => [o.psa + "|" + o.date, o]));
-  OBSROW = obsIdx;                     // the dryness check reads the PSA averages from here
+  OBSROW = new Map(obsIdx);            // the dryness check reads the PSA averages from here (plus AKFF-only days below)
+  // Alaska: AKFF's PSA medians of FFMC and DMC (and its afternoon RH when the RAWS min RH is missing)
+  for (const a of AKFF) {
+    const k = a.psa + "|" + a.date; let o = OBSROW.get(k);
+    if (!o) { o = { psa: a.psa, date: a.date, observed: "", akff_only: true }; OBSROW.set(k, o); }
+    if (a.ffmc !== "") o.dl_ffmc = +a.ffmc;
+    if (a.dmc !== "") o.dl_dmc = +a.dmc;
+    if ((o.dl_rhmin === "" || o.dl_rhmin == null) && a.rh !== "") o.dl_rhmin = +a.rh;
+    o.akff_stations = a.stations;
+  }
   for (const c of CONF) {
     const k = c.psa.toUpperCase() + "|" + c.date, tr = c.trigger.toUpperCase();
     let o = obsIdx.get(k);

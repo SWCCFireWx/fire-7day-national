@@ -207,6 +207,8 @@ def save_thresholds(g, given, author):
         if meth == "size" and acres is None or meth == "number" and count is None:
             fail(f"{psa}: a {meth} threshold needs a value.")
         old = cur.get(psa, {})
+        for k in DRY_KEEP:
+            row[k] = old.get(k, "")
         row = {"psa": psa, "gacc": g, "method": meth, "sig_fire_acres": "" if acres is None else (int(acres) if acres == int(acres) else acres),
                "sig_fire_count": "" if count is None else int(count), "notes": text(v.get("notes"), 200)}
         if all(str(old.get(k, "")) == str(row[k]) for k in ("method", "sig_fire_acres", "sig_fire_count", "notes")):
@@ -225,8 +227,11 @@ def save_thresholds(g, given, author):
 
 DRY_PATH = os.path.join(gaccs.DATA, "psa_dryness_thresholds.csv")
 DRY_COLS = ["psa", "gacc", "fm_param", "fuel_model", "fm_low", "fm_mod", "erc_low", "erc_mod", "tmin_low", "tmin_mod",
-            "bi_low", "bi_mod", "rhmin_low", "rhmin_mod", "source", "updated", "notes"]
-DRY_IDX = {"fm": True, "erc": False, "bi": False, "tmin": False, "rhmin": True}     # True: drier when lower
+            "bi_low", "bi_mod", "rhmin_low", "rhmin_mod", "ffmc_low", "ffmc_mod", "dmc_low", "dmc_mod",
+            "fen_low", "fen_mod", "fen2_low", "fen2_mod", "source", "updated", "notes"]
+# True: drier when lower. FFMC and DMC (Alaska, from AKFF) are drier when higher.
+DRY_IDX = {"fm": True, "erc": False, "bi": False, "tmin": False, "rhmin": True, "ffmc": False, "dmc": False}
+DRY_KEEP = ["fen_low", "fen_mod", "fen2_low", "fen2_mod"]        # kept as given (not editable on the site yet)
 
 
 def save_dryness(g, given, author):
