@@ -10,7 +10,7 @@
   "through": "2026-09-28"
  },
  "akff": {
-  "checked_utc": "2026-12-11T13:18Z",
+  "checked_utc": "2026-12-11T13:30Z",
   "current_read": {},
   "done": {},
   "left": 231,
@@ -2692,7 +2692,7 @@
  },
  "flashes_format": 2,
  "flashes_status": {
-  "checked_utc": "2026-12-11T13:18Z",
+  "checked_utc": "2026-12-11T13:28Z",
   "files": 23,
   "read": 23,
   "through_month": "2026-12",
@@ -3208,7 +3208,7 @@
   }
  },
  "heat": {
-  "checked_utc": "2026-12-11T13:28Z",
+  "checked_utc": "2026-12-11T13:32Z",
   "extreme_f": 15,
   "format": 1,
   "streak_days": 3,
@@ -3851,7 +3851,7 @@
   "SC",
   "SW"
  ],
- "updated_utc": "2026-12-11T13:28:14Z",
+ "updated_utc": "2026-12-11T13:32:28Z",
  "weather": {
   "AK": {
    "before": "2026-12-11",
