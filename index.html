@@ -307,6 +307,11 @@
   .modal-box table.list td, .modal-box table.list th { padding: 6px 8px; font-size: 13.5px; }
   .modal-box .note { font-size: 13px; }
   .modal-bar { position: absolute; top: 10px; right: 12px; display: flex; gap: 6px; z-index: 1; }
+  /* frozen header row and first column on the Archive and Evolution tables */
+  .scroll.freeze { overflow: visible; }            /* the header row sticks under the tab bar as the page scrolls */
+  .scroll.freeze table { border-collapse: separate; border-spacing: 0; }
+  .scroll.freeze tr:first-child th { position: sticky; top: var(--navh, 88px); z-index: 3; background: var(--panel); box-shadow: inset 0 -1px 0 var(--line); }
+  .scroll.freeze tr.offband > :first-child { position: static; }
   tr.trigrow { cursor: pointer; }
   tr.trigrow:hover td { background: color-mix(in srgb, var(--ink) 5%, transparent); }
   tr.trigrow .twist { display: inline-block; transition: transform .15s; color: var(--muted, #888); }
@@ -511,10 +516,12 @@
   <div class="card">
     <div class="row">
       <label for="issueSel">Issued</label>
-      <select id="issueSel"></select>
+      <button type="button" class="btn small" id="issuePrev" aria-label="Previous issued forecast">&lsaquo;</button>
+      <input type="date" id="issueSel">
+      <button type="button" class="btn small" id="issueNext" aria-label="Next issued forecast">&rsaquo;</button>
       <span class="note">Black tags show High Risk triggers observed that day. Dots mark recorded fires.</span>
     </div>
-    <div class="scroll"><table id="issueGrid"></table></div>
+    <div class="scroll freeze"><table id="issueGrid"></table></div>
     <div class="legend legendBox"></div>
   </div>
 </section>
@@ -533,7 +540,7 @@
         <option value="3650">everything</option>
       </select>
     </div>
-    <div class="scroll"><table id="evoGrid"></table></div>
+    <div class="scroll freeze"><table id="evoGrid"></table></div>
     <div class="legend legendBox"></div>
     <p class="note" style="margin-top:6px">A dark outline marks a forecast that jumped two levels (for example Little or No Risk to Moderate Risk) from the forecast issued the day before.</p>
   </div>
@@ -1163,6 +1170,16 @@ function cell(r, psa, valid, emptyTip) {
 function renderIssue() {
   const issue = $("issueSel").value;
   const rows = byIssue.get(issue) || [];
+  if (!rows.length && issue) {           // no forecast issued that day: say so and offer the nearest ones
+    const before = [...ISSUES].reverse().find(d => d < issue), after = ISSUES.find(d => d > issue);
+    const gap = before && after ? (new Date(after) - new Date(before)) / 864e5 : Infinity;
+    const off = gap > 30 && [11, 12, 1, 2, 3].includes(+issue.slice(5, 7));          // a long gap over the winter
+    const btn = d => d ? `<button type="button" class="btn small" data-go="${d}">${fmtDay(d)}, ${d.slice(0, 4)}</button>` : "";
+    $("issueGrid").innerHTML = `<tr><td class="empty" style="text-align:left">${off ? "Off season: no 7-Day issued on this date." : "No forecast issued or archived on this date."}
+      ${before || after ? `<div style="margin-top:8px">Nearest issued: ${[btn(before), btn(after)].filter(Boolean).join(" ")}</div>` : ""}</td></tr>`;
+    $("issueGrid").querySelectorAll("[data-go]").forEach(b => b.onclick = () => { $("issueSel").value = b.dataset.go; renderIssue(); });
+    return;
+  }
   const dates = [...Array(7)].map((_, i) => addDays(issue, i));
   const psas = [...new Set(rows.map(r => r.psa))].sort();
   const idx = new Map(rows.map(r => [r.psa + "|" + r.valid_date, r]));
@@ -1189,7 +1206,7 @@ function renderEvolution() {
     for (let k = i; k < j; k++) gapLen.set(valids[k], winter ? "off" : j - i);
     i = j;
   }
-  let h = `<tr><th class="l">Target date</th>${[7, 6, 5, 4, 3, 2, 1].map(l => `<th>Day ${l}</th>`).join("")}<th class="l">Observed</th><th class="l">Fire</th></tr>`;
+  let h = `<tr><th class="l">Target date</th>${[1, 2, 3, 4, 5, 6, 7].map(l => `<th>Day ${l}</th>`).join("")}<th class="l">Observed</th><th class="l">Fire</th></tr>`;
   const shown = valids.filter(v => v >= cutoff), multiYear = shown.length && shown[0].slice(0, 4) !== shown[shown.length - 1].slice(0, 4);
   let yr = "";
   for (const v of shown) {
@@ -1214,7 +1231,7 @@ function renderEvolution() {
       continue;
     }
     h += `<tr><td class="l">${fmtDay(v)}</td>` +
-      [7, 6, 5, 4, 3, 2, 1].map(l => { const r = byPsaValidLead.get(`${psa}|${v}|${l}`), c = cell(r, psa, v, "not issued yet or not archived");
+      [1, 2, 3, 4, 5, 6, 7].map(l => { const r = byPsaValidLead.get(`${psa}|${v}|${l}`), c = cell(r, psa, v, "not issued yet or not archived");
         return r && JUMPS.issueSet && JUMPS.issueSet.has(`${psa}|${v}|${r.issue_date}`) ? c.replace('<td class="c', '<td class="c jump').replace('title="', 'title="Jumped two levels from the forecast issued the day before. ') : c; }).join("") +
       `<td class="l">${ob ? esc(ob.observed || "–") : ""}</td>` +
       `<td class="l" style="font-family:inherit">${fire ? esc(fire) : ""}</td></tr>`;
@@ -3807,6 +3824,9 @@ async function trigStations(p, d, L) {
     ${out.map(x => `<tr><td style="text-align:left">${esc(x.name)} <span class="note">${esc(x.type)}</span>${x.qc ? ` <span class="note" title="${esc(x.qc)}">(QC)</span>` : ""}</td><td>${x.hours || "&ndash;"}</td><td>${f0(x.ws)}</td><td>${f0(x.gu)}</td><td>${x.rh == null ? "&ndash;" : f0(x.rh) + "%"}</td><td>${x.tx == null ? "&ndash;" : f0(x.tx) + "&deg;"}</td>${L === "B" ? `<td>${x.p95 != null ? x.p95 + "&deg;" : `<span class="note">${p90s.size ? "&ndash;" : "not yet"}</span>`}</td><td>${x.dep != null ? (x.dep >= 0 ? "+" : "&minus;") + Math.abs(Math.round(x.dep)) + "&deg;" : "&ndash;"}</td>` : ""}
       <td style="text-align:left;white-space:normal">${x.ok ? `<b style="color:var(--good)">met</b>` : `<span style="color:var(--warn)">not met</span>: ${x.why.join("; ")}`}</td></tr>`).join("")}</table></div>`;
 }
+// keep frozen table headers just under the sticky tab bar
+function setNavH() { const n = document.querySelector("nav"); if (n) document.documentElement.style.setProperty("--navh", n.getBoundingClientRect().height + "px"); }
+window.addEventListener("resize", setNavH); window.addEventListener("load", setNavH); setTimeout(setNavH, 500);
 function closeObsModal() { const m = $("obsModal"); if (m) m.hidden = true; document.body.classList.remove("noscroll"); }
 // What was observed in a PSA on a day, laid out against each trigger's criteria and the dryness breakpoints
 function obsDetail(p, d, r, lead) {
@@ -4540,7 +4560,9 @@ async function loadGacc(g) {
   initExport();
   initMap();
   initAnalysis();
-  $("issueSel").innerHTML = [...ISSUES].reverse().map(d => `<option value="${d}">${fmtDay(d)} (${d})</option>`).join("");
+  if (ISSUES.length) { $("issueSel").min = ISSUES[0]; $("issueSel").max = ISSUES[ISSUES.length - 1]; if (!byIssue.has($("issueSel").value)) $("issueSel").value = ISSUES[ISSUES.length - 1]; }
+  $("issuePrev").onclick = () => { const d = [...ISSUES].reverse().find(x => x < $("issueSel").value); if (d) { $("issueSel").value = d; renderIssue(); } };
+  $("issueNext").onclick = () => { const d = ISSUES.find(x => x > $("issueSel").value); if (d) { $("issueSel").value = d; renderIssue(); } };
   $("psaSel").innerHTML = PSAS.map(p => `<option>${p}</option>`).join("");
   $("wxPsa").innerHTML = `<option value="">All</option>` + PSAS.map(p => `<option>${p}</option>`).join("");
   if (ISSUES.length) { $("scoreFrom").value = ISSUES[0]; $("wxFrom").value = ISSUES[0]; }
