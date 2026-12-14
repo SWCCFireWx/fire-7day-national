@@ -1561,10 +1561,10 @@ function renderScore() {
         <small>${WXT ? "Trigger conditions were met on dry (yellow or brown) fuels on" : ev[0].toUpperCase() + ev.slice(1) + " occurred"} ${nn(evN)} ${WXT ? "PSA-days" : "times"}; ${nn(S.a)} of those had been forecast ${yesLabel}. Low means events were missed.</small></div>
       <div class="stat"><span class="vk">${lowLabel} forecasts that verified</span><b>${pct(S.d / noN)}</b>
         <small>Of ${nn(noN)} ${lowLabel} forecasts, ${nn(S.d)} had no ${ev}.</small></div>
-      ${WXT ? "" : `      <div class="stat"><span class="vk">\${WXT ? "Forecasts per event" : "Over-forecasting ratio"}</span><b>\${times}</b>
-        <small>\${yesLabel} was forecast \${times.replace("×", "")} times as often as \${ev}\${WXT ? " happened" : " occurred"}. 1× would be even; above 1× is over-forecasting\${WXT ? ", below 1× means the written criteria were met far more often than High Risk was issued" : ""}.</small></div>
-      <div class="stat"><span class="vk">Skill compared with chance</span><b>\${isFinite(pss) ? pss.toFixed(2) : "–"}</b>
-        <small>0 = no better than chance, 1 = perfect. \${pct(X.pod)} of \${ev} was forecast \${yesLabel}, against \${pct(pofd)} of quiet days (Peirce skill score).</small></div>`}
+      ${WXT ? "" : `      <div class="stat"><span class="vk">${WXT ? "Forecasts per event" : "Over-forecasting ratio"}</span><b>${times}</b>
+        <small>${yesLabel} was forecast ${times.replace("×", "")} times as often as ${ev}${WXT ? " happened" : " occurred"}. 1× would be even; above 1× is over-forecasting${WXT ? ", below 1× means the written criteria were met far more often than High Risk was issued" : ""}.</small></div>
+      <div class="stat"><span class="vk">Skill compared with chance</span><b>${isFinite(pss) ? pss.toFixed(2) : "–"}</b>
+        <small>0 = no better than chance, 1 = perfect. ${pct(X.pod)} of ${ev} was forecast ${yesLabel}, against ${pct(pofd)} of quiet days (Peirce skill score).</small></div>`}
     </div>
     ${WXT ? `<p class="note" style="margin-top:8px"><b>What counts as an event:</b> a trigger&rsquo;s written criteria met in the PSA (for example 2 stations with Wind conditions) <b>while the PSA&rsquo;s observed fuels were dry</b> (yellow or brown, not green, from the GACC&rsquo;s dryness breakpoints), since High Risk isn&rsquo;t issued on green fuels. Lightning counts only as storms over 30%+ of the PSA with low RH, or a day confirmed by hand. A High Risk forecast verifies when its own trigger&rsquo;s weather happened on dry fuels. Where a PSA has no dryness breakpoints, the weather alone counts.</p>` : ""}
     ${WXT ? byTrig() : ""}
@@ -1588,7 +1588,7 @@ function renderScore() {
     const sc = t => { const pod = t.a / (t.a + t.c), pofd = t.b / (t.b + t.d); return { ok: t.a / (t.a + t.b), pod, pss: pod - pofd, csi: t.a / (t.a + t.b + t.c), n: t.a + t.b }; };
     const F = sc(B.f), P = sc(B.p), gain = isFinite(F.pss) && isFinite(P.pss) && P.pss < 1 ? (F.pss - P.pss) / (1 - P.pss) : NaN;
     const nDays = B.f.a + B.f.b + B.f.c + B.f.d, f2 = x => isFinite(x) ? x.toFixed(2) : "–";
-    const verdictTxt = !isFinite(gain) ? "Not enough days to compare." : gain > 0.05 ? `The forecasts did <b>better</b> than the simple rule.` : gain < -0.05 ? `The forecasts did <b>worse</b> than the simple rule.` : `The forecasts did <b>about the same</b> as the simple rule.`;
+    const verdictTxt = !isFinite(gain) ? "Not enough days to compare." : gain > 0.05 ? `The forecasts did <strong>better</strong> than the simple rule.` : gain < -0.05 ? `The forecasts did <strong>worse</strong> than the simple rule.` : `The forecasts did <strong>about the same</strong> as the simple rule.`;
     const evName = { fire: "a significant fire", wx: "trigger weather on dry fuels", either: "trigger weather on dry fuels or a significant fire" }[obsDef];
     if (nDays && obsDef !== "wx") h += `<div class="card"><h2>Compared with a simple rule</h2>
       <p class="note">The simple rule: <b>forecast ${yesLabel} whenever ${evName} happened in the PSA the day before the forecast was issued</b> (persistence). It needs no forecaster, so beating it shows the forecasts add value. Both are scored on the same ${nn(nDays)} ${U}, against ${evName}${obsDef === "fire" ? "" : " from any trigger"}, whichever trigger was forecast.</p>
@@ -1598,7 +1598,7 @@ function renderScore() {
         <div class="stat"><span class="vk">Skill compared with chance</span><b>${f2(F.pss)} <span class="note">vs. ${f2(P.pss)}</span></b>
           <small>The forecasts&rsquo; Peirce skill score, against the simple rule&rsquo;s.</small></div>
         <div class="stat"><span class="vk">${yesLabel} that verified</span><b>${pct(F.ok)} <span class="note">vs. ${pct(P.ok)}</span></b>
-          <small>${nn(F.n)} forecasts against ${nn(P.n)} days the rule would have called.</small></div>
+          <small>${nn(F.n)} forecasts against ${nn(P.n)} days the rule would have called.${obsDef === "fire" ? " Counts significant fires only, so it can be lower than the card above, where Lightning also verifies on a high lightning day." : ""}</small></div>
         <div class="stat"><span class="vk">Events caught</span><b>${pct(F.pod)} <span class="note">vs. ${pct(P.pod)}</span></b>
           <small>Share of days with ${evName} that each had flagged.</small></div>
       </div></div>`;
