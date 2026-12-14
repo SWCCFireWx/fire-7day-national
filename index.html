@@ -1040,15 +1040,32 @@ function lightningWx(k) {
   const o = OBSROW.get(k); const rh = o ? o.min_rh : "";
   return rh !== "" && rh != null && isFinite(+rh) && +rh < lim;
 }
+// A weather event is a trigger's weather on dry fuels: the PSA's observed dryness must be yellow or brown (Low or
+// Moderate Risk level), not green. Where the PSA has no dryness breakpoints or values, the weather alone counts.
+const fuelsDry = k => { const i = k.indexOf("|"), od = obsDryness(k.slice(0, i), k.slice(i + 1)); return od ? od.lvl >= 2 : null; };
+// Lightning in the weather view is the trigger weather only: storms over 30%+ of the PSA with low RH (lightningWx),
+// or a day confirmed by hand. The automatic "high lightning day" rows (3-day lightning starts) don't count there.
+const handConfirmedL = k => CONF.some(c => (c.trigger || "").toUpperCase() === "L" && !/^auto:/i.test(c.notes || "") && (c.psa || "").toUpperCase() + "|" + c.date === k);
+function lightningObsWx(k) {
+  const i = k.indexOf("|"), last = flLast(gaccOf(k.slice(0, i)));
+  if (last && k.slice(i + 1) <= last && lightningWx(k) === true) return true;    // past the lightning data: not judged
+  return handConfirmedL(k);
+}
 function makeEv(mode, fireObs) {
+  const handL = new Set(CONF.filter(c => (c.trigger || "").toUpperCase() === "L" && !/^auto:/i.test(c.notes || "")).map(c => (c.psa || "").toUpperCase() + "|" + c.date));
   const obsL = new Map(OBS.map(o => [o.psa + "|" + o.date, (o.observed || "").toUpperCase()]));
-  return (r, k) => {
-    const T = (trigOf(r) || "").toUpperCase(), ol = obsL.get(k) || "", lsd = T.includes("L") && LSURGE.has(k);
-    const lwx = T.includes("L") && (mode === "wx" ? lightningWx(k) === true : LSURGE.has(k));
-    const wx = T ? ([...T].some(c => ol.includes(c)) || lwx) : ol.length > 0;
+  const ev = (r, k) => {
+    const T = (trigOf(r) || "").toUpperCase(), lsd = T.includes("L") && LSURGE.has(k);
+    let ol = obsL.get(k) || "";
+    if (mode === "wx") { ol = ol.replace("L", ""); if (handL.has(k) || lightningObsWx(k)) ol += "L"; }
+    const lwx = mode !== "wx" && T.includes("L") && LSURGE.has(k);
+    let wx = T ? ([...T].some(c => ol.includes(c)) || lwx) : ol.length > 0;
+    if (wx && fuelsDry(k) === false) wx = false;
     const fire = fireObs.has(k) || lsd;
     return mode === "fire" ? fire : mode === "wx" ? wx : (fire || wx);
   };
+  ev.any = k => ev({}, k);          // any trigger's event, whatever was forecast (for the persistence baseline)
+  return ev;
 }
 // Dryness levels (green / yellow / brown) observed in a PSA: each GACC's breakpoints in data/psa_dryness_thresholds.csv,
 // checked against the PSA's daily averages over its RAWS (dl_* columns of observed.csv). When a PSA uses two
@@ -1388,7 +1405,7 @@ function renderScore() {
   if (!scored.length) {
     out.innerHTML = `<div class="card"><div class="empty">Nothing to verify yet. ${obsDef === "fire" ? "Verification appears once archived forecast days are in the past." : "Weather verification appears once past forecast days have been checked against observations."}</div></div>`; return;
   }
-  const evWord = { fire: "a significant fire", wx: "its trigger conditions met", either: "its trigger weather or a significant fire" }[obsDef];
+  const evWord = { fire: "a significant fire", wx: "its trigger conditions met on dry fuels", either: "its trigger weather on dry fuels or a significant fire" }[obsDef];
   const evShort = obsDef === "wx" ? "Matched" : "Fire";   // the probability table counts significant fires unless checking weather only
 
   // ---- tallies
@@ -1422,7 +1439,7 @@ function renderScore() {
   let h = thrBanner(from) + (dryNone ? noDryMsg(psaSel && !isG ? psaSel : isG ? gName(selG) : GACC === "ALL" ? "these GACCs" : gName(GACC)) : "") + `<div class="card"><p class="summary">
     ${scope} (${fmtDay(days[0])}${days.length > 1 ? " to " + fmtDay(days[days.length - 1]) : ""}, ${lead ? `Day ${lead} forecast` : "latest forecast for each day"}).<br>
     ${yesLabel} was forecast on <b>${yesN}</b> ${yesN === 1 ? u1 : U}; <b>${S.a}</b> had ${evWord}${yesN ? ` (<b>${pct(S.a / yesN)}</b> verified)` : ""}.
-    ${{ fire: "A significant fire occurred", wx: "Trigger conditions were met", either: "Trigger weather or a significant fire occurred" }[obsDef]} on <b>${evN}</b> ${evN === 1 ? u1 : U}${evN ? `; <b>${S.a}</b> of those were forecast (<b>${pct(X.pod)}</b> caught)` : ""}.
+    ${{ fire: "A significant fire occurred", wx: "Trigger conditions were met on dry fuels", either: "Trigger weather on dry fuels or a significant fire occurred" }[obsDef]} on <b>${evN}</b> ${evN === 1 ? u1 : U}${evN ? `; <b>${S.a}</b> of those were forecast (<b>${pct(X.pod)}</b> caught)` : ""}.
   </p></div>`;
 
   if (obsDef === "either") {
@@ -1522,22 +1539,70 @@ function renderScore() {
   const pofd = S.b / (S.b + S.d), pss = X.pod - pofd;
   const WXT = obsDef === "wx";
   const nn = x => x.toLocaleString("en-US"), ev = WXT ? "trigger conditions met" : esc(evWord), times = isFinite(X.bias) ? (X.bias >= 10 ? Math.round(X.bias) : X.bias.toFixed(1)) + "×" : "–";
+  // High Risk forecasts that verified, one trigger at a time (a forecast with two letters counts under each)
+  const byTrig = () => {
+    const T = {};
+    for (const r of scored) {
+      if (+r.lead_day !== lead) continue;
+      const k = r.psa + "|" + r.valid_date; if (!wxChecked.has(k)) continue;
+      for (const c of new Set((trigOf(r) || "").toUpperCase())) { const t = T[c] || (T[c] = { n: 0, v: 0 }); t.n++; if (evOf({ ...r, trigger: c }, k)) t.v++; }
+    }
+    const ks = Object.keys(T).sort((a, b) => T[b].n - T[a].n); if (!ks.length) return "";
+    const nm = c => ({ W: "Wind", B: "Burn Environment", L: "Lightning", R: "Recreation" }[c] || c);
+    return `<h3 style="margin:14px 0 4px">High Risk that verified, by trigger</h3><div class="scroll"><table class="num"><tr><th style="text-align:left">Trigger</th><th>Forecasts</th><th>Verified</th><th>Share verified</th></tr>
+      ${ks.map(c => `<tr><td style="text-align:left">${esc(nm(c))} (${esc(c)})</td><td>${nn(T[c].n)}</td><td>${nn(T[c].v)}</td><td><b>${pct(T[c].v / T[c].n)}</b></td></tr>`).join("")}</table></div>
+      <p class="note">Recreation and other hand-checked triggers verify only on days confirmed on the Confirm triggers tab.</p>`;
+  };
   h += `<div class="card"><h2>How the ${LEADNM(lead)} forecast did</h2>
     <div class="stats verdict" style="margin-top:12px">
       <div class="stat"><span class="vk">${yesLabel} forecasts that verified</span><b>${pct(S.a / yesN)}</b>
-        <small>Of ${nn(yesN)} ${yesLabel} forecasts, ${nn(S.a)} were followed by ${WXT ? "their own trigger&rsquo;s conditions" : ev}. Low means over-forecasting.</small></div>
-      <div class="stat"><span class="vk">${WXT ? "Days trigger conditions were met that had a High Risk forecast" : ev[0].toUpperCase() + ev.slice(1) + " that was forecast"}</span><b>${pct(X.pod)}</b>
-        <small>${WXT ? "Trigger conditions were met on" : ev[0].toUpperCase() + ev.slice(1) + " occurred"} ${nn(evN)} ${WXT ? "PSA-days" : "times"}; ${nn(S.a)} of those had been forecast ${yesLabel}. Low means events were missed.</small></div>
+        <small>Of ${nn(yesN)} ${yesLabel} forecasts, ${nn(S.a)} were followed by ${WXT ? "their own trigger&rsquo;s conditions on dry fuels" : ev}. Low means over-forecasting.</small></div>
+      <div class="stat"><span class="vk">${WXT ? "Trigger days on dry fuels that had a High Risk forecast" : ev[0].toUpperCase() + ev.slice(1) + " that was forecast"}</span><b>${pct(X.pod)}</b>
+        <small>${WXT ? "Trigger conditions were met on dry (yellow or brown) fuels on" : ev[0].toUpperCase() + ev.slice(1) + " occurred"} ${nn(evN)} ${WXT ? "PSA-days" : "times"}; ${nn(S.a)} of those had been forecast ${yesLabel}. Low means events were missed.</small></div>
       <div class="stat"><span class="vk">${lowLabel} forecasts that verified</span><b>${pct(S.d / noN)}</b>
         <small>Of ${nn(noN)} ${lowLabel} forecasts, ${nn(S.d)} had no ${ev}.</small></div>
-      <div class="stat"><span class="vk">${WXT ? "Forecasts per event" : "Over-forecasting ratio"}</span><b>${times}</b>
-        <small>${yesLabel} was forecast ${times.replace("×", "")} times as often as ${ev}${WXT ? " happened" : " occurred"}. 1× would be even; above 1× is over-forecasting${WXT ? ", below 1× means the written criteria were met far more often than High Risk was issued" : ""}.</small></div>
-      <div class="stat"><span class="vk">Skill compared with chance</span><b>${isFinite(pss) ? pss.toFixed(2) : "–"}</b>
-        <small>0 = no better than chance, 1 = perfect. ${pct(X.pod)} of ${ev} was forecast ${yesLabel}, against ${pct(pofd)} of quiet days (Peirce skill score).</small></div>
+      ${WXT ? "" : `      <div class="stat"><span class="vk">\${WXT ? "Forecasts per event" : "Over-forecasting ratio"}</span><b>\${times}</b>
+        <small>\${yesLabel} was forecast \${times.replace("×", "")} times as often as \${ev}\${WXT ? " happened" : " occurred"}. 1× would be even; above 1× is over-forecasting\${WXT ? ", below 1× means the written criteria were met far more often than High Risk was issued" : ""}.</small></div>
+      <div class="stat"><span class="vk">Skill compared with chance</span><b>\${isFinite(pss) ? pss.toFixed(2) : "–"}</b>
+        <small>0 = no better than chance, 1 = perfect. \${pct(X.pod)} of \${ev} was forecast \${yesLabel}, against \${pct(pofd)} of quiet days (Peirce skill score).</small></div>`}
     </div>
-    ${WXT ? `<p class="note" style="margin-top:8px"><b>Why these look low:</b> here an &ldquo;event&rdquo; is any day a trigger&rsquo;s written criteria were met in the PSA (for example 2 stations with Wind conditions), whatever the fuels. The criteria are met far more often than High Risk is issued, since High Risk is reserved for the most critical days, so most of those days count as missed and the forecasts-per-event ratio sits well below 1. The first card (High Risk forecasts whose own trigger&rsquo;s conditions were met) is the one that says whether High Risk days were justified.</p>` : ""}
-    <p class="note" style="margin-top:4px">Standard scores, for reference: POD ${pct(X.pod)} · FAR ${pct(X.far)} · CSI ${num(X.csi)} · bias ${num(X.bias)} · Peirce ${isFinite(pss) ? pss.toFixed(2) : "–"}.</p>
+    ${WXT ? `<p class="note" style="margin-top:8px"><b>What counts as an event:</b> a trigger&rsquo;s written criteria met in the PSA (for example 2 stations with Wind conditions) <b>while the PSA&rsquo;s observed fuels were dry</b> (yellow or brown, not green, from the GACC&rsquo;s dryness breakpoints), since High Risk isn&rsquo;t issued on green fuels. Lightning counts only as storms over 30%+ of the PSA with low RH, or a day confirmed by hand. A High Risk forecast verifies when its own trigger&rsquo;s weather happened on dry fuels. Where a PSA has no dryness breakpoints, the weather alone counts.</p>` : ""}
+    ${WXT ? byTrig() : ""}
+    <p class="note" style="margin-top:4px">Standard scores, for reference: POD ${pct(X.pod)} · FAR ${pct(X.far)} · CSI ${num(X.csi)}${WXT ? "" : ` · bias ${num(X.bias)} · Peirce ${isFinite(pss) ? pss.toFixed(2) : "–"}`}.</p>
   </div>`;
+
+  // ---- 3. compared with a simple rule (persistence): "High Risk whenever the event happened the day before the
+  // forecast was issued". Both are scored against the same event (any trigger, or a significant fire), on the same days.
+  {
+    const B = { f: { a: 0, b: 0, c: 0, d: 0 }, p: { a: 0, b: 0, c: 0, d: 0 } }, tally = (t, fc, ob) => fc && ob ? t.a++ : fc ? t.b++ : ob ? t.c++ : t.d++;
+    for (const r of scored) {
+      if (+r.lead_day !== lead || !r.issue_date) continue;
+      const k = r.psa + "|" + r.valid_date, kp = r.psa + "|" + addDays(r.issue_date, -1);
+      if (obsDef === "wx" && (!wxChecked.has(k) || !wxChecked.has(kp))) continue;
+      // significant fires themselves (no high lightning days: those come from a running multi-day total, so
+      // "yesterday was one" nearly guarantees today is, which would hand the rule a free win)
+      const any = x => obsDef === "fire" ? fireObs.has(x) : evOf.any(x);
+      const ob = any(k);
+      tally(B.f, yes(r), ob); tally(B.p, any(kp), ob);
+    }
+    const sc = t => { const pod = t.a / (t.a + t.c), pofd = t.b / (t.b + t.d); return { ok: t.a / (t.a + t.b), pod, pss: pod - pofd, csi: t.a / (t.a + t.b + t.c), n: t.a + t.b }; };
+    const F = sc(B.f), P = sc(B.p), gain = isFinite(F.pss) && isFinite(P.pss) && P.pss < 1 ? (F.pss - P.pss) / (1 - P.pss) : NaN;
+    const nDays = B.f.a + B.f.b + B.f.c + B.f.d, f2 = x => isFinite(x) ? x.toFixed(2) : "–";
+    const verdictTxt = !isFinite(gain) ? "Not enough days to compare." : gain > 0.05 ? `The forecasts did <b>better</b> than the simple rule.` : gain < -0.05 ? `The forecasts did <b>worse</b> than the simple rule.` : `The forecasts did <b>about the same</b> as the simple rule.`;
+    const evName = { fire: "a significant fire", wx: "trigger weather on dry fuels", either: "trigger weather on dry fuels or a significant fire" }[obsDef];
+    if (nDays && obsDef !== "wx") h += `<div class="card"><h2>Compared with a simple rule</h2>
+      <p class="note">The simple rule: <b>forecast ${yesLabel} whenever ${evName} happened in the PSA the day before the forecast was issued</b> (persistence). It needs no forecaster, so beating it shows the forecasts add value. Both are scored on the same ${nn(nDays)} ${U}, against ${evName}${obsDef === "fire" ? "" : " from any trigger"}, whichever trigger was forecast.</p>
+      <div class="stats verdict" style="margin-top:12px">
+        <div class="stat"><span class="vk">Skill over the simple rule</span><b>${isFinite(gain) ? (gain > 0 ? "+" : "") + Math.round(gain * 100) + "%" : "–"}</b>
+          <small>${verdictTxt} 0% = no better than the rule, 100% = perfect, below 0% = worse than the rule. (Peirce skill score of the forecasts relative to the rule&rsquo;s.)</small></div>
+        <div class="stat"><span class="vk">Skill compared with chance</span><b>${f2(F.pss)} <span class="note">vs. ${f2(P.pss)}</span></b>
+          <small>The forecasts&rsquo; Peirce skill score, against the simple rule&rsquo;s.</small></div>
+        <div class="stat"><span class="vk">${yesLabel} that verified</span><b>${pct(F.ok)} <span class="note">vs. ${pct(P.ok)}</span></b>
+          <small>${nn(F.n)} forecasts against ${nn(P.n)} days the rule would have called.</small></div>
+        <div class="stat"><span class="vk">Events caught</span><b>${pct(F.pod)} <span class="note">vs. ${pct(P.pod)}</span></b>
+          <small>Share of days with ${evName} that each had flagged.</small></div>
+      </div></div>`;
+  }
 
   // ---- 3a. Lightning: daily new lightning starts, the running total, and how Lightning forecasts lined up
 
@@ -3851,12 +3916,12 @@ function obsDetail(p, d, r, lead) {
       if (L === "B" && o.heat && o.heat.anom != null) what += `<br><span class="note">Heat vs. 1991&ndash;2020 normal for the date: hottest departure ${o.heat.anom == null ? "&ndash;" : (o.heat.anom >= 0 ? "+" : "") + o.heat.anom.toFixed(0) + "&deg;F"}; ${o.heat.extreme} station${o.heat.extreme === 1 ? "" : "s"} 15&deg;F+ above, ${o.heat.streak} with 3 days at 7&deg;F+ (for reference; not part of the test)</span>`;
     } else if (L === "L") {
       const lw = lightningWx(p + "|" + d), cv = coverOf(p, d), lim = lRhLimit(g), fl = flashOf(p, d);
-      met = met || lw === true;
+      met = lightningObsWx(p + "|" + d);
       what = !flLast(g) || d > flLast(g) ? "lightning counts don&rsquo;t cover this day yet" :
         `${fl.toLocaleString("en-US")} cloud-to-ground ${g === "AK" ? "strikes" : "flashes"}${cv ? `, lightning in ${Math.round(cv.frac * 100)}% of the PSA (needs ${Math.round(LWX_COVER * 100)}%)` : fl ? ", coverage not computed yet" : ""}` +
         `${lim != null ? `; lowest station min RH ${fv(o.min_rh, "%")} (needs under ${lim}%)` : ""}` + (lw === null ? " &mdash; not known yet" : "");
       const hb = hotBefore(p, d); if (hb) what += `; hot days before: ${hb.n} of ${hb.of}`;
-      if (obsL.includes("L")) what += " &middot; confirmed by hand";
+      if (handConfirmedL(p + "|" + d)) what += " &middot; confirmed by hand";
     } else what = obsL.includes(L) ? "confirmed by hand" : "checked by hand (Confirm triggers tab)";
     return `<tr class="trigrow" data-trig="${esc(L)}" tabindex="0" title="Click to see each station"${fc ? ' style="background:color-mix(in srgb, var(--accent) 9%, transparent)"' : ""}><td><span class="twist">&#9656;</span> <span class="tag ${CAT[L] ? CAT[L].cls : ""}">${esc(L)}</span> ${esc(t.name || L)}${fc ? ` <span class="note">(forecast)</span>` : ""}</td>
       <td style="font-family:inherit;white-space:normal;max-width:380px" class="note">${esc(t.description || "")}</td><td style="text-align:left;white-space:normal">${what}</td><td>${met ? yes : no}</td></tr><tr class="tdet" data-for="${esc(L)}" hidden><td colspan="4"></td></tr>`;
