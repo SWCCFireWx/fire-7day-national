@@ -269,8 +269,21 @@ def load_psas():
         return {f["properties"]["psa"]: f["geometry"] for f in json.load(fh)["features"]}
 
 
+def _missing_gacc(path, psas):
+    """True when the saved station list has no station for a GACC that now has PSA boundaries (Alaska, once AICC's
+    boundaries arrived), so the list is fetched again instead of waiting out its refresh period."""
+    if not os.path.exists(path):
+        return True
+    have = {r.get("gacc") for r in read_csv(path)}
+    want = {gaccs.gacc_of(p) for p in psas}
+    gone = want - have
+    if gone:
+        print(f"  station list {os.path.basename(path)} has nothing for {', '.join(sorted(gone))}; fetching it again")
+    return bool(gone)
+
+
 def load_raws(psas):
-    if stale(RAWS_LIST):
+    if stale(RAWS_LIST) or _missing_gacc(RAWS_LIST, psas):
         locate, rows = make_locator(psas), {}
         for st in gaccs.STATES:
             page = 0
@@ -304,7 +317,7 @@ def load_raws(psas):
 
 def load_asos(psas):
     """ASOS/AWOS sites (Iowa Environmental Mesonet station networks) that sit inside a PSA."""
-    if stale(ASOS_LIST):
+    if stale(ASOS_LIST) or _missing_gacc(ASOS_LIST, psas):
         locate, rows = make_locator(psas), {}
         nets = [f"{st}_ASOS" for st in gaccs.STATES] + ["AWOS"]       # AWOS: Iowa's separate network
         for net in nets:

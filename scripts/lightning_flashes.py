@@ -152,6 +152,7 @@ def run(first=FIRST_YEAR, deadline=None, idx=None):
                                  "waiting": [f for f in want if f not in seen], "checked_utc": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime())}
     if not todo:
         status()
+        psa_tile_counts(vw.load_psas())     # the website needs these for coverage even when no file is new
         print("Lightning flashes: up to date")
         return
     psas = vw.load_psas()
