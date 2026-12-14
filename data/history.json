@@ -10,7 +10,7 @@
   "through": "2026-09-28"
  },
  "akff": {
-  "checked_utc": "2026-12-13T18:26Z",
+  "checked_utc": "2026-12-14T08:15Z",
   "current_read": {},
   "done": {},
   "left": 231,
@@ -2692,7 +2692,7 @@
  },
  "flashes_format": 2,
  "flashes_status": {
-  "checked_utc": "2026-12-13T18:25Z",
+  "checked_utc": "2026-12-14T08:15Z",
   "files": 23,
   "read": 23,
   "through_month": "2026-12",
@@ -3208,7 +3208,7 @@
   }
  },
  "heat": {
-  "checked_utc": "2026-12-13T18:27Z",
+  "checked_utc": "2026-12-14T08:18Z",
   "extreme_f": 15,
   "format": 1,
   "streak_days": 3,
@@ -3220,7 +3220,7 @@
   2022
  ],
  "mrms": {
-  "checked_utc": "2026-12-13T03:18Z",
+  "checked_utc": "2026-12-14T08:16Z",
   "done": [
    "2025-05-01",
    "2025-05-02",
@@ -3812,7 +3812,8 @@
    "2026-12-09",
    "2026-12-10",
    "2026-12-11",
-   "2026-12-12"
+   "2026-12-12",
+   "2026-12-13"
   ],
   "first": "2025-05-01",
   "format": 2,
@@ -3853,10 +3854,10 @@
   "SC",
   "SW"
  ],
- "updated_utc": "2026-12-13T18:27:50Z",
+ "updated_utc": "2026-12-14T08:18:12Z",
  "weather": {
   "AK": {
-   "before": "2026-12-13",
+   "before": "2026-12-14",
    "days": 612,
    "done": 0,
    "station_redo": 0
