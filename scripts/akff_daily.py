@@ -18,6 +18,7 @@ two weeks are read again each run, since AKFF revises recent days. Run by the ba
     python scripts/akff_daily.py
 """
 import csv
+import re
 import io
 import json
 import os
@@ -62,10 +63,27 @@ class _KeepPost(urllib.request.HTTPRedirectHandler):
 _opener = urllib.request.build_opener(_KeepPost)
 
 
-def post(psa, d0, d1):
-    f = {"dtype": "daily", "stid": "", "area": "", "fwz": "", "psa": psa,
-         "sy-d": d0.year, "sm-d": d0.month, "sd-d": d0.day, "ey-d": d1.year, "em-d": d1.month, "ed-d": d1.day,
-         "daily-startdate": d0.strftime("%Y%m%d"), "daily-enddate": d1.strftime("%Y%m%d")}
+# The AKFF form also has hourly and other date pickers, and the server wants their fields filled in even for a daily
+# download ("Missing argument sy-h!"). Fields it asked for are remembered here and sent from then on.
+_extra = {"sy-h", "sm-h", "sd-h", "sh-h", "ey-h", "em-h", "ed-h", "eh-h"}
+_MISSING = re.compile(r"Missing argument\s+([\w\-]+)", re.I)
+
+
+def _value(name, d0, d1):
+    """A value for a date-picker field named like sy-h (start year, hourly) or hourly-enddate."""
+    n = name.lower()
+    m = re.fullmatch(r"([se])([ymdh])-\w+", n)
+    if m:
+        d = d0 if m.group(1) == "s" else d1
+        return {"y": d.year, "m": d.month, "d": d.day, "h": 0 if m.group(1) == "s" else 23}[m.group(2)]
+    if n.endswith("startdate"):
+        return d0.strftime("%Y%m%d")
+    if n.endswith("enddate"):
+        return d1.strftime("%Y%m%d")
+    return ""
+
+
+def _send(f):
     body = urllib.parse.urlencode(f).encode()
     req = urllib.request.Request(URL, data=body, method="POST", headers={
         "User-Agent": "fire-7day-verification", "Content-Type": "application/x-www-form-urlencoded", "Referer": URL})
@@ -77,6 +95,22 @@ def post(psa, d0, d1):
             if k == 2:
                 raise
             time.sleep(5 * (k + 1))
+
+
+def post(psa, d0, d1):
+    f = {"dtype": "daily", "stid": "", "area": "", "fwz": "", "psa": psa,
+         "sy-d": d0.year, "sm-d": d0.month, "sd-d": d0.day, "ey-d": d1.year, "em-d": d1.month, "ed-d": d1.day,
+         "daily-startdate": d0.strftime("%Y%m%d"), "daily-enddate": d1.strftime("%Y%m%d")}
+    for _ in range(25):                        # each answer can name one more missing field
+        for name in _extra:
+            f.setdefault(name, _value(name, d0, d1))
+        text = _send(f)
+        m = _MISSING.search(text[:2000])
+        if not m or m.group(1) in f:
+            return text
+        print(f"AKFF: the form also wants '{m.group(1)}'; adding it")
+        _extra.add(m.group(1))
+    return text
 
 
 _shown = set()
