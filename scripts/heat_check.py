@@ -236,8 +236,8 @@ def run_gacc(code):
     hd = os.path.join(gaccs.gacc_dir(code), "history")
     for y, rows in by_year.items():
         vw.write_csv(os.path.join(hd, f"heat_{y}.csv"), sorted(rows, key=lambda r: (r["date"], r["psa"])), HEAT_COLS)
-    met = sum(1 for r in per.values() if r["stations"] >= need)
-    print(f"Heat check: {code}: {met:,} PSA-days with {need}+ stations {EXTREME_F}F+ above normal (or {STREAK_DAYS} days at {STREAK_F}F+), RH {rh_max:g}% or less")
+    met = sum(1 for (ds, p), r in per.items() if ds >= "2023" and r["p90"] >= need)
+    print(f"Heat check: {code}: {met:,} PSA-days with {need}+ stations at or above their 95th percentile high, RH {rh_max:g}% or less")
     return met
 
 
