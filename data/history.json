@@ -1,16 +1,16 @@
 {
  "ak_lightning_files": {
-  "CurrentYearLightning_TXT.zip": "Sun, 13 Dec 2026 15:18:39 GMT",
+  "CurrentYearLightning_TXT.zip": "Mon, 14 Dec 2026 15:18:50 GMT",
   "Historical_Lightning_2012_forward_as_txt.zip": "Fri, 06 Nov 2026 18:52:37 GMT"
  },
  "ak_lightning_format": 2,
  "ak_lightning_status": {
-  "checked_utc": "2026-12-13T18:25Z",
+  "checked_utc": "2026-12-14T19:54Z",
   "first": "2015-01-14",
   "through": "2026-09-28"
  },
  "akff": {
-  "checked_utc": "2026-12-14T08:15Z",
+  "checked_utc": "2026-12-14T19:55Z",
   "current_read": {},
   "done": {},
   "left": 231,
@@ -2692,10 +2692,10 @@
  },
  "flashes_format": 2,
  "flashes_status": {
-  "checked_utc": "2026-12-14T08:15Z",
-  "files": 23,
-  "read": 23,
-  "through_month": "2026-12",
+  "checked_utc": "2026-12-14T19:53Z",
+  "files": 22,
+  "read": 22,
+  "through_month": "2026-11",
   "waiting": []
  },
  "gaccs": {
@@ -3854,7 +3854,7 @@
   "SC",
   "SW"
  ],
- "updated_utc": "2026-12-14T08:18:12Z",
+ "updated_utc": "2026-12-14T19:55:29Z",
  "weather": {
   "AK": {
    "before": "2026-12-14",
