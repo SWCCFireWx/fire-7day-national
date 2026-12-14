@@ -2,7 +2,9 @@ name: Backfill past years
 
 # Fills in observed weather (RAWS, ASOS/AWOS, ERC, BI), lightning, fire starts and the other history files in
 # data/<GACC>/history/. Each run works about an hour and saves. While work is left, a run starts the next one as soon
-# as it has saved; the hourly schedule is the backup (a scheduled run waits if one is already going).
+# as it has saved. When nothing is left, it waits out the rest of the hour and then starts the next run, so the
+# backfill keeps checking every hour on its own: GitHub's own hourly schedule is best-effort and often skips hours.
+# The schedule below is only a backup that restarts the cycle if it ever stops.
 # When everything is filled in, runs finish in a few minutes. Progress: the Data status tab, or data/history.json.
 # It never touches the nightly files, so it can run alongside the nightly archive.
 
@@ -30,6 +32,9 @@ jobs:
     env:
       PYTHONUNBUFFERED: "1"
     steps:
+      - name: Note the start time
+        run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
@@ -45,7 +50,7 @@ jobs:
         run: |
           git config user.name  "forecast-archiver"
           git config user.email "actions@users.noreply.github.com"
-          git add data/history.json data/*/history/
+          git add data/history.json data/psa_tile_counts.csv data/*/history/
           if git diff --cached --quiet; then
             echo "Nothing new to save."
             exit 0
@@ -64,3 +69,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run backfill.yml --ref "${{ github.ref_name }}" -f minutes="${{ inputs.minutes || '60' }}"
+
+      - name: Keep the hourly cycle going
+        if: success() && steps.fill.outputs.more != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          left=$(( 3600 - ( $(date +%s) - $STARTED ) ))
+          if [ "$left" -gt 0 ]; then echo "Nothing left to do now; next check in $(( left / 60 )) minutes."; sleep "$left"; fi
+          gh workflow run backfill.yml --ref "${{ github.ref_name }}" -f minutes="${{ inputs.minutes || '60' }}"
