@@ -10,7 +10,7 @@
   "through": "2026-09-28"
  },
  "akff": {
-  "checked_utc": "2026-12-15T06:27Z",
+  "checked_utc": "2026-12-15T07:27Z",
   "current_read": {
    "AK00": "2026-12-15",
    "AK01E": "2026-12-15",
@@ -2988,7 +2988,7 @@
  },
  "flashes_format": 2,
  "flashes_status": {
-  "checked_utc": "2026-12-15T06:27Z",
+  "checked_utc": "2026-12-15T07:27Z",
   "files": 22,
   "read": 22,
   "through_month": "2026-11",
@@ -3036,7 +3036,12 @@
     2025,
     2026
    ],
-   "heat": [],
+   "heat": [
+    2023,
+    2024,
+    2025,
+    2026
+   ],
    "lightning_auto": true,
    "mrms_flashes": [],
    "observed": [
@@ -3522,7 +3527,7 @@
   }
  },
  "heat": {
-  "checked_utc": "2026-12-15T06:28Z",
+  "checked_utc": "2026-12-15T07:29Z",
   "extreme_f": 15,
   "format": 1,
   "streak_days": 3,
@@ -4169,10 +4174,10 @@
   "SC",
   "SW"
  ],
- "updated_utc": "2026-12-15T06:28:50Z",
+ "updated_utc": "2026-12-15T07:29:03Z",
  "weather": {
   "AK": {
-   "before": "2026-12-15",
+   "before": "2026-12-04",
    "days": 612,
    "done": 612,
    "station_redo": 0
