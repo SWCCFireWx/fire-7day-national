@@ -10,7 +10,7 @@
   "through": "2026-09-28"
  },
  "akff": {
-  "checked_utc": "2026-12-15T16:29Z",
+  "checked_utc": "2026-12-15T17:29Z",
   "current_read": {
    "AK00": "2026-12-15",
    "AK01E": "2026-12-15",
@@ -2984,14 +2984,14 @@
   "nldn-tiles-202609.csv.gz": "2026-10-05 11:49",
   "nldn-tiles-202610.csv.gz": "2026-11-05 13:14",
   "nldn-tiles-202611.csv.gz": "2026-12-05 13:09",
-  "nldn-tiles-202612.csv.gz": "2026-12-13 11:39"
+  "nldn-tiles-202612.csv.gz": "2026-12-15 11:38"
  },
  "flashes_format": 2,
  "flashes_status": {
-  "checked_utc": "2026-12-15T16:29Z",
-  "files": 22,
-  "read": 22,
-  "through_month": "2026-11",
+  "checked_utc": "2026-12-15T17:29Z",
+  "files": 23,
+  "read": 23,
+  "through_month": "2026-12",
   "waiting": []
  },
  "gaccs": {
@@ -3527,7 +3527,7 @@
   }
  },
  "heat": {
-  "checked_utc": "2026-12-15T16:30Z",
+  "checked_utc": "2026-12-15T17:31Z",
   "extreme_f": 15,
   "format": 1,
   "streak_days": 3,
@@ -4174,7 +4174,7 @@
   "SC",
   "SW"
  ],
- "updated_utc": "2026-12-15T16:30:40Z",
+ "updated_utc": "2026-12-15T17:31:29Z",
  "weather": {
   "AK": {
    "before": "2026-12-04",
