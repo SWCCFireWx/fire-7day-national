@@ -1,16 +1,16 @@
 {
  "ak_lightning_files": {
-  "CurrentYearLightning_TXT.zip": "Mon, 14 Dec 2026 15:18:50 GMT",
+  "CurrentYearLightning_TXT.zip": "Thu, 17 Dec 2026 16:18:56 GMT",
   "Historical_Lightning_2012_forward_as_txt.zip": "Fri, 06 Nov 2026 18:52:37 GMT"
  },
  "ak_lightning_format": 2,
  "ak_lightning_status": {
-  "checked_utc": "2026-12-14T19:54Z",
+  "checked_utc": "2026-12-17T16:38Z",
   "first": "2015-01-14",
   "through": "2026-09-28"
  },
  "akff": {
-  "checked_utc": "2026-12-17T15:37Z",
+  "checked_utc": "2026-12-17T16:38Z",
   "current_read": {
    "AK00": "2026-12-17",
    "AK01E": "2026-12-17",
@@ -2988,7 +2988,7 @@
  },
  "flashes_format": 2,
  "flashes_status": {
-  "checked_utc": "2026-12-17T15:37Z",
+  "checked_utc": "2026-12-17T16:37Z",
   "files": 23,
   "read": 23,
   "through_month": "2026-12",
@@ -3527,7 +3527,7 @@
   }
  },
  "heat": {
-  "checked_utc": "2026-12-17T15:39Z",
+  "checked_utc": "2026-12-17T16:40Z",
   "extreme_f": 15,
   "format": 1,
   "streak_days": 3,
@@ -4176,7 +4176,7 @@
   "SC",
   "SW"
  ],
- "updated_utc": "2026-12-17T15:39:22Z",
+ "updated_utc": "2026-12-17T16:40:18Z",
  "weather": {
   "AK": {
    "before": "2026-12-04",
