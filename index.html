@@ -1678,14 +1678,16 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", paintThe
 paintThemeBtn();
 
 // ------------------------------------------------------------------ readable trigger descriptions
+const monthsTxt = t => { const m = (t && t.months) || [4, 5, 6, 7, 8, 9], N = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]; return m.length > 1 ? N[m[0]] + "–" + N[m[m.length - 1]] : N[m[0]]; };
 function trigDesc(t) {
   if (t.method === "manual") return "Confirmed by hand (observed days entered on the Confirm triggers tab)";
   const c = [];
-  if (t.wind) c.push(`${t.wind.sustained_mph != null ? `sustained wind ≥ ${t.wind.sustained_mph} mph` : ""}${t.wind.gust_mph != null ? `${t.wind.sustained_mph != null ? " or " : ""}gusts ≥ ${t.wind.gust_mph} mph for ${t.wind.gust_hours || 1}+ hr` : ""}${t.rh_max != null ? ` with RH ≤ ${t.rh_max}% in the same hours` : ""}`);
+  if (t.wind) c.push(`${t.wind.sustained_mph != null ? `sustained wind ≥ ${t.wind.sustained_mph} mph` : ""}${t.wind.gust_mph != null ? `${t.wind.sustained_mph != null ? " or " : ""}gusts ≥ ${t.wind.gust_mph} mph for ${t.wind.gust_hours || 1}+ hr` : ""}${t.rh_max != null ? ` with RH ≤ ${t.rh_max}% in the same hours` : ""}${t.wind.gust_mph_high != null ? `, or gusts ≥ ${t.wind.gust_mph_high} mph with RH ≤ ${t.wind.rh_max_high ?? 100}%` : ""}`);
   else if (t.rh_max != null) c.push(`afternoon RH ≤ ${t.rh_max}%`);
-  if (t.temp_above_typical != null) c.push((t.letter || "").toUpperCase() === "B" ? "max temp at or above the station&rsquo;s 95th percentile for the date (Apr&ndash;Sep)" : `max temp ≥ ${t.temp_above_typical}°F above typical peak-season max`);
+  if (t.temp_above_typical != null) c.push((t.letter || "").toUpperCase() === "B" ? `max temp at or above the station’s 95th percentile for the date (${monthsTxt(t)})` : `max temp ≥ ${t.temp_above_typical}°F above typical peak-season max`);
   if (t.erc_min != null) c.push(`ERC ≥ ${t.erc_min}`);
   if (t.bi_min != null) c.push(`BI ≥ ${t.bi_min}`);
+  if (t.months && t.months.length) c.push(`checked ${monthsTxt(t)} only`);
   return c.join("; ") || "–";
 }
 function trigTable(set, showSet) {
@@ -2482,7 +2484,7 @@ function exportSections(D) {
       else {
         if (t.wind) c.push(`wind ${t.wind.sustained_mph != null ? "≥ " + t.wind.sustained_mph + " mph" : ""}${t.wind.gust_mph != null ? `${t.wind.sustained_mph != null ? " or " : ""}gusts ≥ ${t.wind.gust_mph} mph for ${t.wind.gust_hours || 1}+ hr` : ""}`);
         if (t.rh_max != null) c.push(`RH ≤ ${t.rh_max}%`);
-        if (t.temp_above_typical != null) c.push((t.letter || "").toUpperCase() === "B" ? "max temp at or above the station&rsquo;s 95th percentile for the date (Apr&ndash;Sep)" : `max temp ≥ typical + ${t.temp_above_typical}°F`);
+        if (t.temp_above_typical != null) c.push((t.letter || "").toUpperCase() === "B" ? `max temp at or above the station’s 95th percentile for the date (${monthsTxt(t)})` : `max temp ≥ typical + ${t.temp_above_typical}°F`);
         if (t.erc_min != null) c.push(`ERC ≥ ${t.erc_min}`);
         if (t.bi_min != null) c.push(`BI ≥ ${t.bi_min}`);
       }
@@ -3854,12 +3856,13 @@ async function trigStations(p, d, L) {
     let extra = "", p95 = null, dep = null;
     if (L === "W") {
       const sOK = w.sustained_mph != null && ws != null && ws >= w.sustained_mph, gOK = w.gust_mph != null && gu != null && gu >= w.gust_mph;
-      if (!sOK && !gOK) why.push(`wind ${f0(ws)} mph${w.sustained_mph != null ? ` (needs ${w.sustained_mph})` : ""} and gusts ${f0(gu)}${w.gust_mph != null ? ` (needs ${w.gust_mph})` : ""}`);
-      if (rhMax != null && (rh == null || rh > rhMax)) why.push(`RH ${f0(rh)}% (needs ${rhMax}% or less)`);
+      const hiOK = w.gust_mph_high != null && gu != null && gu >= w.gust_mph_high && rh != null && rh <= (w.rh_max_high ?? 100);
+      if (!hiOK && !sOK && !gOK) why.push(`wind ${f0(ws)} mph${w.sustained_mph != null ? ` (needs ${w.sustained_mph})` : ""} and gusts ${f0(gu)}${w.gust_mph != null ? ` (needs ${w.gust_mph})` : ""}`);
+      if (!hiOK && rhMax != null && (rh == null || rh > rhMax)) why.push(`RH ${f0(rh)}% (needs ${rhMax}% or less${w.gust_mph_high != null ? `, or ${w.rh_max_high ?? 100}% or less with gusts of ${w.gust_mph_high}+ mph` : ""})`);
       if (!met && !why.length) why.push(`the wind and low RH didn&rsquo;t happen in the same hours${w.gust_hours ? `, or gusts lasted under ${w.gust_hours} hours` : ""}`);
     } else if (L === "B" && p90s.size) {
-      const q = p90s.get(String(r.station_id) + "|" + d.slice(5)), inSeason = +d.slice(5, 7) >= 4 && +d.slice(5, 7) <= 9;
-      if (!inSeason) why.push("outside April&ndash;September");
+      const q = p90s.get(String(r.station_id) + "|" + d.slice(5)), inSeason = (t.months || [4, 5, 6, 7, 8, 9]).includes(+d.slice(5, 7));
+      if (!inSeason) why.push(`outside ${monthsTxt(t)}`);
       else if (!q) why.push("not enough history for a 95th percentile");
       else if (tx == null || tx < q.v) why.push(`max ${f0(tx)}&deg;F (95th percentile for the date is ${q.v}&deg;F, from ${q.n} highs)`);
       if (rhMax != null && (rh == null || rh > rhMax)) why.push(`RH ${f0(rh)}% (needs ${rhMax}% or less)`);
@@ -3881,7 +3884,7 @@ async function trigStations(p, d, L) {
   }).sort((a, b) => b.ok - a.ok || (a.why.length - b.why.length) || String(a.name).localeCompare(String(b.name)));
   const okN = out.filter(x => x.ok).length;
   const note = L === "B" && !p90s.size ? `The 95th percentile values haven&rsquo;t been worked out yet (the next backfill run does it), so for now this shows the old test, 5&deg;F over the typical peak. ${okN} of ${out.length} station${out.length === 1 ? "" : "s"} met that.`
-    : L === "B" && p90s.size ? `${okN} of ${out.length} station${out.length === 1 ? "" : "s"} had a high at or above their own 95th percentile for this time of year (the top 5% of their highs within 15 days of the date, every year on hand since 2015) with RH ${rhMax != null ? rhMax : 15}% or less. April&ndash;September only. The &ldquo;vs. normal&rdquo; column is for reference.`
+    : L === "B" && p90s.size ? `${okN} of ${out.length} station${out.length === 1 ? "" : "s"} had a high at or above their own 95th percentile for this time of year (the top 5% of their highs within 15 days of the date, every year on hand since 2015) with RH ${rhMax != null ? rhMax : 15}% or less. ${monthsTxt(t)} only. The &ldquo;vs. normal&rdquo; column is for reference.`
     : L === "L" ? `Lightning itself is judged for the whole PSA (see above); this lists each station&rsquo;s RH against the ${lim != null ? lim + "%" : "RH"} limit.`
     : `${okN} of ${out.length} station${out.length === 1 ? "" : "s"} met it. The check uses each station&rsquo;s hourly values in the afternoon, so a station can pass on its daily highs and lows but still miss when the wind (or heat) and low RH didn&rsquo;t line up in the same hours.`;
   return `<p class="note" style="margin:4px 0 6px">${note}</p><div class="scroll"><table class="list num sttbl">

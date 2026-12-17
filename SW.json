@@ -1,0 +1,82 @@
+{
+  "_readme": "Settings for this GACC. Edit from the website's Criteria tab.",
+  "code": "SW",
+  "center": "SWCC",
+  "name": "Southwest",
+  "timezone": "America/Denver",
+  "editors": [],
+  "criteria_sets": {
+    "Standard": {
+      "description": "Southwest High Risk triggers as written in the 7-Day trigger criteria.",
+      "stations_needed": {
+        "default": 2,
+        "small_psa_station_count": 3,
+        "small_psa_needed": 1
+      },
+      "triggers": [
+        {
+          "letter": "W",
+          "name": "Wind",
+          "color": "orange",
+          "method": "auto",
+          "description": "Surface wind gusts over 50 mph with RH below 15% (generally) and moderate to high instability, typically with 700 mb winds over 45 kt. With gusts over 60 mph, RH can be higher (20-35% in timber, 20-40% in finer fuels). ERCs at or above the 80th percentile (timber) should be considered. A step up from typical Red Flag conditions.",
+          "wind": {
+            "sustained_mph": null,
+            "gust_mph": 50,
+            "gust_hours": 1,
+            "gust_mph_high": 60,
+            "rh_max_high": 35
+          },
+          "rh_max": 14,
+          "temp_above_typical": null,
+          "erc_min": null
+        },
+        {
+          "letter": "L",
+          "name": "Lightning",
+          "color": "red",
+          "method": "manual",
+          "description": "Scattered dry thunderstorms with strong steering flow (700-500 mb over 20 kt) on dry fuels (ERC above the 85th percentile; not after wetting rain). Surface dew points 27-35 F; RH below 20% after the storms (single digits to teens), poor recovery, breezy to windy. Ingredients: 850-500 mb RH 35% or less, sfc Td 37 F or less, 700 mb dew point depression 25 C or more, PWAT 0.35 in or less, LI -1 to 1.",
+          "wind": null,
+          "rh_max": null,
+          "temp_above_typical": null,
+          "erc_min": null
+        },
+        {
+          "letter": "B",
+          "name": "Burn Environment",
+          "color": "orange",
+          "method": "auto",
+          "description": "Generally May 1 to July 31 (rarely outside it, e.g. a March heat wave). Reserved for high instability that could lead to extreme fire behavior, with min RH below 20%, generally single digits for a long duration, and temperatures typically 15-20 F above normal. Wind is not a consideration.",
+          "wind": null,
+          "rh_max": 19,
+          "temp_above_typical": 5,
+          "erc_min": null,
+          "months": [
+            5,
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  },
+  "schedule": [
+    {
+      "from": "2026-01-01",
+      "set": "Standard",
+      "note": "Starting criteria"
+    }
+  ],
+  "typical_max": {
+    "base_f_at_1000ft": 106,
+    "drop_per_1000ft": 3.5
+  },
+  "typical_peak_max_f": {},
+  "erc_fuel_model": "Y",
+  "afternoon_hours": {
+    "start": 10,
+    "end": 20
+  },
+  "dry_rh_context": 20
+}
