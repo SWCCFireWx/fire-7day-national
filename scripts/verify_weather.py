@@ -709,7 +709,11 @@ def station_hits(trig, hours, summ, typ, erc, bi=None):
     if w:
         used = True
         sus = gust = 0
+        hi_g, hi_rh = w.get("gust_mph_high"), w.get("rh_max_high")     # optional second tier: stronger gusts, higher RH
         for hr, t, rh, ws, g in hours:
+            if hi_g is not None and g is not None and g >= hi_g and rh is not None and (hi_rh is None or rh <= hi_rh):
+                gust += 1
+                continue
             if rhmax is not None and (rh is None or rh > rhmax):
                 continue
             if w.get("sustained_mph") is not None and ws is not None and ws >= w["sustained_mph"]:
@@ -740,7 +744,8 @@ def station_hits(trig, hours, summ, typ, erc, bi=None):
 def evaluate(g, cfg, d, saved, stations, psas):
     set_name, cs = gaccs.criteria_for(d, cfg)
     SN, aft = cs.get("stations_needed") or {}, cfg.get("afternoon_hours") or {"start": 10, "end": 20}
-    autos = [t for t in cs.get("triggers", []) if t.get("method") == "auto"]
+    mon = int(str(d)[5:7])
+    autos = [t for t in cs.get("triggers", []) if t.get("method") == "auto" and (not t.get("months") or mon in t["months"])]
     meta = {str(s["station_id"]): s for s in stations}
     obs = dict(saved.get("raws") or {})
     if cfg.get("use_asos", True):

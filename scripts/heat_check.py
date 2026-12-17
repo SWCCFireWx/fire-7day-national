@@ -140,7 +140,8 @@ def b_rule(code):
     for s in (cfg.get("criteria_sets") or {}).values():
         for t in s.get("triggers") or []:
             if (t.get("letter") or "").upper() == "B":
-                return float(t.get("rh_max") or 15), 2
+                months = set(t.get("months") or range(SEASON[0], SEASON[1] + 1))   # e.g. SW: May-July only
+                return float(t.get("rh_max") or 15), 2, months
     return None
 
 
@@ -187,7 +188,7 @@ def run_gacc(code):
     rule = b_rule(code)
     if not rule:
         return 0
-    rh_max, need = rule
+    rh_max, need, months = rule
     try:
         norms = station_normals(code)
     except Exception as e:                      # the normals are for the far-above-normal test only; the top-10% test goes on
@@ -203,7 +204,7 @@ def run_gacc(code):
         q = station_p90(days)
         p90rows += [{"station_id": sid, "md": md, "p90": round(v), "n": n} for md, (v, n) in sorted(q.items())]
         for ds, (t, h) in days.items():
-            if ds < "2023" or not (SEASON[0] <= int(ds[5:7]) <= SEASON[1]) or h is None or h > rh_max:
+            if ds < "2023" or int(ds[5:7]) not in months or h is None or h > rh_max:
                 continue
             v = q.get(ds[5:])
             if v and t >= v[0]:

@@ -74,10 +74,17 @@ def clean_trigger(t, where):
         out["wind"] = {"sustained_mph": number(w.get("sustained_mph"), *COND_LIMITS["sustained_mph"], f"{where} {letter} sustained wind"),
                        "gust_mph": number(w.get("gust_mph"), *COND_LIMITS["gust_mph"], f"{where} {letter} gusts"),
                        "gust_hours": number(w.get("gust_hours") or 1, *COND_LIMITS["gust_hours"], f"{where} {letter} gust hours", True)}
+        for k, lim in (("gust_mph_high", (1, 150)), ("rh_max_high", (1, 100))):     # optional second tier
+            v = number(w.get(k), *lim, f"{where} {letter} {k.replace('_', ' ')}")
+            if v is not None:
+                out["wind"][k] = v
         if out["wind"]["sustained_mph"] is None and out["wind"]["gust_mph"] is None:
             out["wind"] = None
     for k in ("rh_max", "temp_above_typical", "erc_min", "bi_min"):
         out[k] = number(t.get(k), *COND_LIMITS[k], f"{where} {letter} {k.replace('_', ' ')}")
+    months = sorted({int(m) for m in (t.get("months") or []) if str(m).isdigit() and 1 <= int(m) <= 12})
+    if months:
+        out["months"] = months                 # checked automatically only in these months
     if method == "auto" and not (out["wind"] or any(out[k] is not None for k in ("rh_max", "temp_above_typical", "erc_min", "bi_min"))):
         fail(f"{where}: automatic trigger {letter} needs at least one station condition (wind, RH, temperature, ERC or BI).")
     return out

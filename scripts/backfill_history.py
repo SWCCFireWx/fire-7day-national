@@ -73,7 +73,7 @@ def load_index():
 
 
 def save_index(idx, codes):
-    idx["gaccs"] = {g: {k: years_of(g, k) for k in ("forecasts", "observed", "starts", "fires", "flashes", "mrms_flashes", "akff_psa", "heat")} |
+    idx["gaccs"] = {g: {k: years_of(g, k) for k in ("forecasts", "observed", "starts", "fires", "flashes", "mrms_flashes", "akff_psa", "heat", "rain")} |
                     {"lightning_auto": os.path.exists(os.path.join(gaccs.gacc_dir(g), "history", "lightning_auto.csv"))}
                     for g in codes if os.path.isdir(os.path.join(gaccs.gacc_dir(g), "history"))}
     idx["years"] = sorted({y for v in idx["gaccs"].values() for y in v["forecasts"]})
@@ -690,6 +690,28 @@ def climo_pass(psas, idx, codes, deadline):
     print(f"Temperature history: {got} GACC-weeks read this run, {left} to go")
 
 
+CRIT_FILE = "criteria_checked.json"
+
+
+def criteria_sig(g):
+    """The station-level parts of a GACC's automatic triggers, which decide the past days' observed W/B."""
+    cfg = gaccs.load_config(g) or {}
+    keep = ("letter", "method", "wind", "rh_max", "temp_above_typical", "erc_min", "bi_min", "months")
+    return {n: {"stations_needed": s.get("stations_needed"),
+                "triggers": [{k: t.get(k) for k in keep} for t in s.get("triggers") or [] if t.get("method") == "auto"]}
+            for n, s in sorted((cfg.get("criteria_sets") or {}).items())}
+
+
+def criteria_changed(g):
+    """True once when the criteria differ from those the past days were checked with (history/criteria_checked.json).
+    A GACC without that file is taken as checked with its current criteria, unless the file says "recheck"."""
+    path, now = os.path.join(hdir(g), CRIT_FILE), criteria_sig(g)
+    old = json.load(open(path)) if os.path.exists(path) else now
+    os.makedirs(hdir(g), exist_ok=True)
+    json.dump(now, open(path, "w"), indent=1, sort_keys=True)
+    return old != now
+
+
 def backfill_weather(psas, idx, codes, deadline, only=None):
     stations = [{**s, "type": "RAWS"} for s in vw.load_raws(psas)]
     try:
@@ -710,6 +732,10 @@ def backfill_weather(psas, idx, codes, deadline, only=None):
         new_days = want - done
         # days checked before station values and the quality check were kept: fetch them again (once), since past
         # days keep no hourly values to re-check
+        if criteria_changed(g):          # the station-level criteria changed: check every past day again
+            done_before = vw.station_checked(hdir(g))
+            vw.write_csv(os.path.join(hdir(g), vw.SD_CHECKED), [], ["date"])
+            print(f"{g}: criteria changed; {len(done_before & want)} past days will be fetched and checked again")
         redo[g] = (done & want) - vw.station_checked(hdir(g))
         if redo[g]:
             print(f"{g}: {len(redo[g])} past days to fetch again for station values and the quality check")
@@ -802,6 +828,7 @@ def remaining(idx):
         "NOAA lightning files": len((idx.get("flashes_status") or {}).get("waiting") or []),
         "MRMS days": (idx.get("mrms") or {}).get("left", 0) or 0,
         "AKFF PSA-years": (idx.get("akff") or {}).get("left", 0) or 0,
+        "rain days": (idx.get("rain") or {}).get("left", 0) or 0,
         "temperature-history weeks": (idx.get("climo") or {}).get("_left", 0) or 0,
     }
     return {k: v for k, v in left.items() if v}
@@ -870,6 +897,12 @@ def main():
         save_index(idx, codes)
     except Exception as e:
         print(f"MRMS lightning not updated this run: {e}")
+    try:                                        # MRMS 24-hour rain under the lightning: wet storms aren't dry lightning (up to 15%)
+        import rain_mrms
+        rain_mrms.run(share(0.15), idx)
+        save_index(idx, codes)
+    except Exception as e:
+        print(f"Rain under lightning not updated this run: {e}")
     try:
         lightning_baseline(codes)
     except Exception as e:

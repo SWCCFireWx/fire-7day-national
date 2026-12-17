@@ -19,13 +19,15 @@
           "name": "Wind",
           "color": "orange",
           "method": "auto",
-          "description": "Sustained winds 20 mph or greater or consistent gusts to 35 mph or greater, with RH 15% or less.",
+          "description": "Surface wind gusts over 50 mph with RH below 15% (generally) and moderate to high instability, typically with 700 mb winds over 45 kt. With gusts over 60 mph, RH can be higher (20-35% in timber, 20-40% in finer fuels). ERCs at or above the 80th percentile (timber) should be considered. A step up from typical Red Flag conditions.",
           "wind": {
-            "sustained_mph": 20,
-            "gust_mph": 35,
-            "gust_hours": 2
+            "sustained_mph": null,
+            "gust_mph": 50,
+            "gust_hours": 1,
+            "gust_mph_high": 60,
+            "rh_max_high": 35
           },
-          "rh_max": 15,
+          "rh_max": 14,
           "temp_above_typical": null,
           "erc_min": null
         },
@@ -34,7 +36,7 @@
           "name": "Lightning",
           "color": "red",
           "method": "manual",
-          "description": "Scattered thunderstorms with RH below 20%, preceded by several days of hot temperatures and followed by continued low RH or increased winds.",
+          "description": "Scattered dry thunderstorms with strong steering flow (700-500 mb over 20 kt) on dry fuels (ERC above the 85th percentile; not after wetting rain). Surface dew points 27-35 F; RH below 20% after the storms (single digits to teens), poor recovery, breezy to windy. Ingredients: 850-500 mb RH 35% or less, sfc Td 37 F or less, 700 mb dew point depression 25 C or more, PWAT 0.35 in or less, LI -1 to 1.",
           "wind": null,
           "rh_max": null,
           "temp_above_typical": null,
@@ -45,11 +47,16 @@
           "name": "Burn Environment",
           "color": "orange",
           "method": "auto",
-          "description": "Temperatures much above typical peak fire season maximum values, with RH 15% or less and elevated low-level instability.",
+          "description": "Generally May 1 to July 31 (rarely outside it, e.g. a March heat wave). Reserved for high instability that could lead to extreme fire behavior, with min RH below 20%, generally single digits for a long duration, and temperatures typically 15-20 F above normal. Wind is not a consideration.",
           "wind": null,
-          "rh_max": 15,
+          "rh_max": 19,
           "temp_above_typical": 5,
-          "erc_min": null
+          "erc_min": null,
+          "months": [
+            5,
+            6,
+            7
+          ]
         }
       ]
     }
