@@ -858,7 +858,10 @@ def main():
     share = lambda f: min(deadline, time.time() + f * args.minutes * 60)   # a step's share of this run's minutes
     only = args.gacc.upper() if args.gacc else None
     vw.SAVE_GEO = False
+    print("Loading PSA boundaries (national layer, plus AICC for Alaska)...")
+    t0 = time.time()
     psas = vw.load_psas()
+    print(f"  {len(psas)} PSAs in {time.time() - t0:.0f}s")
     codes = history_codes()
     if not codes:
         print("No past forecasts found (data/<GACC>/history/forecasts_<YEAR>.csv); nothing to backfill.")
@@ -869,12 +872,16 @@ def main():
     save_index(idx, codes)
     if not args.skip_starts:
         try:
+            print("Checking fire starts (NIFC)...")
+            t0 = time.time()
             backfill_starts(psas, idx, codes, only)
+            print(f"  fire starts checked in {time.time() - t0:.0f}s")
             baseline_lightning_starts(psas, idx, codes)
         except Exception as e:
             print(f"Fire starts not backfilled this run: {e}")
     try:                                        # NOAA cloud-to-ground lightning by PSA (up to 40% of the run; the first run reads 2015 on)
         import lightning_flashes
+        print("Checking NOAA lightning files (NCEI)...")
         lightning_flashes.run(lightning_flashes.FIRST_YEAR, share(0.4), idx)
         save_index(idx, codes)
     except Exception as e:

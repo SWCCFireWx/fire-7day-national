@@ -83,6 +83,7 @@ def http(url, body=None, retries=3, timeout=120):
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
+            print(f"  {url.split('?')[0][:90]}: HTTP {e.code} (try {i + 1} of {retries})", flush=True)
             if e.code in (429, 503):      # busy or rate-limited (IEM limits requests per IP): wait and try again
                 try:
                     wait = min(120, max(5, int(e.headers.get("Retry-After") or 0)))
@@ -100,6 +101,8 @@ def http(url, body=None, retries=3, timeout=120):
             last = e
             time.sleep(4 * (i + 1))
         except Exception as e:
+            if "timed out" in str(e).lower():
+                print(f"  {url.split('?')[0][:90]}: no answer in {timeout}s (try {i + 1} of {retries})", flush=True)
             last = e
             time.sleep(4 * (i + 1))
     raise RuntimeError(f"{url[:120]} failed: {last}")
