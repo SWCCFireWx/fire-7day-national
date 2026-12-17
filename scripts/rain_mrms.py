@@ -100,8 +100,8 @@ def qpe_url(day_after):
 
 def read_qpe(raw):
     """(values in inches, lat0, lon0, dlat, dlon, south_up); missing cells are NaN."""
+    pg = lm.pygrib()                       # installs pygrib and numpy the first time
     import numpy as np
-    pg = lm.pygrib()
     with tempfile.NamedTemporaryFile(suffix=".grib2") as fh:
         fh.write(gzip.decompress(raw))
         fh.flush()
@@ -152,6 +152,11 @@ def run(deadline=None, idx=None):
         print("Rain under lightning: up to date")
         return
     print(f"Rain under lightning: {len(todo)} lightning days to read (newest first)")
+    try:
+        lm.pygrib()                         # installs pygrib and numpy if this run hasn't yet
+    except Exception as e:
+        print(f"Rain under lightning: couldn't install the GRIB reader ({e}); will try again next run")
+        return
     psas = vw.load_psas()
     locate, where = vw.make_locator(psas), {}
     n_read, t0 = 0, time.time()
