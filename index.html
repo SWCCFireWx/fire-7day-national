@@ -1007,6 +1007,13 @@ function sigFireSet(minA) {
 // lightning counts don't cover yet fall back to a high lightning day.
 const LWX_FLASHES = 10;        // only used until the coverage (tiles) column has been added to the lightning files
 const LWX_COVER = 0.30;        // scattered storms: lightning in at least 30% of the PSA's 6-mile squares
+// Dry lightning: storms whose lightning squares mostly got a wetting rain (MRMS 24-hour rain, rain_mrms.py) don't count
+const WET_IN = 0.10, WET_SHARE = 0.5;
+let RAIN = new Map();          // "PSA|date" -> {lit, wet, mean} from data/<GACC>/history/rain_<Y>.csv
+const rainOf = k => RAIN.get(k) || null;
+const isWet = k => { const r = rainOf(k); return r && r.lit > 0 ? r.wet / r.lit > WET_SHARE : null; };
+const rainTxt = k => { const r = rainOf(k); if (!r || !r.lit) return ""; const sh = Math.round(r.wet / r.lit * 100);
+  return `${sh}% of the lightning squares got a wetting rain (${WET_IN.toFixed(2)}&Prime;+; average ${r.mean.toFixed(2)}&Prime;)${sh > WET_SHARE * 100 ? " &mdash; wet storms" : " &mdash; dry"}`; };
 let PSA_TILES = new Map(), TILEN = new Map(), PSA_TYP = new Map(), STMETA = new Map();
 function coverOf(p, d) {       // {n, of, frac} or null when the coverage isn't known for that day
   const n = TILEN.get(p + "|" + d), of = PSA_TILES.get(p);
@@ -1036,6 +1043,7 @@ function lightningWx(k) {
   const cv = coverOf(p, d);
   if (!cv) return flashOf(p, d) ? null : false;      // lightning but no coverage yet: not known (the backfill adds it)
   if (cv.frac < LWX_COVER) return false;
+  if (isWet(k) === true) return false;                // more than half the lightning squares got a wetting rain
   const lim = lRhLimit(gaccOf(p)); if (lim == null) return true;
   const o = OBSROW.get(k); const rh = o ? o.min_rh : "";
   return rh !== "" && rh != null && isFinite(+rh) && +rh < lim;
@@ -2952,6 +2960,8 @@ async function renderStatus() {
   const mrBar = MR ? pctBar(mrDone, mrDone + (MR.left || 0), mrDone ? ` <span class="note">through ${(MR.done || []).slice(-1)[0]}</span>` : "") : `<span class="note">Not started</span>`;
   const AK = H.akff || null, akTot = AK && AK.psas ? AK.psas.length * Math.max(0, thisY - 2015) : 0;
   const akBar = AK && akTot ? pctBar(Math.max(0, akTot - (AK.left || 0)), akTot, AK.recent_through ? ` <span class="note">refreshed ${AK.recent_through}</span>` : "", "PSA-years") : `<span class="note">Not started</span>`;
+  const RN = H.rain || null, rnDone = RN ? (RN.done || []).length : 0;
+  const rnBar = RN ? pctBar(rnDone, rnDone + (RN.left || 0), "", "days") : `<span class="note">Not started</span>`;
   const stYears = []; for (let y = 2023; y <= thisY; y++) stYears.push(y);
   const stDone = stYears.filter(y => (H.starts_done || []).includes(y)).length;
   const stBar = pctBar(stDone, stYears.length, stDone ? ` <span class="note">done: ${(H.starts_done || []).join(", ")}</span>` : "", "years");
@@ -2983,6 +2993,7 @@ async function renderStatus() {
       <div class="dscard"><div class="eyebrow">Dryness values (FEMS fuel moisture, ERC, BI, RH, temp)</div>${td ? pctBar(dd, td) : `<span class="note">Not started yet</span>`}</div>
       <div class="dscard"><div class="eyebrow">Lightning flashes (NOAA NLDN)</div>${flBar}${F && F.waiting && F.waiting.length ? `<div class="note">Waiting: ${F.waiting.slice(0, 4).map(esc).join(", ")}${F.waiting.length > 4 ? "&hellip;" : ""}</div>` : ""}<div class="note">NOAA posts each month about 5 days after it ends.</div></div>
       <div class="dscard"><div class="eyebrow">Lightning check (NOAA MRMS)</div>${mrBar}<div class="note">Fills the weeks before NCEI posts, and checks NCEI where both cover a day.</div></div>
+      <div class="dscard"><div class="eyebrow">Rain under the lightning (MRMS 24-hour rain)</div>${rnBar}<div class="note">For each day with storms over 30%+ of a PSA: how many lightning squares got a wetting rain (0.10&Prime;+). Lower 48, late 2020 on.</div></div>
       <div class="dscard"><div class="eyebrow">Alaska FWI indices (AKFF)</div>${akBar}<div class="note">Daily FFMC, DMC, DC, ISI, BUI and FWI for Alaska&rsquo;s stations, 2015 on, with PSA medians.</div></div>
       <div class="dscard"><div class="eyebrow">Fire starts (NIFC)</div>${stBar}</div>
       <div class="dscard"><div class="eyebrow">SIT-209 daily growth</div><span class="dsn">${DS_209.length ? `Loaded: ${DS_209.join(", ")}` : "None loaded"}</span>${DS_209.length ? `<div class="note">Missing: ${[...Array(+todayMT().slice(0, 4) - 2022).keys()].map(i => 2023 + i).filter(y => !DS_209.includes(y)).join(", ") || "none"} (run Import SIT-209 when a year&rsquo;s file is out)</div>` : ""}</div>
@@ -3039,7 +3050,7 @@ function lgDayMap() {
   // Weather and fuel conditions tab)
   const trigOn = p => flashOK && lightningWx(p + "|" + d) === true;
   const trigPend = p => flashOK && lightningWx(p + "|" + d) === null;
-  const covTxt = p => { const cv = coverOf(p, d); return cv ? `lightning in ${Math.round(cv.frac * 100)}% of the PSA (${cv.n} of ${cv.of} squares; needs ${Math.round(LWX_COVER * 100)}%)` : `${flashOf(p, d).toLocaleString("en-US")} flashes; coverage not computed yet`; };
+  const covTxt = p => { const cv = coverOf(p, d), rt = rainTxt(p + "|" + d); return (cv ? `lightning in ${Math.round(cv.frac * 100)}% of the PSA (${cv.n} of ${cv.of} squares; needs ${Math.round(LWX_COVER * 100)}%)` : `${flashOf(p, d).toLocaleString("en-US")} flashes; coverage not computed yet`) + (rt ? `; ${rt}` : ""); };
   const rhTxt = p => { const o = OBSROW.get(p + "|" + d), lim = lRhLimit(gaccOf(p)), rh = o && o.min_rh !== "" && o.min_rh != null ? Math.round(+o.min_rh) : null;
     return lim == null ? "no RH limit in the criterion" : rh == null ? `min RH not checked yet (needs under ${lim}%)` : `lowest station min RH ${rh}% (needs under ${lim}%)`; };
   let totF = 0, totS = 0, totH = 0, highN = 0;
@@ -3091,7 +3102,7 @@ function lgDayMap() {
         <h3 class="lgmh">Lightning forecast vs. trigger weather <span class="note">(latest forecast for the day)</span></h3>
         <div class="mapwrap" id="lgMap">${svg}<div class="tip" id="lgMapTip"></div></div>
         <div class="legend">${["hit", "fa", "miss", ...(OCN.pend ? ["pend"] : [])].map(k => `<span><i class="sw" style="background:${LGC[k].col}"></i>${LGC[k].label}</span>`).join("")}</div>
-        <p class="note" style="margin-top:4px">${flashOK ? `Trigger weather: scattered storms, meaning lightning in at least ${Math.round(LWX_COVER * 100)}% of the PSA&rsquo;s 6-mile squares, with a station min RH under the GACC&rsquo;s Lightning RH limit${lRhLimit(GACC === "ALL" ? "SW" : GACC) != null ? ` (${lRhLimit(GACC === "ALL" ? "SW" : GACC)}% here)` : ""}. &#9728; = hot days before (2 of the 3 days at or above the PSA&rsquo;s typical peak max); shown, not required.` : "Lightning counts don&rsquo;t cover this day, so a high lightning day (new starts in the top 15%) stands in for the trigger weather."}</p>
+        <p class="note" style="margin-top:4px">${flashOK ? `Trigger weather: scattered storms, meaning lightning in at least ${Math.round(LWX_COVER * 100)}% of the PSA&rsquo;s 6-mile squares, with a station min RH under the GACC&rsquo;s Lightning RH limit${lRhLimit(GACC === "ALL" ? "SW" : GACC) != null ? ` (${lRhLimit(GACC === "ALL" ? "SW" : GACC)}% here)` : ""}, and dry storms: not more than half of the lightning squares getting a wetting rain (0.10&Prime;+ in the 24 hours to 5 AM the next morning, MRMS; lower 48 only). &#9728; = hot days before (2 of the 3 days at or above the PSA&rsquo;s typical peak max); shown, not required.` : "Lightning counts don&rsquo;t cover this day, so a high lightning day (new starts in the top 15%) stands in for the trigger weather."}</p>
       </div>
       <div>
         <h3 class="lgmh">Where it struck <span class="note">(${S.Unit.toLowerCase()} per 6-mile square)</span></h3>
@@ -3922,7 +3933,8 @@ function obsDetail(p, d, r, lead) {
       met = lightningObsWx(p + "|" + d);
       what = !flLast(g) || d > flLast(g) ? "lightning counts don&rsquo;t cover this day yet" :
         `${fl.toLocaleString("en-US")} cloud-to-ground ${g === "AK" ? "strikes" : "flashes"}${cv ? `, lightning in ${Math.round(cv.frac * 100)}% of the PSA (needs ${Math.round(LWX_COVER * 100)}%)` : fl ? ", coverage not computed yet" : ""}` +
-        `${lim != null ? `; lowest station min RH ${fv(o.min_rh, "%")} (needs under ${lim}%)` : ""}` + (lw === null ? " &mdash; not known yet" : "");
+        `${lim != null ? `; lowest station min RH ${fv(o.min_rh, "%")} (needs under ${lim}%)` : ""}` +
+        (rainTxt(p + "|" + d) ? `; ${rainTxt(p + "|" + d)}` : cv && cv.frac >= LWX_COVER && g !== "AK" ? "; rain not checked yet" : "") + (lw === null ? " &mdash; not known yet" : "");
       const hb = hotBefore(p, d); if (hb) what += `; hot days before: ${hb.n} of ${hb.of}`;
       if (handConfirmedL(p + "|" + d)) what += " &middot; confirmed by hand";
     } else what = obsL.includes(L) ? "confirmed by hand" : "checked by hand (Confirm triggers tab)";
@@ -4513,12 +4525,12 @@ async function loadGacc(g) {
   const per = await Promise.all(codes.map(async c => {
     const H = HIST?.gaccs?.[c] || {}, hy = k => (H[k] || []).filter(y => yrs.includes(y));
     const hist = k => Promise.all(hy(k).map(y => getCSV(`data/${c}/history/${k}_${y}.csv`))).then(a => a.flat());
-    const [fc, fi, ob, cf, st, rv, cfg, hfc, hfi, hob, hst, hau, lb, hfl, fb, hmr, hak, stl, hht] = await Promise.all([getCSV(`data/${c}/forecasts.csv`), getCSV(`data/${c}/fires.csv`),
+    const [fc, fi, ob, cf, st, rv, cfg, hfc, hfi, hob, hst, hau, lb, hfl, fb, hmr, hak, stl, hht, hrn] = await Promise.all([getCSV(`data/${c}/forecasts.csv`), getCSV(`data/${c}/fires.csv`),
       getCSV(`data/${c}/observed.csv`), getCSV(`data/${c}/confirmed.csv`), getCSV(`data/${c}/starts.csv`), getCSV(`data/${c}/review_notes.csv`),
       fetch(`config/gaccs/${c}.json?v=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
       Promise.all(hy("forecasts").map(y => getText(`data/${c}/history/forecasts_${y}.csv`).then(parseHistFC))).then(a => a.flat()),
       hist("fires"), hist("observed"), hist("starts"), H.lightning_auto ? getCSV(`data/${c}/history/lightning_auto.csv`) : [],
-      getCSV(`data/${c}/history/lightning_baseline.csv`), hist("flashes"), getCSV(`data/${c}/history/flash_baseline.csv`), hist("mrms_flashes"), hist("akff_psa"), getCSV(`data/${c}/stations.csv`), hist("heat")]);
+      getCSV(`data/${c}/history/lightning_baseline.csv`), hist("flashes"), getCSV(`data/${c}/history/flash_baseline.csv`), hist("mrms_flashes"), hist("akff_psa"), getCSV(`data/${c}/stations.csv`), hist("heat"), hist("rain")]);
     // nightly files hold the most recent days; history files the years before. Keep only the years asked for.
     const ex = new Set(cf.filter(x => /^exclude/i.test(x.notes || "")).map(x => `${x.date}|${(x.psa || "").toUpperCase()}|${(x.trigger || "").toUpperCase()}`));
     const liveFc = fc.filter(r => inY(r.issue_date)), liveIss = new Set(liveFc.map(r => r.issue_date));
@@ -4527,7 +4539,7 @@ async function loadGacc(g) {
       fi: add209(c, cfg, fi.filter(r => inY(r.date)).concat(hfi), s209), ob: ob.filter(r => inY(r.date)).concat(hob),
       cf: cf.filter(r => inY(r.date)).concat(hau.filter(r => inY(r.date) && !ex.has(`${r.date}|${r.psa.toUpperCase()}|${(r.trigger || "").toUpperCase()}`))),
       st: st.filter(r => inY(r.date)).concat(hst), rv: rv.filter(r => inY(r.date)),
-      wx: HIST?.weather?.[c] || null, lb, ex, fl: hfl, fb, mr: hmr, ak: hak, stl, ht: hht, hasFire: (H.fires || []).length > 0 || st.length > 0 };
+      wx: HIST?.weather?.[c] || null, lb, ex, fl: hfl, fb, mr: hmr, ak: hak, stl, ht: hht, rn: hrn, hasFire: (H.fires || []).length > 0 || st.length > 0 };
   }));
   FIREG = new Set(per.filter(x => x.hasFire).map(x => x.c));
   FC = per.flatMap(x => x.fc); FIRES = per.flatMap(x => x.fi).filter(f => f.date && f.psa && !/exclude/i.test(f.notes || ""));
@@ -4582,6 +4594,7 @@ async function loadGacc(g) {
   // Burn Environment (heat_check.py): at the PSA's usual number of stations, a high at or above the station's 95th
   // percentile for that time of year (April-September) with min RH at or below the GACC's B RH limit. This replaces
   // "5 degrees over the typical peak"; the departures from the 1991-2020 normals are kept for reference only.
+  RAIN = new Map(per.flatMap(x => x.rn || []).filter(r => r.psa && r.date).map(r => [r.psa.toUpperCase() + "|" + r.date, { lit: +r.lit || 0, wet: +r.wet || 0, mean: +r.mean_in || 0 }]));
   for (const h of per.flatMap(x => x.ht || [])) {
     if (!h.psa || !h.date) continue;
     const k = h.psa.toUpperCase() + "|" + h.date, o = obsIdx.get(k); if (!o) continue;

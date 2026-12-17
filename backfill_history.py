@@ -73,7 +73,7 @@ def load_index():
 
 
 def save_index(idx, codes):
-    idx["gaccs"] = {g: {k: years_of(g, k) for k in ("forecasts", "observed", "starts", "fires", "flashes", "mrms_flashes", "akff_psa", "heat")} |
+    idx["gaccs"] = {g: {k: years_of(g, k) for k in ("forecasts", "observed", "starts", "fires", "flashes", "mrms_flashes", "akff_psa", "heat", "rain")} |
                     {"lightning_auto": os.path.exists(os.path.join(gaccs.gacc_dir(g), "history", "lightning_auto.csv"))}
                     for g in codes if os.path.isdir(os.path.join(gaccs.gacc_dir(g), "history"))}
     idx["years"] = sorted({y for v in idx["gaccs"].values() for y in v["forecasts"]})
@@ -828,6 +828,7 @@ def remaining(idx):
         "NOAA lightning files": len((idx.get("flashes_status") or {}).get("waiting") or []),
         "MRMS days": (idx.get("mrms") or {}).get("left", 0) or 0,
         "AKFF PSA-years": (idx.get("akff") or {}).get("left", 0) or 0,
+        "rain days": (idx.get("rain") or {}).get("left", 0) or 0,
         "temperature-history weeks": (idx.get("climo") or {}).get("_left", 0) or 0,
     }
     return {k: v for k, v in left.items() if v}
@@ -896,6 +897,12 @@ def main():
         save_index(idx, codes)
     except Exception as e:
         print(f"MRMS lightning not updated this run: {e}")
+    try:                                        # MRMS 24-hour rain under the lightning: wet storms aren't dry lightning (up to 15%)
+        import rain_mrms
+        rain_mrms.run(share(0.15), idx)
+        save_index(idx, codes)
+    except Exception as e:
+        print(f"Rain under lightning not updated this run: {e}")
     try:
         lightning_baseline(codes)
     except Exception as e:
