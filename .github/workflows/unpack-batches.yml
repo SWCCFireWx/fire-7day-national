@@ -1,13 +1,15 @@
 name: Unpack uploaded batches
 
-# Moves the contents of any uploaded "batch..." folder (index.html, scripts/, data/) into place
-# at the top of the repository, then removes the batch folder. Runs by itself whenever a batch
-# folder is uploaded, or by hand from the Actions tab.
+# Moves the contents of any uploaded "batch..." folder (index.html, scripts/, data/, config/) into place
+# at the top of the repository, then removes the batch folder. A "batch....zip" file can be uploaded
+# as it is, without unzipping it first: it's unzipped here the same way. Runs by itself whenever a
+# batch folder or zip is uploaded, or by hand from the Actions tab.
 
 on:
   push:
     paths:
       - "batch*/**"
+      - "batch*.zip"
   workflow_dispatch:
 
 permissions:
@@ -28,6 +30,12 @@ jobs:
         run: |
           shopt -s nullglob dotglob
           moved=0
+          for z in batch*.zip; do                # an uploaded zip: unzip it into its batch folder first
+            echo "Unzipping $z"
+            unzip -q -o "$z" -d . -x "__MACOSX/*"
+            git rm -q "$z"
+            moved=1
+          done
           for b in batch*/; do
             echo "Unpacking $b"
             # a batch folder may hold its files directly or one more folder level down
@@ -45,7 +53,8 @@ jobs:
               fi
               echo "  $name"
             done
-            git rm -r -q "$b"
+            git rm -r -q --ignore-unmatch "$b"
+            rm -rf "$b"
             moved=1
           done
           if [ "$moved" = 0 ]; then echo "No batch folders found."; fi
