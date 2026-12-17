@@ -2989,7 +2989,7 @@ async function renderStatus() {
     <p class="note">What the <b>Backfill past years</b> action has filled in for ${first} on, and what&rsquo;s still to come. It runs every hour on its own (or start it from GitHub Actions); each run picks up where the last one stopped. Last backfill save: <b>${upd}</b>. The nightly check keeps the current days up to date separately.</p>
     <div class="dscards">
       <div class="dscard"><div class="eyebrow">Station weather (FEMS RAWS + ASOS/AWOS)</div>${pctBar(dw, tw)}</div>
-      <div class="dscard"><div class="eyebrow">Station values re-pull (quality check)</div><span class="dsn">${redo ? `${redo.toLocaleString("en-US")} days to go` : "Done"}</span></div>
+      <div class="dscard"><div class="eyebrow">Station values re-pull (quality check or new criteria)</div><span class="dsn">${redo ? `${redo.toLocaleString("en-US")} days to go` : "Done"}</span></div>
       <div class="dscard"><div class="eyebrow">Dryness values (FEMS fuel moisture, ERC, BI, RH, temp)</div>${td ? pctBar(dd, td) : `<span class="note">Not started yet</span>`}</div>
       <div class="dscard"><div class="eyebrow">Lightning flashes (NOAA NLDN)</div>${flBar}${F && F.waiting && F.waiting.length ? `<div class="note">Waiting: ${F.waiting.slice(0, 4).map(esc).join(", ")}${F.waiting.length > 4 ? "&hellip;" : ""}</div>` : ""}<div class="note">NOAA posts each month about 5 days after it ends.</div></div>
       <div class="dscard"><div class="eyebrow">Lightning check (NOAA MRMS)</div>${mrBar}<div class="note">Fills the weeks before NCEI posts, and checks NCEI where both cover a day.</div></div>
@@ -2999,7 +2999,7 @@ async function renderStatus() {
       <div class="dscard"><div class="eyebrow">SIT-209 daily growth</div><span class="dsn">${DS_209.length ? `Loaded: ${DS_209.join(", ")}` : "None loaded"}</span>${DS_209.length ? `<div class="note">Missing: ${[...Array(+todayMT().slice(0, 4) - 2022).keys()].map(i => 2023 + i).filter(y => !DS_209.includes(y)).join(", ") || "none"} (run Import SIT-209 when a year&rsquo;s file is out)</div>` : ""}</div>
     </div></div>
     <div class="card"><h2>By GACC</h2>
-    <div class="scroll"><table class="num dstbl"><tr><th style="text-align:left">GACC</th><th>Station weather</th><th>Station values re-pull</th><th>Dryness values (FEMS)</th><th>Lightning flashes</th><th>Fire starts</th><th>Dryness thresholds</th><th>Sig. fire thresholds</th></tr>${rows}</table></div>
+    <div class="scroll"><table class="num dstbl"><tr><th style="text-align:left">GACC</th><th>Station weather</th><th title="Past days being fetched and checked again, after a quality-check fix or a change to the GACC&rsquo;s station criteria">Station values re-pull</th><th>Dryness values (FEMS)</th><th>Lightning flashes</th><th>Fire starts</th><th>Dryness thresholds</th><th>Sig. fire thresholds</th></tr>${rows}</table></div>
     <p class="note">Percentages count the past days that had a forecast in effect (days a GACC didn&rsquo;t issue, like most weekends, are covered by the latest forecast). Alaska&rsquo;s PSA boundaries come from AICC (they aren&rsquo;t in the national layer); NOAA&rsquo;s lightning tiles and MRMS stop at the lower 48, so Alaska&rsquo;s lightning comes from AICC&rsquo;s detection files instead.</p></div>`;
 }
 
