@@ -1,1 +1,41 @@
-"recheck"
+{
+ "Standard": {
+  "stations_needed": {
+   "default": 2,
+   "small_psa_needed": 1,
+   "small_psa_station_count": 3
+  },
+  "triggers": [
+   {
+    "bi_min": null,
+    "erc_min": null,
+    "letter": "W",
+    "method": "auto",
+    "months": null,
+    "rh_max": 14,
+    "temp_above_typical": null,
+    "wind": {
+     "gust_hours": 1,
+     "gust_mph": 50,
+     "gust_mph_high": 60,
+     "rh_max_high": 35,
+     "sustained_mph": null
+    }
+   },
+   {
+    "bi_min": null,
+    "erc_min": null,
+    "letter": "B",
+    "method": "auto",
+    "months": [
+     5,
+     6,
+     7
+    ],
+    "rh_max": 19,
+    "temp_above_typical": 5,
+    "wind": null
+   }
+  ]
+ }
+}
