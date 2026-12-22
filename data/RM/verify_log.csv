@@ -172,3 +172,6 @@ date,run_utc,message
 2026-12-16,2026-12-22T17:29:03Z,ok; criteria=Standard; met=none
 2026-12-17,2026-12-22T17:29:03Z,ok; criteria=Standard; met=RM12:W RM13:W RM17:W RM18:W RM25:W RM27:W
 2026-12-20,2026-12-22T17:29:03Z,ok; criteria=Standard; met=RM12:W RM13:W RM17:W RM27:W
+2026-12-16,2026-12-22T18:49:53Z,ok; criteria=Standard; met=none
+2026-12-17,2026-12-22T18:49:53Z,ok; criteria=Standard; met=RM12:W RM13:W RM17:W RM18:W RM25:W RM27:W
+2026-12-20,2026-12-22T18:49:53Z,ok; criteria=Standard; met=RM12:W RM13:W RM17:W RM27:W
