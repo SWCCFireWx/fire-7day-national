@@ -165,3 +165,6 @@ date,run_utc,message
 2026-12-17,2026-12-20T15:37:37Z,no RAWS data; will retry next run
 2026-12-16,2026-12-20T16:55:30Z,no RAWS data; will retry next run
 2026-12-17,2026-12-20T16:55:32Z,no RAWS data; will retry next run
+2026-12-16,2026-12-21T23:31:04Z,ok; criteria=Standard; met=none
+2026-12-17,2026-12-21T23:46:01Z,ok; criteria=Standard; met=none
+2026-12-20,2026-12-21T23:55:05Z,ok; criteria=Standard; met=none
