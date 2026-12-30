@@ -42,22 +42,24 @@ COLS = ["date", "psa", "flashes", "tiles"]     # tiles: how many 0.1-degree squa
 FORMAT = 2                                     # bumped when the files gain a column: every file is read again once
 
 
-def get(url, tries=4):
+def get(url, tries=4, timeout=300):
     last = None
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "fire-7day-verification (GitHub Actions)"})
-            with urllib.request.urlopen(req, timeout=300) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except Exception as e:          # NCEI is mid-migration and sometimes slow: wait and try again
             last = e
-            time.sleep(15 * (i + 1))
+            print(f"  NCEI {url.rsplit('/', 1)[-1] or 'file list'}: {e} (try {i + 1} of {tries})", flush=True)
+            if i < tries - 1:
+                time.sleep(15 * (i + 1))
     raise RuntimeError(f"{url}: {last}")
 
 
 def listing():
     """{file name: last-modified stamp} of the nldn-tiles files NCEI has (the stamp tells when one was updated)."""
-    html = get(BASE).decode("utf-8", "replace")
+    html = get(BASE, tries=2, timeout=60).decode("utf-8", "replace")     # a small page: don't wait long on it
     out = {}
     for m in re.finditer(r'href="(nldn-tiles-(?:\d{4}|\d{6})\.csv\.gz)"(.{0,300}?)(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2})', html, re.S):
         out[m.group(1)] = m.group(3)

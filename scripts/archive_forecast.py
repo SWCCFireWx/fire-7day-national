@@ -9,6 +9,13 @@ each pull is saved to data/raw/<issue date>.json.
 The forecast is issued in the morning, so a pull before --issued-by-hour (Mountain time)
 is the previous day's product and is saved under yesterday's issue date.
 
+Two saves a day (GitHub starts scheduled runs late, often by hours, so each has a window):
+    --midday   around noon Mountain: saves today's forecast. Provisional: it's replaced later.
+               Runs any time from 11 am to 11:59 pm Mountain.
+    --final    around midnight Mountain: saves yesterday's forecast again as the final record,
+               catching any re-issuance after the midday save. Runs from midnight until the
+               next morning's issuance (--issued-by-hour), so it can't pick up the new day's product.
+
 Usage:
     python scripts/archive_forecast.py                       # normal run
     python scripts/archive_forecast.py --force               # replace that issue date if already archived
@@ -133,18 +140,24 @@ def main():
     ap.add_argument("--date")
     ap.add_argument("--not-before-hour", type=int, default=None)
     ap.add_argument("--issued-by-hour", type=int, default=7)
-    ap.add_argument("--evening", action="store_true",
-                    help="6 pm check: save today's forecast now, replacing anything saved earlier today; "
-                         "the 3 am run then replaces it again with the day's final issuance")
+    ap.add_argument("--midday", "--evening", dest="midday", action="store_true",
+                    help="noon save: today's forecast, provisional (the midnight run replaces it)")
+    ap.add_argument("--final", action="store_true",
+                    help="midnight save: yesterday's forecast again, as the final record")
     args = ap.parse_args()
 
     now_utc = datetime.now(timezone.utc)
     local_now = now_utc.astimezone(LOCAL_TZ)
-    if args.evening:
-        if local_now.hour != 18 and not args.date:
-            print(f"Local time {local_now:%H:%M %Z} isn't the 6 pm hour; skipping (the other daylight-saving run handles it).")
+    if args.midday and not args.date:
+        if local_now.hour < 11:
+            print(f"Local time {local_now:%H:%M %Z} is before 11 am; skipping (the other daylight-saving run handles it).")
             return 0
         args.force, args.issued_by_hour = True, 0
+    if args.final and not args.date:
+        if local_now.hour >= args.issued_by_hour:
+            print(f"Local time {local_now:%H:%M %Z} isn't between midnight and {args.issued_by_hour} am; skipping "
+                  "(too early, or so late that the next day's forecast may already be out).")
+            return 0
     if args.not_before_hour is not None and local_now.hour < args.not_before_hour:
         print(f"Local time {local_now:%H:%M %Z} is before {args.not_before_hour}:00; skipping this run.")
         return 0
@@ -154,9 +167,12 @@ def main():
         print(f"Local time {local_now:%H:%M %Z} is before {args.issued_by_hour}:00, so this is the {issue} forecast.")
     issue_s, pulled = issue.isoformat(), now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    # an evening save is provisional: the 3 am run still replaces it with the day's final issuance
+    # a midday (or old evening) save is provisional: the midnight run replaces it with the day's final issuance
     done = {r["issue_date"] for r in read_csv(LOG_PATH)
-            if r.get("rows") not in (None, "", "0") and not (r.get("note") or "").startswith("evening")}
+            if r.get("rows") not in (None, "", "0") and not (r.get("note") or "").startswith(("evening", "midday"))}
+    if args.final:      # only a midnight final (or a forced replace) counts; earlier daytime saves get replaced
+        done = {r["issue_date"] for r in read_csv(LOG_PATH)
+                if r.get("rows") not in (None, "", "0") and (r.get("note") or "").startswith(("final", "forced"))}
     if issue_s in done and not args.force:
         print(f"{issue_s} already archived; keeping the first pull. Use --force to replace.")
         return 0
@@ -215,7 +231,7 @@ def main():
     gaccs.update_index({g: [r["psa"] for r in rows] for g, rows in by_gacc.items()})
     if changed:
         print("A later issuance replaced the earlier one for: " + ", ".join(changed))
-    note = ("evening" if args.evening else "forced replace" if args.force else "ok") + \
+    note = ("midday" if args.midday else "final" if args.final else "forced replace" if args.force else "ok") + \
         (("; re-issued: " + ", ".join(changed)) if changed else "")
     log_pull(issue_s, pulled, total, note)
     print(f"Archived {issue_s}: " + ", ".join(f"{g} {len({r['psa'] for r in rows})} PSAs" for g, rows in sorted(by_gacc.items())))
