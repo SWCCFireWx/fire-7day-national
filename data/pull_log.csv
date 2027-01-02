@@ -62,3 +62,4 @@ issue_date,pulled_at_utc,rows,note
 2026-12-31,2027-01-01T00:10:45Z,1295,midday
 2027-01-01,2027-01-01T23:30:02Z,1241,midday
 2027-01-01,2027-01-02T00:33:25Z,1241,midday
+2027-01-01,2027-01-02T13:29:32Z,1172,"final; re-issued: NC (issued 00:00 -> 00:00 UTC), EA (issued 00:00 -> 00:00 UTC), NW (issued 00:00 -> 00:00 UTC), SC (issued 00:00 -> 00:00 UTC), SA (issued 00:00 -> 00:00 UTC), SW (issued 00:00 -> 00:00 UTC), NR (issued 00:00 -> 00:00 UTC), GB (issued 00:00 -> 00:00 UTC)"
